@@ -157,7 +157,7 @@
     /* Discussion */
     #chatScreen { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; }
     .chat-header { padding: calc(var(--safe-t) + 8px) 10px 8px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: var(--bg); }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
     .typing-banner { padding: 4px 16px 8px; font-size: 12px; color: var(--green-badge); display: none; }
     .msg-row { display: flex; align-items: flex-end; gap: 6px; }
     .msg-row.me { justify-content: flex-end; }
@@ -169,20 +169,58 @@
     .msg-audio { width: 220px; height: 36px; display: block; margin-bottom: 2px; }
     .msg-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.22); color: var(--text); text-decoration: none; font-size: 13px; margin-bottom: 4px; }
     .msg-time { display: block; font-size: 10px; color: rgba(255,255,255,.55); text-align: right; margin-top: 3px; }
-    .msg-del { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px; opacity: .7; }
-    .msg-del:hover { color: #f87171; opacity: 1; }
+    .msg-actions { display: flex; flex-direction: column; gap: 2px; }
+    .msg-act { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 3px 5px; opacity: .75; }
+    .msg-act:hover { color: var(--text); opacity: 1; }
+    .msg-act.del:hover { color: #f87171; }
 
-    /* Barre de saisie façon 2e capture */
+    /* Barre de saisie */
     .chat-input-bar { padding: 8px 10px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 6px; align-items: center; }
-    .composer-pill { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 24px; padding: 4px 6px 4px 14px; display: flex; align-items: center; gap: 4px; min-width: 0; }
-    .composer-pill input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px; outline: none; min-width: 0; padding: 7px 0; }
+    .composer-pill { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 24px; padding: 4px 6px 4px 10px; display: flex; align-items: center; gap: 2px; min-width: 0; }
+    .composer-pill input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px; outline: none; min-width: 0; padding: 7px 4px; }
     .pill-icon-btn { background: none; border: none; color: var(--muted); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-    .pill-icon-btn:active { background: rgba(255,255,255,.08); color: var(--text); }
+    .pill-icon-btn:active, .pill-icon-btn.active { background: rgba(255,255,255,.08); color: var(--green-badge); }
     .pill-icon-btn .i { width: 20px; height: 20px; }
     .action-circle-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-    .action-circle-btn.recording { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
     .action-circle-btn .i { width: 21px; height: 21px; stroke-width: 2; }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+    /* Panneau Vocal avant envoi (1re capture) */
+    .voice-panel { display: none; padding: 10px 14px calc(12px + var(--safe-b)); background: var(--surface-2); border-top: 1px solid var(--border); }
+    .voice-panel.open { display: block; }
+    .voice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .voice-timer { font-size: 14px; font-weight: 600; color: var(--text); min-width: 44px; }
+    .voice-wave { flex: 1; height: 28px; display: flex; align-items: center; gap: 3px; overflow: hidden; }
+    .voice-bar { flex: 1; height: 35%; border-radius: 99px; background: var(--muted); transition: height .15s; }
+    .voice-bar.live { background: var(--green-badge); }
+    .voice-preview-audio { width: 100%; height: 34px; margin-bottom: 10px; display: none; }
+    .voice-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .voice-trash { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(239,68,68,.18); color: #f87171; display: grid; place-items: center; cursor: pointer; }
+    .voice-mid-btn { flex: 1; height: 42px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .voice-send { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
+
+    /* Picker Emojis (3e capture) */
+    .emoji-drawer { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px calc(12px + var(--safe-b)); max-height: 250px; overflow-y: auto; }
+    .emoji-drawer.open { display: block; }
+    .emoji-tabs { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+    .emoji-label { font-size: 12px; color: var(--muted); margin: 6px 0; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .emoji-btn { background: none; border: none; font-size: 23px; padding: 6px; border-radius: 8px; cursor: pointer; }
+    .emoji-btn:active { background: var(--surface-2); }
+
+    /* Caméra plein écran (2e capture) */
+    #cameraScreen { position: fixed; inset: 0; background: #000; z-index: 110; display: none; flex-direction: column; justify-content: space-between; }
+    #cameraScreen.open { display: flex; }
+    #cameraVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; }
+    .cam-top { position: relative; z-index: 2; padding: calc(var(--safe-t) + 14px) 18px; display: flex; justify-content: space-between; align-items: center; }
+    .cam-circle { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; border: none; display: grid; place-items: center; cursor: pointer; }
+    .cam-bottom { position: relative; z-index: 2; padding: 12px 16px calc(18px + var(--safe-b)); background: linear-gradient(to top, rgba(0,0,0,.75), transparent); display: flex; flex-direction: column; gap: 14px; }
+    .cam-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .cam-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,.3); flex-shrink: 0; background: var(--surface-2); }
+    .cam-controls { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+    .shutter-btn { width: 72px; height: 72px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.2); cursor: pointer; }
+    .cam-modes { display: flex; justify-content: center; gap: 22px; font-size: 13px; color: rgba(255,255,255,.7); }
+    .cam-modes span.active { background: rgba(255,255,255,.18); color: #fff; padding: 4px 12px; border-radius: 999px; font-weight: 600; }
 
     /* Bottom sheet type d'appel */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 85; display: none; align-items: flex-end; justify-content: center; }
@@ -195,14 +233,16 @@
     .sheet-choice .i { color: var(--green-badge); }
 
     /* Modales */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 95; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 120; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 390px; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto; }
     .modal-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .call-video-box { height: 170px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); font-size: 13px; margin: 10px 0; overflow: hidden; text-align: center; padding: 0 12px; }
     .visit-stats { display: flex; gap: 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
     .visit-stats strong { color: var(--text); }
+    .media-caption-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: var(--bg); }
+    .forward-target { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; text-align: left; font-size: 14px; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
@@ -275,7 +315,6 @@
         <div id="chatList"><div class="empty-block">Chargement des discussions…</div></div>
       </section>
 
-      <!-- Onglet Salon -->
       <section id="tab-salon" class="tab-view">
         <div class="salon-composer">
           <textarea id="salonText" placeholder="Partagez une actu, un texte, une annonce ou un lien"></textarea>
@@ -368,20 +407,95 @@
       <button class="icon-btn" id="visitUserBtn" title="Profil utilisateur"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
       <button class="icon-btn" id="openCallSheetBtn" title="Appeler"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/><path d="M19 4v6M16 7h6"/></svg></button>
     </div>
+
     <div class="chat-messages" id="chatMessages"></div>
     <div id="typingBanner" class="typing-banner"></div>
     <input id="chatFileInput" type="file" style="display:none;" />
-    <input id="chatCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-    <div class="chat-input-bar">
+    <input id="chatGalleryInput" type="file" accept="image/*" style="display:none;" />
+
+    <!-- Panneau vocal avec écoute avant envoi -->
+    <div id="voicePanel" class="voice-panel">
+      <div class="voice-top">
+        <span id="voiceTimer" class="voice-timer">0:00</span>
+        <div id="voiceWave" class="voice-wave"></div>
+        <span style="font-size:12px;color:var(--green-badge);">1x</span>
+      </div>
+      <audio id="voicePreviewAudio" class="voice-preview-audio" controls></audio>
+      <div class="voice-controls">
+        <button class="voice-trash" id="voiceCancelBtn" type="button" title="Supprimer">🗑</button>
+        <button class="voice-mid-btn" id="voicePauseBtn" type="button">⏸ Pause</button>
+        <button class="voice-send" id="voiceSendBtn" type="button" title="Envoyer le vocal">➤</button>
+      </div>
+    </div>
+
+    <!-- Barre de saisie -->
+    <div id="chatInputBar" class="chat-input-bar">
       <div class="composer-pill">
+        <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">😊</button>
         <input id="msgInput" type="text" placeholder="Message" />
         <button class="pill-icon-btn" id="attachFileBtn" type="button" title="Joindre un fichier"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.8-2.8l8-8"/></svg></button>
-        <button class="pill-icon-btn" id="cameraBtn" type="button" title="Photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg></button>
+        <button class="pill-icon-btn" id="cameraBtn" type="button" title="Appareil photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg></button>
       </div>
       <button class="action-circle-btn" id="micOrSendBtn" type="button" title="Message vocal">
         <svg id="micIcon" class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
         <svg id="sendIcon" class="i" style="display:none;" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
       </button>
+    </div>
+
+    <!-- Tiroir Emojis -->
+    <div id="emojiDrawer" class="emoji-drawer">
+      <div class="emoji-label">Récents</div>
+      <div id="emojiRecent" class="emoji-grid"></div>
+      <div class="emoji-label">Emojis et personnes</div>
+      <div id="emojiMain" class="emoji-grid"></div>
+    </div>
+  </div>
+
+  <!-- Caméra plein écran -->
+  <div id="cameraScreen">
+    <div id="camFlash" class="cam-flash"></div>
+    <div class="cam-top">
+      <button class="cam-circle" id="closeCameraBtn" type="button">✕</button>
+      <button class="cam-circle" id="toggleFlashBtn" type="button">⚡</button>
+    </div>
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="cam-bottom">
+      <div id="camStrip" class="cam-strip"></div>
+      <div class="cam-controls">
+        <button class="cam-circle" id="camGalleryBtn" type="button">🖼</button>
+        <button class="shutter-btn" id="shutterBtn" type="button" title="Capturer"></button>
+        <button class="cam-circle" id="switchCameraBtn" type="button">🔄</button>
+      </div>
+      <div class="cam-modes">
+        <span>Vidéo</span>
+        <span class="active">Photo</span>
+        <span>Note vidéo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Légende Image avant envoi -->
+  <div id="imageCaptionModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Aperçu de l'image</h3>
+      <img id="captionPreviewImg" class="media-caption-img" alt="Aperçu" />
+      <div class="field">
+        <label>Ajouter un message (optionnel)</label>
+        <input id="captionTextInput" class="input" type="text" placeholder="Écrire une légende…" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelCaptionBtn" style="margin-top:0;">Annuler</button>
+        <button class="btn-primary" id="sendCaptionBtn" style="margin-top:0;">Envoyer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Partager / Transférer un message -->
+  <div id="forwardModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Partager la conversation</h3>
+      <div id="forwardTargets"></div>
+      <button class="btn-secondary" id="closeForwardBtn">Fermer</button>
     </div>
   </div>
 
@@ -540,6 +654,7 @@
     const PRODUCT_COLLECTIONS = ["products", "articles", "produits", "vitrine", "dooz_vitrine"];
     const SALON_LOCAL_KEY = "dooz_salon_fallback_v1";
     const SALON_LOCK_KEY = "dooz_salon_lock_code_v1";
+    const RECENT_EMOJI_KEY = "dooz_recent_emojis_v1";
 
     let currentUser = null;
     let currentPhoneKey = "";
@@ -553,6 +668,7 @@
     let unsubUsers = null;
     let unsubCalls = null;
     let allChats = [];
+    let currentMessages = [];
     let salonPosts = [];
     let draftImageDataUrl = "";
     let profileDraftPhoto = "";
@@ -564,9 +680,21 @@
     let visitingPhone = "";
     let salonLocked = false;
     let signupMode = false;
+
+    /* Vocal */
     let mediaRecorder = null;
     let audioChunks = [];
-    let isRecording = false;
+    let voiceTimerInterval = null;
+    let voiceSeconds = 0;
+    let pendingVoiceDataUrl = "";
+
+    /* Caméra & Légende */
+    let camStream = null;
+    let camFacing = "environment";
+    let camFlashOn = false;
+    let camShots = [];
+    let pendingImagePayload = null;
+    let forwardingMsg = null;
 
     function normalizePhone(code, num) {
       const c = (code || "225").replace(/\D/g, "");
@@ -594,9 +722,7 @@
     }
     function renderAvatarHtml(info, phoneKey, extraStyle = "") {
       const initials = escapeHtml((info.name || phoneKey || "D").slice(0, 2).toUpperCase());
-      if (info.photoUrl) {
-        return `<img class="avatar" src="${info.photoUrl}" style="${extraStyle}" alt="${escapeHtml(info.name)}" />`;
-      }
+      if (info.photoUrl) return `<img class="avatar" src="${info.photoUrl}" style="${extraStyle}" alt="${escapeHtml(info.name)}" />`;
       return `<div class="avatar" style="${extraStyle}">${initials}</div>`;
     }
 
@@ -622,15 +748,10 @@
       if (!currentUser) return;
       try {
         await setDoc(doc(db, "users", currentUser.uid), {
-          uid: currentUser.uid,
-          phoneKey: currentPhoneKey,
+          uid: currentUser.uid, phoneKey: currentPhoneKey,
           displayName: myProfile.displayName || "Utilisateur Dooz",
-          photoUrl: myProfile.photoUrl || "",
-          bio: myProfile.bio || "",
-          following: myProfile.following || [],
-          online,
-          typingTo,
-          lastSeen: serverTimestamp()
+          photoUrl: myProfile.photoUrl || "", bio: myProfile.bio || "",
+          following: myProfile.following || [], online, typingTo, lastSeen: serverTimestamp()
         }, { merge: true });
       } catch (_) {}
     }
@@ -645,8 +766,7 @@
           if (currentUser && d.id === currentUser.uid) {
             myProfile = {
               displayName: data.displayName || myProfile.displayName || "Utilisateur Dooz",
-              photoUrl: data.photoUrl || "",
-              bio: data.bio || "",
+              photoUrl: data.photoUrl || "", bio: data.bio || "",
               following: Array.isArray(data.following) ? data.following : []
             };
           }
@@ -672,15 +792,8 @@
       const img = document.getElementById("profilePreviewImg");
       const fb = document.getElementById("profilePreviewFallback");
       const name = document.getElementById("profileNameInput").value.trim() || "D";
-      if (profileDraftPhoto) {
-        img.src = profileDraftPhoto;
-        img.style.display = "block";
-        fb.style.display = "none";
-      } else {
-        img.style.display = "none";
-        fb.style.display = "grid";
-        fb.textContent = name.slice(0, 2).toUpperCase();
-      }
+      if (profileDraftPhoto) { img.src = profileDraftPhoto; img.style.display = "block"; fb.style.display = "none"; }
+      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = name.slice(0, 2).toUpperCase(); }
     }
 
     document.getElementById("openProfileBtn").onclick = () => {
@@ -693,12 +806,9 @@
     document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
     document.getElementById("pickProfilePhotoBtn").onclick = () => profilePhotoFile.click();
     profilePhotoFile.onchange = () => {
-      const file = profilePhotoFile.files && profilePhotoFile.files[0];
+      const file = profilePhotoFile.files?.[0];
       if (!file) return;
-      compressImageFile(file, 320, 0.72, (dataUrl) => {
-        profileDraftPhoto = dataUrl;
-        updateProfileModalPreview();
-      });
+      compressImageFile(file, 320, 0.72, (dataUrl) => { profileDraftPhoto = dataUrl; updateProfileModalPreview(); });
     };
     document.getElementById("saveProfileBtn").onclick = async () => {
       myProfile.displayName = document.getElementById("profileNameInput").value.trim() || "Utilisateur Dooz";
@@ -706,93 +816,52 @@
       myProfile.photoUrl = profileDraftPhoto;
       await setPresence(true, activeChatId || "");
       profileModal.classList.remove("open");
-      renderSalonFeed();
-      renderChats();
+      renderSalonFeed(); renderChats();
     };
 
-    /* ---------- VISITER LE PROFIL D'UN UTILISATEUR ---------- */
+    /* ---------- VISITER LE PROFIL ---------- */
     const userProfileModal = document.getElementById("userProfileModal");
-
     window.openUserProfile = function(phoneKey) {
       if (!phoneKey) return;
       visitingPhone = phoneKey;
       const info = getUserInfo(phoneKey);
       const img = document.getElementById("visitAvatarImg");
       const fb = document.getElementById("visitAvatarFallback");
-      if (info.photoUrl) {
-        img.src = info.photoUrl;
-        img.style.display = "block";
-        fb.style.display = "none";
-      } else {
-        img.style.display = "none";
-        fb.style.display = "grid";
-        fb.textContent = (info.name || phoneKey).slice(0, 2).toUpperCase();
-      }
+      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
+      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = (info.name || phoneKey).slice(0, 2).toUpperCase(); }
       document.getElementById("visitName").textContent = info.name;
       document.getElementById("visitStatus").textContent = info.online ? "En ligne" : "Hors ligne";
       document.getElementById("visitBio").textContent = info.bio;
       document.getElementById("visitFollowersCount").textContent = getFollowersCount(phoneKey);
       document.getElementById("visitFollowingCount").textContent = info.following.length;
-
       const followBtn = document.getElementById("visitFollowBtn");
-      if (phoneKey === currentPhoneKey) {
-        followBtn.style.display = "none";
-      } else {
-        followBtn.style.display = "block";
-        const isFollowing = (myProfile.following || []).includes(phoneKey);
-        followBtn.textContent = isFollowing ? "Suivi" : "Suivre";
-      }
+      followBtn.style.display = phoneKey === currentPhoneKey ? "none" : "block";
+      followBtn.textContent = (myProfile.following || []).includes(phoneKey) ? "Suivi" : "Suivre";
       userProfileModal.classList.add("open");
     };
-
     document.getElementById("closeVisitBtn").onclick = () => userProfileModal.classList.remove("open");
-    document.getElementById("visitFollowBtn").onclick = async () => {
-      await window.toggleFollow(visitingPhone);
-      window.openUserProfile(visitingPhone);
-    };
+    document.getElementById("visitFollowBtn").onclick = async () => { await window.toggleFollow(visitingPhone); window.openUserProfile(visitingPhone); };
 
-    /* ---------- SALON + MODIFICATION / SUPPRESSION / VERROUILLAGE ---------- */
+    /* ---------- SALON ---------- */
     const salonFile = document.getElementById("salonFile");
     const salonPreview = document.getElementById("salonPreview");
     const salonClearImgBtn = document.getElementById("salonClearImgBtn");
 
     document.getElementById("salonPickImgBtn").onclick = () => salonFile.click();
-    salonClearImgBtn.onclick = () => {
-      draftImageDataUrl = "";
-      salonFile.value = "";
-      salonPreview.style.display = "none";
-      salonClearImgBtn.style.display = "none";
-    };
+    salonClearImgBtn.onclick = () => { draftImageDataUrl = ""; salonFile.value = ""; salonPreview.style.display = "none"; salonClearImgBtn.style.display = "none"; };
     salonFile.onchange = () => {
-      const file = salonFile.files && salonFile.files[0];
+      const file = salonFile.files?.[0];
       if (!file) return;
-      compressImageFile(file, 900, 0.72, (dataUrl) => {
-        draftImageDataUrl = dataUrl;
-        salonPreview.src = draftImageDataUrl;
-        salonPreview.style.display = "block";
-        salonClearImgBtn.style.display = "inline-block";
-      });
+      compressImageFile(file, 900, 0.72, (dataUrl) => { draftImageDataUrl = dataUrl; salonPreview.src = draftImageDataUrl; salonPreview.style.display = "block"; salonClearImgBtn.style.display = "inline-block"; });
     };
 
-    function loadSalonLocal() {
-      try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; }
-      renderSalonFeed();
-    }
-    function saveSalonLocal() {
-      try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {}
-    }
+    function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); }
+    function saveSalonLocal() { try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {} }
 
     function listenSalon() {
       if (unsubSalon) unsubSalon();
       const q = query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30));
-      unsubSalon = onSnapshot(q, (snap) => {
-        useSalonLocalFallback = false;
-        salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderSalonFeed();
-      }, () => {
-        useSalonLocalFallback = true;
-        loadSalonLocal();
-      });
+      unsubSalon = onSnapshot(q, (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); });
     }
 
     window.toggleFollow = async function(targetPhone) {
@@ -802,20 +871,13 @@
       myProfile.following = exists ? list.filter(x => x !== targetPhone) : [...list, targetPhone];
       renderSalonFeed();
       if (!currentUser) return;
-      try {
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          following: exists ? arrayRemove(targetPhone) : arrayUnion(targetPhone)
-        });
-      } catch (_) {}
+      try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(targetPhone) : arrayUnion(targetPhone) }); } catch (_) {}
     };
 
     function renderSalonFeed() {
       const feed = document.getElementById("salonFeed");
       if (!feed) return;
-      if (!salonPosts.length) {
-        feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant. Partagez un texte ou une image.</div>`;
-        return;
-      }
+      if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; }
       const following = Array.isArray(myProfile.following) ? myProfile.following : [];
       feed.innerHTML = salonPosts.map(p => {
         const likes = Array.isArray(p.likes) ? p.likes : [];
@@ -828,29 +890,17 @@
         const isFollowing = following.includes(authorPhone);
         const isOwner = authorPhone === currentPhoneKey;
         const safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
-
         return `
-          <article class="salon-post" data-id="${escapeHtml(p.id)}">
+          <article class="salon-post">
             <div class="salon-head">
-              <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">
-                ${renderAvatarHtml(mergedInfo, authorPhone)}
-                <span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span>
-              </div>
+              <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div>
               <div style="flex:1;min-width:0;">
                 <div class="salon-author-row">
                   <span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>
                   ${!isOwner ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}
-                  ${isOwner ? `
-                    <div class="post-owner-actions">
-                      <button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button>
-                      <button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button>
-                    </div>
-                  ` : ""}
+                  ${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}
                 </div>
-                <div class="salon-meta">
-                  <span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span>
-                  <span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span>
-                </div>
+                <div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div>
               </div>
             </div>
             ${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}
@@ -862,169 +912,84 @@
               <button class="salon-act-btn" onclick="window.startChatWith('${escapeHtml(authorPhone)}')">Discuter</button>
             </div>
             <div class="salon-comments" id="comments-${escapeHtml(p.id)}">
-              ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(c.authorName || getUserInfo(c.author).name || "Membre")} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
-              <div class="salon-comment-form">
-                <input type="text" id="cinput-${escapeHtml(p.id)}" placeholder="Écrire un commentaire" />
-                <button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}')">Envoyer</button>
-              </div>
+              ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(c.authorName || "Membre")} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
+              <div class="salon-comment-form"><input type="text" id="cinput-${escapeHtml(p.id)}" placeholder="Écrire un commentaire" /><button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}')">Envoyer</button></div>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join("");
     }
 
     window.openEditPost = function(postId) {
-      const post = salonPosts.find(x => x.id === postId);
-      if (!post) return;
+      const post = salonPosts.find(x => x.id === postId); if (!post) return;
       editingPostId = postId;
       document.getElementById("editPostText").value = post.text || "";
       document.getElementById("editPostLink").value = post.link || "";
       document.getElementById("editPostModal").classList.add("open");
     };
-    document.getElementById("cancelEditPostBtn").onclick = () => {
-      editingPostId = null;
-      document.getElementById("editPostModal").classList.remove("open");
-    };
+    document.getElementById("cancelEditPostBtn").onclick = () => { editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
     document.getElementById("saveEditPostBtn").onclick = async () => {
       if (!editingPostId) return;
-      const text = document.getElementById("editPostText").value.trim();
-      const link = document.getElementById("editPostLink").value.trim();
+      const text = document.getElementById("editPostText").value.trim(), link = document.getElementById("editPostLink").value.trim();
       const post = salonPosts.find(x => x.id === editingPostId);
-      if (post) {
-        post.text = text;
-        post.link = link;
-        post.edited = true;
-        renderSalonFeed();
-      }
-      if (useSalonLocalFallback || editingPostId.startsWith("local_")) {
-        saveSalonLocal();
-      } else {
-        try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {}
-      }
-      editingPostId = null;
-      document.getElementById("editPostModal").classList.remove("open");
+      if (post) { post.text = text; post.link = link; post.edited = true; renderSalonFeed(); }
+      if (useSalonLocalFallback || editingPostId.startsWith("local_")) saveSalonLocal();
+      else { try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {} }
+      editingPostId = null; document.getElementById("editPostModal").classList.remove("open");
     };
-
     window.deleteSalonPost = async function(postId) {
       if (!confirm("Supprimer cette publication ?")) return;
-      salonPosts = salonPosts.filter(x => x.id !== postId);
-      renderSalonFeed();
-      if (useSalonLocalFallback || postId.startsWith("local_")) {
-        saveSalonLocal();
-      } else {
-        try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {}
-      }
+      salonPosts = salonPosts.filter(x => x.id !== postId); renderSalonFeed();
+      if (useSalonLocalFallback || postId.startsWith("local_")) saveSalonLocal();
+      else { try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {} }
     };
 
     function updateSalonLockUI() {
-      const label = document.getElementById("salonLockLabel");
-      const btn = document.getElementById("toggleLockSalonBtn");
-      if (salonLocked) {
-        label.textContent = "Discussion du Salon verrouillée";
-        btn.textContent = "Déverrouiller";
-        btn.classList.add("locked");
-      } else {
-        label.textContent = "Discussion du Salon déverrouillée";
-        btn.textContent = "Verrouiller";
-        btn.classList.remove("locked");
-      }
+      const label = document.getElementById("salonLockLabel"), btn = document.getElementById("toggleLockSalonBtn");
+      label.textContent = salonLocked ? "Discussion du Salon verrouillée" : "Discussion du Salon déverrouillée";
+      btn.textContent = salonLocked ? "Déverrouiller" : "Verrouiller";
+      btn.classList.toggle("locked", salonLocked);
     }
-
     document.getElementById("toggleLockSalonBtn").onclick = () => {
-      const savedCode = localStorage.getItem(SALON_LOCK_KEY);
+      const saved = localStorage.getItem(SALON_LOCK_KEY);
       if (!salonLocked) {
-        const code = prompt("Définissez un code PIN à 4 chiffres pour verrouiller le Salon :", savedCode || "");
-        if (!code) return;
-        localStorage.setItem(SALON_LOCK_KEY, code.trim());
-        salonLocked = true;
-        updateSalonLockUI();
+        const code = prompt("Code PIN pour verrouiller le Salon :", saved || "");
+        if (!code) return; localStorage.setItem(SALON_LOCK_KEY, code.trim()); salonLocked = true; updateSalonLockUI();
       } else {
-        const code = prompt("Entrez votre code PIN pour déverrouiller le Salon :");
-        if (code && code.trim() === savedCode) {
-          salonLocked = false;
-          updateSalonLockUI();
-        } else {
-          alert("Code PIN incorrect.");
-        }
+        const code = prompt("Entrez votre code PIN :");
+        if (code && code.trim() === saved) { salonLocked = false; updateSalonLockUI(); } else alert("Code PIN incorrect.");
       }
     };
 
     document.getElementById("salonPublishBtn").onclick = async () => {
       if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      const text = document.getElementById("salonText").value.trim();
-      const link = document.getElementById("salonLink").value.trim();
-      const status = document.getElementById("salonStatus");
-      if (!text && !draftImageDataUrl && !link) {
-        status.textContent = "Ajoutez un texte, un lien ou une image.";
-        return;
-      }
-      const now = new Date();
-      const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      const postData = {
-        authorPhone: currentPhoneKey,
-        authorName: myProfile.displayName || "Utilisateur Dooz",
-        authorPhoto: myProfile.photoUrl || "",
-        text,
-        link,
-        imageUrl: draftImageDataUrl,
-        likes: [],
-        comments: [],
-        time,
-        createdAt: serverTimestamp()
-      };
-      status.textContent = "Publication en cours…";
-      try {
-        await addDoc(collection(db, "dooz_salon_posts"), postData);
-        status.textContent = "Publié dans le Salon.";
-      } catch (_) {
-        useSalonLocalFallback = true;
-        salonPosts.unshift({ id: "local_" + Date.now(), ...postData });
-        saveSalonLocal();
-        renderSalonFeed();
-        status.textContent = "Publié en local.";
-      }
-      document.getElementById("salonText").value = "";
-      document.getElementById("salonLink").value = "";
-      salonClearImgBtn.click();
+      const text = document.getElementById("salonText").value.trim(), link = document.getElementById("salonLink").value.trim();
+      if (!text && !draftImageDataUrl && !link) return;
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      const postData = { authorPhone: currentPhoneKey, authorName: myProfile.displayName || "Utilisateur Dooz", authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], time, createdAt: serverTimestamp() };
+      try { await addDoc(collection(db, "dooz_salon_posts"), postData); }
+      catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); }
+      document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click();
     };
-
     window.toggleSalonLike = async function(postId) {
-      const post = salonPosts.find(x => x.id === postId);
-      if (!post) return;
-      const likes = Array.isArray(post.likes) ? [...post.likes] : [];
-      const exists = likes.includes(currentPhoneKey);
-      post.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey];
-      renderSalonFeed();
+      const post = salonPosts.find(x => x.id === postId); if (!post) return;
+      const likes = Array.isArray(post.likes) ? [...post.likes] : [], exists = likes.includes(currentPhoneKey);
+      post.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed();
       if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; }
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {}
     };
-
-    window.toggleSalonComments = function(postId) {
-      const box = document.getElementById("comments-" + postId);
-      if (box) box.classList.toggle("open");
-    };
-
+    window.toggleSalonComments = (id) => document.getElementById("comments-"+id)?.classList.toggle("open");
     window.addSalonComment = async function(postId) {
       if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      const input = document.getElementById("cinput-" + postId);
-      const text = (input && input.value || "").trim();
-      if (!text) return;
+      const input = document.getElementById("cinput-"+postId), text = (input?.value || "").trim(); if (!text) return;
       const comment = { author: currentPhoneKey, authorName: myProfile.displayName || "Utilisateur Dooz", text };
       const post = salonPosts.find(x => x.id === postId);
-      if (post) {
-        post.comments = Array.isArray(post.comments) ? [...post.comments, comment] : [comment];
-        renderSalonFeed();
-        const box = document.getElementById("comments-" + postId);
-        if (box) box.classList.add("open");
-      }
+      if (post) { post.comments = [...(post.comments || []), comment]; renderSalonFeed(); document.getElementById("comments-"+postId)?.classList.add("open"); }
       if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; }
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(comment) }); } catch (_) {}
     };
 
-    /* ---------- APPELS AUDIO / VIDÉO DE GROUPE + SUPPRESSION ---------- */
-    const callTypeSheet = document.getElementById("callTypeSheet");
-    const callModal = document.getElementById("callModal");
-
+    /* ---------- APPELS ---------- */
+    const callTypeSheet = document.getElementById("callTypeSheet"), callModal = document.getElementById("callModal");
     document.getElementById("openCallSheetBtn").onclick = () => callTypeSheet.classList.add("open");
     callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
     document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
@@ -1037,474 +1002,378 @@
       document.getElementById("callRoomLabel").textContent = "Salle : " + roomId;
       document.getElementById("invitedListText").textContent = activeOtherPhone ? "Avec : " + getUserInfo(activeOtherPhone).name : "";
       callModal.classList.add("open");
-
-      const vid = document.getElementById("localVideo");
-      const ph = document.getElementById("callPlaceholder");
+      const vid = document.getElementById("localVideo"), ph = document.getElementById("callPlaceholder");
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" });
-        if (mode === "video") {
-          vid.srcObject = localStream;
-          vid.style.display = "block";
-          ph.style.display = "none";
-        } else {
-          vid.style.display = "none";
-          ph.style.display = "block";
-          ph.textContent = "Micro actif • Appel audio en cours";
-        }
-      } catch (_) {
-        vid.style.display = "none";
-        ph.style.display = "block";
-        ph.textContent = "Salle créée (autorisez caméra/micro pour le flux local)";
-      }
-
-      try {
-        await addDoc(collection(db, "dooz_calls"), {
-          roomId,
-          type: mode,
-          caller: currentPhoneKey,
-          callerName: myProfile.displayName || "Utilisateur Dooz",
-          participants: activeOtherPhone ? [currentPhoneKey, activeOtherPhone] : [currentPhoneKey],
-          createdAt: serverTimestamp()
-        });
-      } catch (_) {}
+        if (mode === "video") { vid.srcObject = localStream; vid.style.display = "block"; ph.style.display = "none"; }
+        else { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Micro actif • Appel audio en cours"; }
+      } catch (_) { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Salle créée"; }
+      try { await addDoc(collection(db, "dooz_calls"), { roomId, type: mode, caller: currentPhoneKey, callerName: myProfile.displayName || "Utilisateur Dooz", participants: activeOtherPhone ? [currentPhoneKey, activeOtherPhone] : [currentPhoneKey], createdAt: serverTimestamp() }); } catch (_) {}
     }
 
     document.getElementById("sendInviteBtn").onclick = async () => {
-      const raw = document.getElementById("invitePhonesInput").value.trim();
-      if (!raw) return;
-      const list = raw.split(",").map(s => normalizePhone("225", s)).filter(x => x.length >= 10);
-      if (!list.length) return;
-      document.getElementById("invitedListText").textContent = "Invités : " + list.map(p => getUserInfo(p).name || ("+" + p)).join(", ");
+      const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return;
+      const list = raw.split(",").map(s => normalizePhone("225", s)).filter(x => x.length >= 10); if (!list.length) return;
+      document.getElementById("invitedListText").textContent = "Invités : " + list.map(p => getUserInfo(p).name || ("+"+p)).join(", ");
       if (activeChatId) {
-        const inviteMsg = `Invitation ${currentCallRoom} — rejoignez l'appel : ${location.origin}${location.pathname}?room=${currentCallRoom}`;
-        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-          type: "text", text: inviteMsg, sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz",
-          time: new Date().toTimeString().slice(0, 5), createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { type: "text", text: `Invitation ${currentCallRoom} — ${location.origin}${location.pathname}?room=${currentCallRoom}`, sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz", time: new Date().toTimeString().slice(0,5), createdAt: serverTimestamp() });
       }
       document.getElementById("invitePhonesInput").value = "";
     };
-
-    document.getElementById("copyCallLinkBtn").onclick = () => {
-      const link = `${location.origin}${location.pathname}?room=${currentCallRoom}`;
-      navigator.clipboard?.writeText(link);
-      alert("Lien d'invitation copié :\n" + link);
-    };
-
-    document.getElementById("hangupCallBtn").onclick = () => {
-      if (localStream) {
-        localStream.getTracks().forEach(t => t.stop());
-        localStream = null;
-      }
-      document.getElementById("localVideo").style.display = "none";
-      document.getElementById("callPlaceholder").style.display = "block";
-      callModal.classList.remove("open");
-    };
-
-    window.deleteCallLog = async function(callDocId, ev) {
-      ev.stopPropagation();
-      if (!confirm("Supprimer cet appel de l'historique ?")) return;
-      try { await deleteDoc(doc(db, "dooz_calls", callDocId)); } catch (_) {}
-    };
+    document.getElementById("copyCallLinkBtn").onclick = () => { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${currentCallRoom}`); alert("Lien copié."); };
+    document.getElementById("hangupCallBtn").onclick = () => { localStream?.getTracks().forEach(t => t.stop()); localStream = null; document.getElementById("localVideo").style.display = "none"; callModal.classList.remove("open"); };
+    window.deleteCallLog = async (id, ev) => { ev.stopPropagation(); if (!confirm("Supprimer cet appel ?")) return; try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {} };
 
     function listenCalls() {
       if (unsubCalls) unsubCalls();
-      const q = query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20));
-      unsubCalls = onSnapshot(q, (snap) => {
+      unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
         const box = document.getElementById("callsList");
         if (!snap.docs.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; }
         box.innerHTML = snap.docs.map(d => {
           const c = d.data();
-          return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(c.caller || "")}')">
-            <div class="avatar-wrap"><div class="avatar">${escapeHtml((c.callerName || "D").slice(0, 2).toUpperCase())}</div></div>
-            <div class="chat-info">
-              <div class="chat-top"><span class="chat-name">${escapeHtml(c.callerName || "Appel Dooz")}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div>
-              <div class="chat-bottom">
-                <span class="chat-last">Salle : ${escapeHtml(c.roomId || "")}</span>
-                <button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(d.id)}', event)">Supprimer</button>
-              </div>
-            </div>
-          </div>`;
+          return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(c.caller || "")}')"><div class="avatar-wrap"><div class="avatar">${escapeHtml((c.callerName || "D").slice(0,2).toUpperCase())}</div></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(c.callerName || "Appel Dooz")}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">Salle : ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(d.id)}', event)">Supprimer</button></div></div></div>`;
         }).join("");
       }, () => {});
     }
 
-    /* ---------- VITRINE VANDOOR ---------- */
-    function formatPrice(val, currency = "FCFA") {
-      if (val === undefined || val === null || val === "") return "Voir sur Vandooz";
-      const num = Number(val);
-      return Number.isFinite(num) ? `${num.toLocaleString("fr-FR")} ${currency}` : `${val}`;
-    }
-
+    /* ---------- VITRINE ---------- */
+    function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
     function renderVitrineItems(items) {
-      const grid = document.getElementById("vitrineGrid");
-      const status = document.getElementById("vitrineStatus");
-      if (!grid || !status) return;
-      if (!items.length) {
-        status.textContent = "Aucun article trouvé pour l'instant. Accès direct :";
-        grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><div class="product-title" style="margin-bottom:8px;">Vandooz Marketplace</div><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`;
-        return;
-      }
-      status.textContent = `${items.length} article(s) synchronisé(s) depuis Vandooz`;
-      grid.innerHTML = items.map((p) => {
-        const title = p.title || p.nom || p.name || "Article Vandooz";
-        const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
-        const sellerPhone = (p.sellerPhone || p.telephone || p.phone || "2250768485172").replace(/\D/g, "");
-        const url = p.url || p.link || VANDOOR_URL;
-        const imgSrc = p.imageUrl || p.image || p.photo || "";
-        const imgHtml = imgSrc
-          ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />`
-          : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#ffffff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`;
+      const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus");
+      if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; }
+      status.textContent = `${items.length} article(s) synchronisé(s)`;
+      grid.innerHTML = items.map(p => {
+        const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
+        const sellerPhone = (p.sellerPhone || p.telephone || p.phone || "2250768485172").replace(/\D/g, ""), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || "";
+        const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`;
         return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
       }).join("");
     }
-
     async function loadVandoozVitrine() {
       for (const colName of PRODUCT_COLLECTIONS) {
-        try {
-          const snap = await getDocs(query(collection(vandoozDb, colName), limit(20)));
-          if (!snap.empty) {
-            renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-            return;
-          }
-        } catch (_) {}
+        try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(20))); if (!snap.empty) { renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() }))); return; } } catch (_) {}
       }
       renderVitrineItems([]);
     }
 
-    /* ---------- AUTH (connexion 2 champs, inscription affiche Nom affiché) ---------- */
-    const signupNameField = document.getElementById("signupNameField");
-    const authSubtitle = document.getElementById("authSubtitle");
-
-    function setSignupMode(active) {
-      signupMode = active;
-      signupNameField.classList.toggle("hidden-field", !active);
-      authSubtitle.textContent = active
-        ? "Créez votre compte avec votre nom et votre numéro"
-        : "Connectez-vous avec votre numéro de téléphone";
-    }
-
+    /* ---------- AUTH ---------- */
+    const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
+    function setSignupMode(active) { signupMode = active; signupNameField.classList.toggle("hidden-field", !active); authSubtitle.textContent = active ? "Créez votre compte avec votre nom et votre numéro" : "Connectez-vous avec votre numéro de téléphone"; }
     async function handleAuth(isSignup) {
-      if (isSignup && !signupMode) {
-        setSignupMode(true);
-        document.getElementById("authError").textContent = "";
-        document.getElementById("nameInput").focus();
-        return;
-      }
-      const code = document.getElementById("countryCode").value;
-      const rawPhone = document.getElementById("phoneInput").value;
-      const pass = document.getElementById("passwordInput").value;
-      const displayName = document.getElementById("nameInput").value.trim();
-      const err = document.getElementById("authError");
+      if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; }
+      const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value);
+      const pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError");
       err.textContent = "";
-
-      const phoneKey = normalizePhone(code, rawPhone);
-      if (phoneKey.length < 10) { err.textContent = "Numéro de téléphone invalide."; return; }
-      if (pass.length < 6) { err.textContent = "Le mot de passe doit avoir au moins 6 caractères."; return; }
-
+      if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; }
+      if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; }
       try {
         if (isSignup) {
           const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
           myProfile.displayName = displayName || "Utilisateur Dooz";
-          await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", bio: "", following: [],
-            online: true, typingTo: "", createdAt: serverTimestamp()
-          });
-        } else {
-          await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
-        }
-      } catch (e) {
-        err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message);
-      }
+          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", bio: "", following: [], online: true, typingTo: "", createdAt: serverTimestamp() });
+        } else { await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); }
+      } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); }
     }
-
     document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
     document.getElementById("signupBtn").onclick = () => handleAuth(true);
     document.getElementById("logoutBtn").onclick = async () => { await setPresence(false, ""); signOut(auth); };
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        currentUser = user;
-        currentPhoneKey = user.email.split("@")[0];
-        document.getElementById("authScreen").style.display = "none";
-        document.getElementById("app").style.display = "flex";
-        await setPresence(true, "");
-        listenUsers();
-        listenChats();
-        listenSalon();
-        listenCalls();
-        loadVandoozVitrine();
+        currentUser = user; currentPhoneKey = user.email.split("@")[0];
+        document.getElementById("authScreen").style.display = "none"; document.getElementById("app").style.display = "flex";
+        await setPresence(true, ""); listenUsers(); listenChats(); listenSalon(); listenCalls(); loadVandoozVitrine();
       } else {
-        currentUser = null;
-        [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls].forEach(u => u && u());
-        setSignupMode(false);
-        document.getElementById("app").style.display = "none";
-        document.getElementById("authScreen").style.display = "flex";
+        currentUser = null; [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls].forEach(u => u && u());
+        setSignupMode(false); document.getElementById("app").style.display = "none"; document.getElementById("authScreen").style.display = "flex";
       }
     });
 
+    /* ---------- CHATS ---------- */
     function listenChats() {
-      const q = query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey));
-      unsubChats = onSnapshot(q, (snap) => {
-        allChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderChats();
-      }, (err) => {
-        document.getElementById("chatList").innerHTML = `<div class="empty-block">Erreur Firestore : ${escapeHtml(err.message)}</div>`;
-      });
+      if (unsubChats) unsubChats();
+      unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => { allChats = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChats(); });
     }
-
     function renderChats() {
-      const search = document.getElementById("searchInput").value.toLowerCase();
-      const list = document.getElementById("chatList");
-      if (!list) return;
-      list.innerHTML = "";
-      if (!allChats.length) {
-        list.innerHTML = `<div class="empty-block">Aucune discussion. Appuyez sur + pour écrire à un contact.</div>`;
-        return;
-      }
+      const search = document.getElementById("searchInput").value.toLowerCase(), list = document.getElementById("chatList");
+      if (!list) return; list.innerHTML = "";
+      if (!allChats.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; }
       allChats.forEach(c => {
         const otherPhone = (c.participants || []).find(p => p !== currentPhoneKey) || currentPhoneKey;
-        const info = getUserInfo(otherPhone);
-        const isTyping = info.typingTo === c.id;
-        const last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
+        const info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
         if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return;
-        const el = document.createElement("div");
-        el.className = "chat-item";
-        el.onclick = () => openChat(c.id, otherPhone);
-        el.innerHTML = `
-          <div class="avatar-wrap">
-            ${renderAvatarHtml(info, otherPhone)}
-            <span class="presence-dot ${info.online ? "online" : ""}"></span>
-          </div>
-          <div class="chat-info">
-            <div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div>
-            <div class="chat-bottom">
-              <span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && c.lastSender === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span>
-            </div>
-          </div>`;
+        const el = document.createElement("div"); el.className = "chat-item"; el.onclick = () => openChat(c.id, otherPhone);
+        el.innerHTML = `<div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && c.lastSender === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span></div></div>`;
         list.appendChild(el);
       });
     }
-
     document.getElementById("searchInput").oninput = renderChats;
 
     window.startChatWith = async function(targetRaw) {
       const targetPhone = normalizePhone("", targetRaw).length >= 10 ? normalizePhone("", targetRaw) : normalizePhone("225", targetRaw);
       if (targetPhone.length < 10) return;
-      const chatId = makeChatId(currentPhoneKey, targetPhone);
-      const ref = doc(db, "dooz_chats", chatId);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
-        await setDoc(ref, { participants: [currentPhoneKey, targetPhone], lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() });
-      }
+      const chatId = makeChatId(currentPhoneKey, targetPhone), ref = doc(db, "dooz_chats", chatId);
+      if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone], lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() });
       openChat(chatId, targetPhone);
     };
-
-    document.getElementById("newChatBtn").onclick = () => {
-      const num = prompt("Entrez le numéro de téléphone (ex: 0700894778 ou 2250700894778) :");
-      if (num) window.startChatWith(num);
-    };
+    document.getElementById("newChatBtn").onclick = () => { const num = prompt("Numéro de téléphone :"); if (num) window.startChatWith(num); };
 
     function updateActiveChatHeader() {
       if (!activeChatId || !activeOtherPhone) return;
-      const info = getUserInfo(activeOtherPhone);
-      const img = document.getElementById("activeAvatarImg");
-      const fb = document.getElementById("activeAvatarFallback");
-      if (info.photoUrl) {
-        img.src = info.photoUrl;
-        img.style.display = "block";
-        fb.style.display = "none";
-      } else {
-        img.style.display = "none";
-        fb.style.display = "grid";
-        fb.textContent = (info.name || activeOtherPhone).slice(0, 2).toUpperCase();
-      }
+      const info = getUserInfo(activeOtherPhone), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
+      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = (info.name || activeOtherPhone).slice(0,2).toUpperCase(); }
       document.getElementById("activeName").textContent = info.name;
-      const dot = document.getElementById("activePresenceDot");
-      const txt = document.getElementById("activePresenceText");
-      dot.className = "presence-dot " + (info.online ? "online" : "");
-      txt.textContent = info.online ? "En ligne" : "Hors ligne";
-      txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
-
+      document.getElementById("activePresenceDot").className = "presence-dot " + (info.online ? "online" : "");
+      const txt = document.getElementById("activePresenceText"); txt.textContent = info.online ? "En ligne" : "Hors ligne"; txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
       const banner = document.getElementById("typingBanner");
-      if (info.typingTo === activeChatId) {
-        banner.textContent = `${info.name} est en train d'écrire…`;
-        banner.style.display = "block";
-      } else {
-        banner.style.display = "none";
-      }
+      if (info.typingTo === activeChatId) { banner.textContent = `${info.name} est en train d'écrire…`; banner.style.display = "block"; } else banner.style.display = "none";
     }
-
-    document.getElementById("visitUserBtn").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
-    document.getElementById("activeNameWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
-    document.getElementById("activeAvatarWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("visitUserBtn").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
+    document.getElementById("activeNameWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
+    document.getElementById("activeAvatarWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
 
     window.deleteChatMessage = async function(msgId) {
-      if (!activeChatId || !msgId) return;
-      if (!confirm("Supprimer ce message ?")) return;
-      try {
-        await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId));
-      } catch (_) {}
+      if (!activeChatId || !msgId || !confirm("Supprimer ce message ?")) return;
+      try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId)); } catch (_) {}
+    };
+
+    /* Partager un message vers une discussion ou le Salon */
+    const forwardModal = document.getElementById("forwardModal");
+    window.shareChatMessage = function(msgId) {
+      const m = currentMessages.find(x => x.id === msgId); if (!m) return;
+      forwardingMsg = m;
+      const box = document.getElementById("forwardTargets");
+      const chatButtons = allChats.filter(c => c.id !== activeChatId).map(c => {
+        const other = (c.participants || []).find(p => p !== currentPhoneKey) || "";
+        const name = getUserInfo(other).name || ("+"+other);
+        return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">Discussion : ${escapeHtml(name)}</button>`;
+      }).join("");
+      box.innerHTML = `<button class="forward-target" onclick="window.confirmForwardToSalon()">📢 Publier dans le Salon</button>` + (chatButtons || `<div class="empty-block">Aucune autre discussion.</div>`);
+      forwardModal.classList.add("open");
+    };
+    document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
+    window.confirmForwardToSalon = async function() {
+      if (!forwardingMsg) return;
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      const postData = { authorPhone: currentPhoneKey, authorName: myProfile.displayName || "Utilisateur Dooz", authorPhoto: myProfile.photoUrl || "", text: forwardingMsg.text || (forwardingMsg.type === "audio" ? "Message vocal partagé" : ""), link: "", imageUrl: forwardingMsg.type === "image" ? forwardingMsg.mediaData : "", likes: [], comments: [], time, createdAt: serverTimestamp() };
+      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); }
+      forwardModal.classList.remove("open"); alert("Partagé dans le Salon.");
+    };
+    window.confirmForwardToChat = async function(targetChatId) {
+      if (!forwardingMsg || !targetChatId) return;
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz", time, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message partagé", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      forwardModal.classList.remove("open"); alert("Message transféré.");
     };
 
     function renderMessageBody(m) {
       const time = `${escapeHtml(m.time || "")} ${m.sender === currentPhoneKey ? "✓✓" : ""}`;
-      if (m.type === "audio" && m.mediaData) {
-        return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
-      }
-      if (m.type === "image" && m.mediaData) {
-        return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
-      }
-      if (m.type === "file" && m.mediaData) {
-        return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`;
-      }
+      if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
+      if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
+      if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`;
       return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`;
     }
 
     function openChat(chatId, otherPhone) {
-      activeChatId = chatId;
-      activeOtherPhone = otherPhone;
-      updateActiveChatHeader();
+      activeChatId = chatId; activeOtherPhone = otherPhone; updateActiveChatHeader();
       document.getElementById("chatScreen").style.display = "flex";
       if (unsubMsgs) unsubMsgs();
-      const q = query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc"));
-      unsubMsgs = onSnapshot(q, (snap) => {
-        const box = document.getElementById("chatMessages");
-        box.innerHTML = "";
-        snap.docs.forEach(d => {
-          const m = d.data();
-          const isMe = m.sender === currentPhoneKey;
-          const row = document.createElement("div");
+      unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("chatMessages"); box.innerHTML = "";
+        currentMessages.forEach(m => {
+          const isMe = m.sender === currentPhoneKey, row = document.createElement("div");
           row.className = "msg-row " + (isMe ? "me" : "other");
-          const delBtn = isMe ? `<button class="msg-del" title="Supprimer" onclick="window.deleteChatMessage('${escapeHtml(d.id)}')">✕</button>` : "";
-          row.innerHTML = `${delBtn}<div class="msg ${isMe ? "me" : "other"}">${renderMessageBody(m)}</div>`;
+          const shareBtn = `<button class="msg-act" title="Partager" onclick="window.shareChatMessage('${escapeHtml(m.id)}')">↗</button>`;
+          const delBtn = isMe ? `<button class="msg-act del" title="Supprimer" onclick="window.deleteChatMessage('${escapeHtml(m.id)}')">✕</button>` : "";
+          row.innerHTML = `<div class="msg-actions">${shareBtn}${delBtn}</div><div class="msg ${isMe ? "me" : "other"}">${renderMessageBody(m)}</div>`;
           box.appendChild(row);
         });
         box.scrollTop = box.scrollHeight;
       });
     }
 
-    document.getElementById("closeChatBtn").onclick = async () => {
-      activeChatId = null;
-      activeOtherPhone = "";
-      if (unsubMsgs) unsubMsgs();
-      document.getElementById("chatScreen").style.display = "none";
-      await setPresence(true, "");
+    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; await setPresence(true, ""); };
+
+    /* Emojis */
+    const EMOJIS = ["😀","😃","😄","😁","😆","🥹","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😌","😔","😪","🤤","😴","😷","🤒","🤕","🤢","🤮","🤧","🥵","🥶","🥴","😵","🤯","🤠","🥳","🥸","😎","🤓","🧐","😕","😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱","😖","😣","😞","😓","😩","😫","🥱","😤","😡","😠","🤬","😈","👿","💀","💩","🤡","👹","👺","👻"," alien".trim(),"👾","🤖","👋","🤚","🖐","✋","🖖","👌","🤌","🤏","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","🖕","👇","☝️","👍","👎","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🤝","🙏","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","🔥","✨","🎉","💯"];
+    const emojiDrawer = document.getElementById("emojiDrawer");
+    function getRecentEmojis() { try { return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["🙄","😍"]'); } catch (_) { return ["🙄","😍"]; } }
+    function renderEmojiDrawer() {
+      const rec = getRecentEmojis();
+      document.getElementById("emojiRecent").innerHTML = rec.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join("");
+      document.getElementById("emojiMain").innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join("");
+    }
+    window.insertEmoji = function(em) {
+      const inp = document.getElementById("msgInput");
+      inp.value += em; inp.focus(); syncComposerButton();
+      const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8);
+      try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {}
+      renderEmojiDrawer();
+    };
+    document.getElementById("emojiBtn").onclick = () => {
+      emojiDrawer.classList.toggle("open");
+      document.getElementById("emojiBtn").classList.toggle("active", emojiDrawer.classList.contains("open"));
+      renderEmojiDrawer();
     };
 
-    const msgInput = document.getElementById("msgInput");
-    const micOrSendBtn = document.getElementById("micOrSendBtn");
-    const micIcon = document.getElementById("micIcon");
-    const sendIcon = document.getElementById("sendIcon");
-
+    /* Saisie + Envoi */
+    const msgInput = document.getElementById("msgInput"), micOrSendBtn = document.getElementById("micOrSendBtn"), micIcon = document.getElementById("micIcon"), sendIcon = document.getElementById("sendIcon");
     function syncComposerButton() {
       const hasText = Boolean(msgInput.value.trim());
-      micIcon.style.display = hasText ? "none" : "block";
-      sendIcon.style.display = hasText ? "block" : "none";
-      micOrSendBtn.title = hasText ? "Envoyer" : (isRecording ? "Arrêter et envoyer le vocal" : "Message vocal");
+      micIcon.style.display = hasText ? "none" : "block"; sendIcon.style.display = hasText ? "block" : "none";
+      micOrSendBtn.title = hasText ? "Envoyer" : "Message vocal";
     }
-
-    msgInput.addEventListener("input", () => {
-      syncComposerButton();
-      if (!activeChatId) return;
-      setPresence(true, activeChatId);
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => setPresence(true, ""), 1800);
-    });
+    msgInput.addEventListener("input", () => { syncComposerButton(); if (!activeChatId) return; setPresence(true, activeChatId); clearTimeout(typingTimeout); typingTimeout = setTimeout(() => setPresence(true, ""), 1800); });
 
     async function pushChatMessage(payload, previewLabel) {
       if (!activeChatId) return;
-      const now = new Date();
-      const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      clearTimeout(typingTimeout);
-      await setPresence(true, "");
-      await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-        sender: currentPhoneKey,
-        senderName: myProfile.displayName || "Utilisateur Dooz",
-        time,
-        createdAt: serverTimestamp(),
-        ...payload
-      });
-      await setDoc(doc(db, "dooz_chats", activeChatId), {
-        lastMessage: previewLabel,
-        lastSender: currentPhoneKey,
-        lastTime: time,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      clearTimeout(typingTimeout); await setPresence(true, "");
+      await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz", time, createdAt: serverTimestamp(), ...payload });
+      await setDoc(doc(db, "dooz_chats", activeChatId), { lastMessage: previewLabel, lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
     }
+    async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; syncComposerButton(); await pushChatMessage({ type: "text", text }, text); }
 
-    async function sendTextMessage() {
-      const text = msgInput.value.trim();
-      if (!text || !activeChatId) return;
-      msgInput.value = "";
-      syncComposerButton();
-      await pushChatMessage({ type: "text", text }, text);
+    /* Légende Image avant envoi */
+    const captionModal = document.getElementById("imageCaptionModal");
+    function openImageCaptionModal(dataUrl, fileName) {
+      pendingImagePayload = { mediaData: dataUrl, fileName: fileName || "photo.jpg" };
+      document.getElementById("captionPreviewImg").src = dataUrl;
+      document.getElementById("captionTextInput").value = "";
+      captionModal.classList.add("open");
     }
+    document.getElementById("cancelCaptionBtn").onclick = () => { pendingImagePayload = null; captionModal.classList.remove("open"); };
+    document.getElementById("sendCaptionBtn").onclick = async () => {
+      if (!pendingImagePayload) return;
+      const caption = document.getElementById("captionTextInput").value.trim();
+      await pushChatMessage({ type: "image", mediaData: pendingImagePayload.mediaData, fileName: pendingImagePayload.fileName, text: caption }, caption || "📷 Photo");
+      pendingImagePayload = null; captionModal.classList.remove("open");
+    };
 
-    /* Fichiers & Caméra */
-    const chatFileInput = document.getElementById("chatFileInput");
-    const chatCameraInput = document.getElementById("chatCameraInput");
+    /* Fichiers & Galerie */
+    const chatFileInput = document.getElementById("chatFileInput"), chatGalleryInput = document.getElementById("chatGalleryInput");
     document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
-    document.getElementById("cameraBtn").onclick = () => chatCameraInput.click();
+    document.getElementById("cameraBtn").onclick = () => openCameraModal();
+    document.getElementById("camGalleryBtn").onclick = () => chatGalleryInput.click();
 
     async function handleAttachment(file) {
       if (!file || !activeChatId) return;
-      if (file.size > 900 * 1024 && !file.type.startsWith("image/")) {
-        alert("Fichier trop volumineux (max ~900 Ko pour Firestore direct).");
-        return;
-      }
       if (file.type.startsWith("image/")) {
-        compressImageFile(file, 900, 0.72, async (dataUrl) => {
-          await pushChatMessage({ type: "image", mediaData: dataUrl, fileName: file.name }, "📷 Photo");
-        });
+        compressImageFile(file, 900, 0.72, (dataUrl) => openImageCaptionModal(dataUrl, file.name));
       } else {
+        if (file.size > 900 * 1024) { alert("Fichier trop volumineux (max ~900 Ko)."); return; }
         const reader = new FileReader();
-        reader.onload = async () => {
-          await pushChatMessage({ type: "file", mediaData: reader.result, fileName: file.name }, `📎 ${file.name}`);
-        };
+        reader.onload = async () => await pushChatMessage({ type: "file", mediaData: reader.result, fileName: file.name }, `📎 ${file.name}`);
         reader.readAsDataURL(file);
       }
     }
     chatFileInput.onchange = () => { const f = chatFileInput.files?.[0]; if (f) handleAttachment(f); chatFileInput.value = ""; };
-    chatCameraInput.onchange = () => { const f = chatCameraInput.files?.[0]; if (f) handleAttachment(f); chatCameraInput.value = ""; };
+    chatGalleryInput.onchange = () => { const f = chatGalleryInput.files?.[0]; if (f) { closeCameraModal(); handleAttachment(f); } chatGalleryInput.value = ""; };
 
-    /* Message vocal MediaRecorder */
-    async function toggleVoiceRecording() {
+    /* Caméra plein écran */
+    const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo");
+    function renderWaveBars() {
+      const w = document.getElementById("voiceWave");
+      w.innerHTML = Array.from({ length: 28 }, (_, i) => `<div class="voice-bar ${mediaRecorder && mediaRecorder.state === "recording" ? "live" : ""}" style="height:${22 + ((i * 19) % 70)}%"></div>`).join("");
+    }
+    async function startCameraStream() {
+      camStream?.getTracks().forEach(t => t.stop());
+      try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false }); cameraVideo.srcObject = camStream; }
+      catch (_) { alert("Autorisez l'accès à la caméra."); }
+    }
+    async function openCameraModal() { cameraScreen.classList.add("open"); await startCameraStream(); }
+    function closeCameraModal() { camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); }
+    document.getElementById("closeCameraBtn").onclick = closeCameraModal;
+    document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
+    document.getElementById("toggleFlashBtn").onclick = () => { camFlashOn = !camFlashOn; document.getElementById("toggleFlashBtn").style.color = camFlashOn ? "#fde047" : "#fff"; };
+    document.getElementById("shutterBtn").onclick = () => {
+      if (!cameraVideo.videoWidth) return;
+      const flash = document.getElementById("camFlash");
+      if (camFlashOn) { flash.style.opacity = "0.9"; setTimeout(() => flash.style.opacity = "0", 140); }
+      const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth);
+      canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale);
+      canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+      camShots.unshift(dataUrl);
+      document.getElementById("camStrip").innerHTML = camShots.slice(0, 6).map(s => `<img class="cam-thumb" src="${s}" onclick="window.pickCamShot('${s}')" />`).join("");
+      closeCameraModal();
+      openImageCaptionModal(dataUrl, "capture.jpg");
+    };
+    window.pickCamShot = (src) => { closeCameraModal(); openImageCaptionModal(src, "capture.jpg"); };
+
+    /* Vocal avec écoute avant envoi */
+    const voicePanel = document.getElementById("voicePanel"), chatInputBar = document.getElementById("chatInputBar"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
+
+    function formatVoiceTime(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
+
+    async function openVoiceRecorder() {
       if (!activeChatId) return;
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
-            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            const reader = new FileReader();
-            reader.onload = async () => {
-              await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal");
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          isRecording = true;
-          micOrSendBtn.classList.add("recording");
-          micOrSendBtn.title = "Arrêter et envoyer le vocal";
-        } catch (_) {
-          alert("Autorisez l'accès au microphone pour envoyer un vocal.");
-        }
-      } else {
-        isRecording = false;
-        micOrSendBtn.classList.remove("recording");
-        mediaRecorder?.stop();
-        syncComposerButton();
-      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0;
+        voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = "";
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; };
+          reader.readAsDataURL(blob);
+          renderWaveBars();
+        };
+        mediaRecorder.start();
+        chatInputBar.style.display = "none"; voicePanel.classList.add("open");
+        voicePauseBtn.textContent = "⏸ Pause";
+        document.getElementById("voiceTimer").textContent = "0:00";
+        renderWaveBars();
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = setInterval(() => {
+          if (mediaRecorder && mediaRecorder.state === "recording") { voiceSeconds++; document.getElementById("voiceTimer").textContent = formatVoiceTime(voiceSeconds); renderWaveBars(); }
+        }, 1000);
+      } catch (_) { alert("Autorisez l'accès au microphone."); }
     }
 
-    micOrSendBtn.onclick = () => {
-      if (msgInput.value.trim()) sendTextMessage();
-      else toggleVoiceRecording();
+    voicePauseBtn.onclick = () => {
+      if (!mediaRecorder) return;
+      if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Écouter / Reprendre"; renderWaveBars(); }
+      else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; renderWaveBars(); }
     };
+
+    function resetVoicePanel() {
+      clearInterval(voiceTimerInterval);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch (_) {} }
+      mediaRecorder = null; audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0;
+      voicePreviewAudio.pause(); voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = "";
+      voicePanel.classList.remove("open"); chatInputBar.style.display = "flex";
+    }
+
+    document.getElementById("voiceCancelBtn").onclick = resetVoicePanel;
+
+    document.getElementById("voiceSendBtn").onclick = async () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        const streamTracks = mediaRecorder.stream?.getTracks() || [];
+        mediaRecorder.onstop = async () => {
+          streamTracks.forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal");
+            resetVoicePanel();
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.stop();
+      } else if (pendingVoiceDataUrl) {
+        await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl }, "🎤 Message vocal");
+        resetVoicePanel();
+      }
+    };
+
+    micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else openVoiceRecorder(); };
     msgInput.onkeypress = (e) => { if (e.key === "Enter") sendTextMessage(); };
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -1512,8 +1381,7 @@
         const tab = btn.dataset.tab;
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.getElementById("tab-" + tab).classList.add("active");
-        btn.classList.add("active");
+        document.getElementById("tab-" + tab).classList.add("active"); btn.classList.add("active");
         const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", updates: "Actus", vitrine: "Vitrine" };
         document.getElementById("headerTitle").textContent = titles[tab];
         document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none";
@@ -1522,10 +1390,7 @@
       };
     });
 
-    /* ---------- PWA ---------- */
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-    }
+    if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
   </script>
 </body>
 </html>
