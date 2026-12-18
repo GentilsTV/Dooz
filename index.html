@@ -45,6 +45,7 @@
     .auth-card h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
     .auth-card p { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 28px; }
     .field { margin-bottom: 14px; }
+    .field.hidden-field { display: none; }
     .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .phone-row { display: flex; gap: 8px; }
     .input, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 15px; outline: none; transition: border-color .15s; }
@@ -161,19 +162,29 @@
     .msg-row { display: flex; align-items: flex-end; gap: 6px; }
     .msg-row.me { justify-content: flex-end; }
     .msg-row.other { justify-content: flex-start; }
-    .msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; }
+    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; }
     .msg.me { background: var(--bubble-me); border-bottom-right-radius: 4px; }
     .msg.other { background: var(--bubble-other); border-bottom-left-radius: 4px; }
+    .msg-img { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; object-fit: cover; }
+    .msg-audio { width: 220px; height: 36px; display: block; margin-bottom: 2px; }
+    .msg-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.22); color: var(--text); text-decoration: none; font-size: 13px; margin-bottom: 4px; }
     .msg-time { display: block; font-size: 10px; color: rgba(255,255,255,.55); text-align: right; margin-top: 3px; }
     .msg-del { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px; opacity: .7; }
     .msg-del:hover { color: #f87171; opacity: 1; }
-    .chat-input-bar { padding: 8px 12px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); }
-    .chat-input-bar input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 11px 16px; border-radius: 22px; font-size: 15px; outline: none; }
-    .chat-input-bar input:focus { border-color: var(--green); }
-    .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
-    .send-btn .i { width: 20px; height: 20px; stroke-width: 2; }
 
-    /* Bottom sheet type d'appel (2e capture) */
+    /* Barre de saisie façon 2e capture */
+    .chat-input-bar { padding: 8px 10px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 6px; align-items: center; }
+    .composer-pill { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 24px; padding: 4px 6px 4px 14px; display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .composer-pill input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px; outline: none; min-width: 0; padding: 7px 0; }
+    .pill-icon-btn { background: none; border: none; color: var(--muted); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .pill-icon-btn:active { background: rgba(255,255,255,.08); color: var(--text); }
+    .pill-icon-btn .i { width: 20px; height: 20px; }
+    .action-circle-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .action-circle-btn.recording { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+    .action-circle-btn .i { width: 21px; height: 21px; stroke-width: 2; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+    /* Bottom sheet type d'appel */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 85; display: none; align-items: flex-end; justify-content: center; }
     .sheet-backdrop.open { display: flex; }
     .sheet-card { width: 100%; max-width: 520px; background: var(--surface-2); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 12px 18px calc(22px + var(--safe-b)); border-top: 1px solid var(--border); }
@@ -192,7 +203,7 @@
     .call-video-box { height: 170px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); font-size: 13px; margin: 10px 0; overflow: hidden; text-align: center; padding: 0 12px; }
     .visit-stats { display: flex; gap: 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
     .visit-stats strong { color: var(--text); }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
@@ -220,8 +231,8 @@
         </svg>
         <h1>Dooz</h1>
       </div>
-      <p>Connectez-vous avec votre numéro de téléphone</p>
-      <div class="field">
+      <p id="authSubtitle">Connectez-vous avec votre numéro de téléphone</p>
+      <div id="signupNameField" class="field hidden-field">
         <label>Nom affiché</label>
         <input id="nameInput" class="input" type="text" placeholder="Ex : Stéphane" />
       </div>
@@ -359,9 +370,18 @@
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <div id="typingBanner" class="typing-banner"></div>
+    <input id="chatFileInput" type="file" style="display:none;" />
+    <input id="chatCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
     <div class="chat-input-bar">
-      <input id="msgInput" type="text" placeholder="Écrire un message" />
-      <button class="send-btn" id="sendBtn" title="Envoyer"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
+      <div class="composer-pill">
+        <input id="msgInput" type="text" placeholder="Message" />
+        <button class="pill-icon-btn" id="attachFileBtn" type="button" title="Joindre un fichier"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.8-2.8l8-8"/></svg></button>
+        <button class="pill-icon-btn" id="cameraBtn" type="button" title="Photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg></button>
+      </div>
+      <button class="action-circle-btn" id="micOrSendBtn" type="button" title="Message vocal">
+        <svg id="micIcon" class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
+        <svg id="sendIcon" class="i" style="display:none;" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
+      </button>
     </div>
   </div>
 
@@ -524,7 +544,7 @@
     let currentUser = null;
     let currentPhoneKey = "";
     let myProfile = { displayName: "", photoUrl: "", bio: "", following: [] };
-    let usersMap = {}; // phoneKey -> doc data
+    let usersMap = {};
     let activeChatId = null;
     let activeOtherPhone = "";
     let unsubChats = null;
@@ -543,6 +563,10 @@
     let editingPostId = null;
     let visitingPhone = "";
     let salonLocked = false;
+    let signupMode = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
 
     function normalizePhone(code, num) {
       const c = (code || "225").replace(/\D/g, "");
@@ -1054,7 +1078,7 @@
       if (activeChatId) {
         const inviteMsg = `Invitation ${currentCallRoom} — rejoignez l'appel : ${location.origin}${location.pathname}?room=${currentCallRoom}`;
         await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-          text: inviteMsg, sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz",
+          type: "text", text: inviteMsg, sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz",
           time: new Date().toTimeString().slice(0, 5), createdAt: serverTimestamp()
         });
       }
@@ -1148,8 +1172,25 @@
       renderVitrineItems([]);
     }
 
-    /* ---------- AUTH & CHATS ---------- */
+    /* ---------- AUTH (connexion 2 champs, inscription affiche Nom affiché) ---------- */
+    const signupNameField = document.getElementById("signupNameField");
+    const authSubtitle = document.getElementById("authSubtitle");
+
+    function setSignupMode(active) {
+      signupMode = active;
+      signupNameField.classList.toggle("hidden-field", !active);
+      authSubtitle.textContent = active
+        ? "Créez votre compte avec votre nom et votre numéro"
+        : "Connectez-vous avec votre numéro de téléphone";
+    }
+
     async function handleAuth(isSignup) {
+      if (isSignup && !signupMode) {
+        setSignupMode(true);
+        document.getElementById("authError").textContent = "";
+        document.getElementById("nameInput").focus();
+        return;
+      }
       const code = document.getElementById("countryCode").value;
       const rawPhone = document.getElementById("phoneInput").value;
       const pass = document.getElementById("passwordInput").value;
@@ -1177,7 +1218,7 @@
       }
     }
 
-    document.getElementById("loginBtn").onclick = () => handleAuth(false);
+    document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
     document.getElementById("signupBtn").onclick = () => handleAuth(true);
     document.getElementById("logoutBtn").onclick = async () => { await setPresence(false, ""); signOut(auth); };
 
@@ -1196,6 +1237,7 @@
       } else {
         currentUser = null;
         [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls].forEach(u => u && u());
+        setSignupMode(false);
         document.getElementById("app").style.display = "none";
         document.getElementById("authScreen").style.display = "flex";
       }
@@ -1305,6 +1347,20 @@
       } catch (_) {}
     };
 
+    function renderMessageBody(m) {
+      const time = `${escapeHtml(m.time || "")} ${m.sender === currentPhoneKey ? "✓✓" : ""}`;
+      if (m.type === "audio" && m.mediaData) {
+        return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
+      }
+      if (m.type === "image" && m.mediaData) {
+        return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
+      }
+      if (m.type === "file" && m.mediaData) {
+        return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`;
+      }
+      return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`;
+    }
+
     function openChat(chatId, otherPhone) {
       activeChatId = chatId;
       activeOtherPhone = otherPhone;
@@ -1321,7 +1377,7 @@
           const row = document.createElement("div");
           row.className = "msg-row " + (isMe ? "me" : "other");
           const delBtn = isMe ? `<button class="msg-del" title="Supprimer" onclick="window.deleteChatMessage('${escapeHtml(d.id)}')">✕</button>` : "";
-          row.innerHTML = `${delBtn}<div class="msg ${isMe ? "me" : "other"}">${escapeHtml(m.text)}<span class="msg-time">${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}</span></div>`;
+          row.innerHTML = `${delBtn}<div class="msg ${isMe ? "me" : "other"}">${renderMessageBody(m)}</div>`;
           box.appendChild(row);
         });
         box.scrollTop = box.scrollHeight;
@@ -1337,32 +1393,119 @@
     };
 
     const msgInput = document.getElementById("msgInput");
+    const micOrSendBtn = document.getElementById("micOrSendBtn");
+    const micIcon = document.getElementById("micIcon");
+    const sendIcon = document.getElementById("sendIcon");
+
+    function syncComposerButton() {
+      const hasText = Boolean(msgInput.value.trim());
+      micIcon.style.display = hasText ? "none" : "block";
+      sendIcon.style.display = hasText ? "block" : "none";
+      micOrSendBtn.title = hasText ? "Envoyer" : (isRecording ? "Arrêter et envoyer le vocal" : "Message vocal");
+    }
+
     msgInput.addEventListener("input", () => {
+      syncComposerButton();
       if (!activeChatId) return;
       setPresence(true, activeChatId);
       clearTimeout(typingTimeout);
       typingTimeout = setTimeout(() => setPresence(true, ""), 1800);
     });
 
-    async function sendMessage() {
-      const text = msgInput.value.trim();
-      if (!text || !activeChatId) return;
+    async function pushChatMessage(payload, previewLabel) {
+      if (!activeChatId) return;
       const now = new Date();
       const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      msgInput.value = "";
       clearTimeout(typingTimeout);
       await setPresence(true, "");
       await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-        text, sender: currentPhoneKey, senderName: myProfile.displayName || "Utilisateur Dooz",
-        time, createdAt: serverTimestamp()
+        sender: currentPhoneKey,
+        senderName: myProfile.displayName || "Utilisateur Dooz",
+        time,
+        createdAt: serverTimestamp(),
+        ...payload
       });
       await setDoc(doc(db, "dooz_chats", activeChatId), {
-        lastMessage: text, lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp()
+        lastMessage: previewLabel,
+        lastSender: currentPhoneKey,
+        lastTime: time,
+        updatedAt: serverTimestamp()
       }, { merge: true });
     }
 
-    document.getElementById("sendBtn").onclick = sendMessage;
-    msgInput.onkeypress = (e) => { if (e.key === "Enter") sendMessage(); };
+    async function sendTextMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !activeChatId) return;
+      msgInput.value = "";
+      syncComposerButton();
+      await pushChatMessage({ type: "text", text }, text);
+    }
+
+    /* Fichiers & Caméra */
+    const chatFileInput = document.getElementById("chatFileInput");
+    const chatCameraInput = document.getElementById("chatCameraInput");
+    document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
+    document.getElementById("cameraBtn").onclick = () => chatCameraInput.click();
+
+    async function handleAttachment(file) {
+      if (!file || !activeChatId) return;
+      if (file.size > 900 * 1024 && !file.type.startsWith("image/")) {
+        alert("Fichier trop volumineux (max ~900 Ko pour Firestore direct).");
+        return;
+      }
+      if (file.type.startsWith("image/")) {
+        compressImageFile(file, 900, 0.72, async (dataUrl) => {
+          await pushChatMessage({ type: "image", mediaData: dataUrl, fileName: file.name }, "📷 Photo");
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          await pushChatMessage({ type: "file", mediaData: reader.result, fileName: file.name }, `📎 ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    chatFileInput.onchange = () => { const f = chatFileInput.files?.[0]; if (f) handleAttachment(f); chatFileInput.value = ""; };
+    chatCameraInput.onchange = () => { const f = chatCameraInput.files?.[0]; if (f) handleAttachment(f); chatCameraInput.value = ""; };
+
+    /* Message vocal MediaRecorder */
+    async function toggleVoiceRecording() {
+      if (!activeChatId) return;
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onload = async () => {
+              await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal");
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          micOrSendBtn.classList.add("recording");
+          micOrSendBtn.title = "Arrêter et envoyer le vocal";
+        } catch (_) {
+          alert("Autorisez l'accès au microphone pour envoyer un vocal.");
+        }
+      } else {
+        isRecording = false;
+        micOrSendBtn.classList.remove("recording");
+        mediaRecorder?.stop();
+        syncComposerButton();
+      }
+    }
+
+    micOrSendBtn.onclick = () => {
+      if (msgInput.value.trim()) sendTextMessage();
+      else toggleVoiceRecording();
+    };
+    msgInput.onkeypress = (e) => { if (e.key === "Enter") sendTextMessage(); };
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
