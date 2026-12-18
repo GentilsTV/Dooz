@@ -10,8 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Dooz" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="icon" type="image/png" href="icons/favicon.png" />
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d8a5a'/%3E%3Cstop offset='100%25' stop-color='%2323c483'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='url(%23g)'/%3E%3Cpath d='M156 122h116c84 0 144 58 144 134 0 76-60 134-144 134h-74l-74 44V122zm58 58v156h58c52 0 86-34 86-78s-34-78-86-78h-58z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
     :root {
@@ -42,7 +41,7 @@
     #authScreen { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column; justify-content: center; padding: 24px; overflow-y: auto; }
     .auth-card { max-width: 400px; width: 100%; margin: 0 auto; }
     .brand { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 8px; }
-    .brand-logo { width: 72px; height: 72px; border-radius: 20px; display: block; }
+    .brand-logo { width: 78px; height: 78px; border-radius: 22px; display: block; box-shadow: 0 10px 28px rgba(16,185,129,.28); }
     .auth-card h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
     .auth-card p { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 28px; }
     .field { margin-bottom: 14px; }
@@ -62,7 +61,7 @@
     header { padding: calc(var(--safe-t) + 14px) 18px 8px; display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
     header h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
     .header-actions { display: flex; gap: 4px; align-items: center; }
-    .icon-btn { background: none; border: none; color: var(--text); cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
+    .icon-btn { background: none; border: none; color: var(--text); cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; position: relative; }
     .icon-btn:active { background: var(--surface-2); }
 
     .search-wrap { padding: 4px 16px 10px; }
@@ -83,12 +82,13 @@
 
     .chat-info { flex: 1; min-width: 0; border-bottom: 1px solid var(--border); padding-bottom: 11px; }
     .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 8px; }
-    .chat-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
     .chat-time { font-size: 12px; color: var(--muted); }
     .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .chat-last { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .typing-text { color: var(--green-badge); font-weight: 500; }
     .ticks { color: var(--green-badge); font-size: 12px; margin-right: 4px; }
+    .mini-del-btn { background: transparent; border: 1px solid var(--border); color: #f87171; border-radius: 7px; padding: 4px 8px; font-size: 11px; cursor: pointer; flex-shrink: 0; }
 
     /* Salon */
     .salon-composer { margin: 8px 16px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
@@ -102,6 +102,9 @@
     .salon-author-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .follow-btn { background: transparent; color: var(--green-badge); border: 1px solid var(--green); border-radius: 6px; padding: 2px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .follow-btn.following { color: var(--muted); border-color: var(--border); }
+    .post-owner-actions { margin-left: auto; display: flex; gap: 6px; }
+    .post-mini-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+    .post-mini-btn.danger { color: #f87171; }
     .salon-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
     .status-pill { font-size: 11px; font-weight: 500; }
     .status-pill.online { color: var(--green-badge); }
@@ -118,6 +121,11 @@
     .salon-comment-item { font-size: 13px; padding: 5px 0; color: var(--text); }
     .salon-comment-form { display: flex; gap: 6px; margin-top: 8px; }
     .salon-comment-form input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+
+    .salon-lock-bar { margin: 14px 16px 24px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .salon-lock-bar span { font-size: 13px; color: var(--muted); }
+    .lock-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .lock-btn.locked { border-color: var(--green); color: var(--green-badge); }
 
     /* Vitrine */
     .vitrine-banner { margin: 8px 16px 4px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, var(--v-violet-2), var(--v-violet)); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -150,23 +158,40 @@
     .chat-header { padding: calc(var(--safe-t) + 8px) 10px 8px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: var(--bg); }
     .chat-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
     .typing-banner { padding: 4px 16px 8px; font-size: 12px; color: var(--green-badge); display: none; }
+    .msg-row { display: flex; align-items: flex-end; gap: 6px; }
+    .msg-row.me { justify-content: flex-end; }
+    .msg-row.other { justify-content: flex-start; }
     .msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; }
-    .msg.me { align-self: flex-end; background: var(--bubble-me); border-bottom-right-radius: 4px; }
-    .msg.other { align-self: flex-start; background: var(--bubble-other); border-bottom-left-radius: 4px; }
+    .msg.me { background: var(--bubble-me); border-bottom-right-radius: 4px; }
+    .msg.other { background: var(--bubble-other); border-bottom-left-radius: 4px; }
     .msg-time { display: block; font-size: 10px; color: rgba(255,255,255,.55); text-align: right; margin-top: 3px; }
+    .msg-del { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px; opacity: .7; }
+    .msg-del:hover { color: #f87171; opacity: 1; }
     .chat-input-bar { padding: 8px 12px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); }
     .chat-input-bar input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 11px 16px; border-radius: 22px; font-size: 15px; outline: none; }
     .chat-input-bar input:focus { border-color: var(--green); }
     .send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
     .send-btn .i { width: 20px; height: 20px; stroke-width: 2; }
 
+    /* Bottom sheet type d'appel (2e capture) */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 85; display: none; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-card { width: 100%; max-width: 520px; background: var(--surface-2); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 12px 18px calc(22px + var(--safe-b)); border-top: 1px solid var(--border); }
+    .sheet-handle { width: 44px; height: 4px; border-radius: 99px; background: #4b5563; margin: 0 auto 14px; }
+    .sheet-title { font-size: 14px; font-weight: 600; color: var(--green-badge); margin-bottom: 10px; }
+    .sheet-choice { width: 100%; background: transparent; border: none; color: var(--text); display: flex; align-items: center; gap: 14px; padding: 14px 8px; border-radius: 12px; font-size: 16px; cursor: pointer; text-align: left; }
+    .sheet-choice:active { background: rgba(255,255,255,.06); }
+    .sheet-choice .i { color: var(--green-badge); }
+
     /* Modales */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 90; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 95; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 390px; }
     .modal-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .call-video-box { height: 170px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); font-size: 13px; margin: 10px 0; overflow: hidden; text-align: center; padding: 0 12px; }
+    .visit-stats { display: flex; gap: 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
+    .visit-stats strong { color: var(--text); }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -178,6 +203,10 @@
         <stop offset="0%" stop-color="#4f46e5" />
         <stop offset="100%" stop-color="#7c3aed" />
       </linearGradient>
+      <linearGradient id="doozLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0d8a5a" />
+        <stop offset="100%" stop-color="#23c483" />
+      </linearGradient>
     </defs>
   </svg>
 
@@ -185,7 +214,10 @@
   <div id="authScreen">
     <div class="auth-card">
       <div class="brand">
-        <img class="brand-logo" src="icons/icon.svg" alt="Dooz" />
+        <svg class="brand-logo" viewBox="0 0 512 512" role="img" aria-label="Logo Dooz">
+          <rect width="512" height="512" rx="118" fill="url(#doozLogoGrad)" />
+          <path d="M156 122h116c84 0 144 58 144 134 0 76-60 134-144 134h-74l-74 44V122zm58 58v156h58c52 0 86-34 86-78s-34-78-86-78h-58z" fill="#ffffff" />
+        </svg>
         <h1>Dooz</h1>
       </div>
       <p>Connectez-vous avec votre numéro de téléphone</p>
@@ -247,6 +279,10 @@
           <div id="salonStatus" class="empty-block" style="padding:6px 2px 0;"></div>
         </div>
         <div id="salonFeed"></div>
+        <div class="salon-lock-bar">
+          <span id="salonLockLabel">Discussion du Salon déverrouillée</span>
+          <button class="lock-btn" id="toggleLockSalonBtn" type="button">Verrouiller</button>
+        </div>
       </section>
 
       <section id="tab-calls" class="tab-view">
@@ -309,23 +345,83 @@
   <div id="chatScreen">
     <div class="chat-header">
       <button class="icon-btn" id="closeChatBtn" title="Retour"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="avatar-wrap" style="width:40px;height:40px;">
+      <div class="avatar-wrap" style="width:40px;height:40px;cursor:pointer;" id="activeAvatarWrap">
         <img id="activeAvatarImg" class="avatar" style="display:none;font-size:14px;" alt="" />
         <div id="activeAvatarFallback" class="avatar" style="font-size:14px;"></div>
         <span id="activePresenceDot" class="presence-dot"></span>
       </div>
-      <div style="flex:1; min-width:0;">
+      <div style="flex:1; min-width:0; cursor:pointer;" id="activeNameWrap">
         <div id="activeName" style="font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
         <div id="activePresenceText" style="font-size:12px; color:var(--muted);">Hors ligne</div>
       </div>
-      <button class="icon-btn" id="audioCallBtn" title="Appel audio"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
-      <button class="icon-btn" id="videoCallBtn" title="Appel vidéo"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+      <button class="icon-btn" id="visitUserBtn" title="Profil utilisateur"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <button class="icon-btn" id="openCallSheetBtn" title="Appeler"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/><path d="M19 4v6M16 7h6"/></svg></button>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <div id="typingBanner" class="typing-banner"></div>
     <div class="chat-input-bar">
       <input id="msgInput" type="text" placeholder="Écrire un message" />
       <button class="send-btn" id="sendBtn" title="Envoyer"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Sélecteur d'appel -->
+  <div id="callTypeSheet" class="sheet-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Sélectionnez le type d'appel</div>
+      <button class="sheet-choice" id="sheetAudioBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
+        <span>Appel vocal</span>
+      </button>
+      <button class="sheet-choice" id="sheetVideoBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+        <span>Appel vidéo</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Visite Profil Utilisateur -->
+  <div id="userProfileModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="avatar-wrap" style="width:60px;height:60px;">
+          <img id="visitAvatarImg" class="avatar" style="display:none;" alt="" />
+          <div id="visitAvatarFallback" class="avatar">U</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <h3 id="visitName" style="margin-bottom:4px;">Utilisateur</h3>
+          <div id="visitStatus" style="font-size:12px;color:var(--muted);">Hors ligne</div>
+        </div>
+      </div>
+      <div class="visit-stats">
+        <div><strong id="visitFollowersCount">0</strong> abonnés</div>
+        <div><strong id="visitFollowingCount">0</strong> abonnements</div>
+      </div>
+      <div id="visitBio" style="font-size:13px;color:var(--text);line-height:1.45;margin-bottom:12px;">Membre de la communauté Dooz.</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeVisitBtn" style="margin-top:0;">Fermer</button>
+        <button class="btn-primary" id="visitFollowBtn" style="margin-top:0;">Suivre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Modifier Publication Salon -->
+  <div id="editPostModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Modifier la publication</h3>
+      <div class="field">
+        <label>Texte</label>
+        <textarea id="editPostText" rows="4"></textarea>
+      </div>
+      <div class="field">
+        <label>Lien (optionnel)</label>
+        <input id="editPostLink" class="input" type="url" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelEditPostBtn" style="margin-top:0;">Annuler</button>
+        <button class="btn-primary" id="saveEditPostBtn" style="margin-top:0;">Enregistrer</button>
+      </div>
     </div>
   </div>
 
@@ -346,6 +442,10 @@
       <div class="field">
         <label>Nom du profil</label>
         <input id="profileNameInput" class="input" type="text" placeholder="Votre nom" />
+      </div>
+      <div class="field">
+        <label>Bio / Statut</label>
+        <input id="profileBioInput" class="input" type="text" placeholder="Ex : Fondateur Gentils Services" />
       </div>
       <div class="modal-actions">
         <button class="btn-secondary" id="closeProfileBtn" style="margin-top:0;">Fermer</button>
@@ -385,7 +485,7 @@
       signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, getDocs,
+      getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, getDocs,
       query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -419,11 +519,12 @@
     const VANDOOR_URL = "https://www.vandooz.online";
     const PRODUCT_COLLECTIONS = ["products", "articles", "produits", "vitrine", "dooz_vitrine"];
     const SALON_LOCAL_KEY = "dooz_salon_fallback_v1";
+    const SALON_LOCK_KEY = "dooz_salon_lock_code_v1";
 
     let currentUser = null;
     let currentPhoneKey = "";
-    let myProfile = { displayName: "", photoUrl: "", following: [] };
-    let usersMap = {}; // phoneKey -> { displayName, photoUrl, online, typingTo }
+    let myProfile = { displayName: "", photoUrl: "", bio: "", following: [] };
+    let usersMap = {}; // phoneKey -> doc data
     let activeChatId = null;
     let activeOtherPhone = "";
     let unsubChats = null;
@@ -439,6 +540,9 @@
     let typingTimeout = null;
     let localStream = null;
     let currentCallRoom = "";
+    let editingPostId = null;
+    let visitingPhone = "";
+    let salonLocked = false;
 
     function normalizePhone(code, num) {
       const c = (code || "225").replace(/\D/g, "");
@@ -455,9 +559,14 @@
       return {
         name: u.displayName || (phoneKey === currentPhoneKey && myProfile.displayName) || "Utilisateur Dooz",
         photoUrl: u.photoUrl || (phoneKey === currentPhoneKey && myProfile.photoUrl) || "",
+        bio: u.bio || (phoneKey === currentPhoneKey && myProfile.bio) || "Membre de la communauté Dooz.",
         online: Boolean(u.online),
-        typingTo: u.typingTo || ""
+        typingTo: u.typingTo || "",
+        following: Array.isArray(u.following) ? u.following : []
       };
+    }
+    function getFollowersCount(phoneKey) {
+      return Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(phoneKey)).length;
     }
     function renderAvatarHtml(info, phoneKey, extraStyle = "") {
       const initials = escapeHtml((info.name || phoneKey || "D").slice(0, 2).toUpperCase());
@@ -493,6 +602,7 @@
           phoneKey: currentPhoneKey,
           displayName: myProfile.displayName || "Utilisateur Dooz",
           photoUrl: myProfile.photoUrl || "",
+          bio: myProfile.bio || "",
           following: myProfile.following || [],
           online,
           typingTo,
@@ -512,6 +622,7 @@
             myProfile = {
               displayName: data.displayName || myProfile.displayName || "Utilisateur Dooz",
               photoUrl: data.photoUrl || "",
+              bio: data.bio || "",
               following: Array.isArray(data.following) ? data.following : []
             };
           }
@@ -551,6 +662,7 @@
     document.getElementById("openProfileBtn").onclick = () => {
       profileDraftPhoto = myProfile.photoUrl || "";
       document.getElementById("profileNameInput").value = myProfile.displayName || "";
+      document.getElementById("profileBioInput").value = myProfile.bio || "";
       updateProfileModalPreview();
       profileModal.classList.add("open");
     };
@@ -565,8 +677,8 @@
       });
     };
     document.getElementById("saveProfileBtn").onclick = async () => {
-      const name = document.getElementById("profileNameInput").value.trim() || "Utilisateur Dooz";
-      myProfile.displayName = name;
+      myProfile.displayName = document.getElementById("profileNameInput").value.trim() || "Utilisateur Dooz";
+      myProfile.bio = document.getElementById("profileBioInput").value.trim();
       myProfile.photoUrl = profileDraftPhoto;
       await setPresence(true, activeChatId || "");
       profileModal.classList.remove("open");
@@ -574,7 +686,48 @@
       renderChats();
     };
 
-    /* ---------- SALON ---------- */
+    /* ---------- VISITER LE PROFIL D'UN UTILISATEUR ---------- */
+    const userProfileModal = document.getElementById("userProfileModal");
+
+    window.openUserProfile = function(phoneKey) {
+      if (!phoneKey) return;
+      visitingPhone = phoneKey;
+      const info = getUserInfo(phoneKey);
+      const img = document.getElementById("visitAvatarImg");
+      const fb = document.getElementById("visitAvatarFallback");
+      if (info.photoUrl) {
+        img.src = info.photoUrl;
+        img.style.display = "block";
+        fb.style.display = "none";
+      } else {
+        img.style.display = "none";
+        fb.style.display = "grid";
+        fb.textContent = (info.name || phoneKey).slice(0, 2).toUpperCase();
+      }
+      document.getElementById("visitName").textContent = info.name;
+      document.getElementById("visitStatus").textContent = info.online ? "En ligne" : "Hors ligne";
+      document.getElementById("visitBio").textContent = info.bio;
+      document.getElementById("visitFollowersCount").textContent = getFollowersCount(phoneKey);
+      document.getElementById("visitFollowingCount").textContent = info.following.length;
+
+      const followBtn = document.getElementById("visitFollowBtn");
+      if (phoneKey === currentPhoneKey) {
+        followBtn.style.display = "none";
+      } else {
+        followBtn.style.display = "block";
+        const isFollowing = (myProfile.following || []).includes(phoneKey);
+        followBtn.textContent = isFollowing ? "Suivi" : "Suivre";
+      }
+      userProfileModal.classList.add("open");
+    };
+
+    document.getElementById("closeVisitBtn").onclick = () => userProfileModal.classList.remove("open");
+    document.getElementById("visitFollowBtn").onclick = async () => {
+      await window.toggleFollow(visitingPhone);
+      window.openUserProfile(visitingPhone);
+    };
+
+    /* ---------- SALON + MODIFICATION / SUPPRESSION / VERROUILLAGE ---------- */
     const salonFile = document.getElementById("salonFile");
     const salonPreview = document.getElementById("salonPreview");
     const salonClearImgBtn = document.getElementById("salonClearImgBtn");
@@ -649,23 +802,30 @@
         const authorName = p.authorName || authorInfo.name || "Utilisateur Dooz";
         const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
         const isFollowing = following.includes(authorPhone);
+        const isOwner = authorPhone === currentPhoneKey;
         const safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
 
         return `
           <article class="salon-post" data-id="${escapeHtml(p.id)}">
             <div class="salon-head">
-              <div class="avatar-wrap">
+              <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">
                 ${renderAvatarHtml(mergedInfo, authorPhone)}
                 <span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span>
               </div>
               <div style="flex:1;min-width:0;">
                 <div class="salon-author-row">
-                  <span class="chat-name">${escapeHtml(authorName)}</span>
-                  ${authorPhone !== currentPhoneKey ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}
+                  <span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>
+                  ${!isOwner ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}
+                  ${isOwner ? `
+                    <div class="post-owner-actions">
+                      <button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button>
+                      <button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button>
+                    </div>
+                  ` : ""}
                 </div>
                 <div class="salon-meta">
                   <span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span>
-                  <span>${escapeHtml(p.time || "À l'instant")}</span>
+                  <span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span>
                 </div>
               </div>
             </div>
@@ -689,7 +849,84 @@
       }).join("");
     }
 
+    window.openEditPost = function(postId) {
+      const post = salonPosts.find(x => x.id === postId);
+      if (!post) return;
+      editingPostId = postId;
+      document.getElementById("editPostText").value = post.text || "";
+      document.getElementById("editPostLink").value = post.link || "";
+      document.getElementById("editPostModal").classList.add("open");
+    };
+    document.getElementById("cancelEditPostBtn").onclick = () => {
+      editingPostId = null;
+      document.getElementById("editPostModal").classList.remove("open");
+    };
+    document.getElementById("saveEditPostBtn").onclick = async () => {
+      if (!editingPostId) return;
+      const text = document.getElementById("editPostText").value.trim();
+      const link = document.getElementById("editPostLink").value.trim();
+      const post = salonPosts.find(x => x.id === editingPostId);
+      if (post) {
+        post.text = text;
+        post.link = link;
+        post.edited = true;
+        renderSalonFeed();
+      }
+      if (useSalonLocalFallback || editingPostId.startsWith("local_")) {
+        saveSalonLocal();
+      } else {
+        try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {}
+      }
+      editingPostId = null;
+      document.getElementById("editPostModal").classList.remove("open");
+    };
+
+    window.deleteSalonPost = async function(postId) {
+      if (!confirm("Supprimer cette publication ?")) return;
+      salonPosts = salonPosts.filter(x => x.id !== postId);
+      renderSalonFeed();
+      if (useSalonLocalFallback || postId.startsWith("local_")) {
+        saveSalonLocal();
+      } else {
+        try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {}
+      }
+    };
+
+    function updateSalonLockUI() {
+      const label = document.getElementById("salonLockLabel");
+      const btn = document.getElementById("toggleLockSalonBtn");
+      if (salonLocked) {
+        label.textContent = "Discussion du Salon verrouillée";
+        btn.textContent = "Déverrouiller";
+        btn.classList.add("locked");
+      } else {
+        label.textContent = "Discussion du Salon déverrouillée";
+        btn.textContent = "Verrouiller";
+        btn.classList.remove("locked");
+      }
+    }
+
+    document.getElementById("toggleLockSalonBtn").onclick = () => {
+      const savedCode = localStorage.getItem(SALON_LOCK_KEY);
+      if (!salonLocked) {
+        const code = prompt("Définissez un code PIN à 4 chiffres pour verrouiller le Salon :", savedCode || "");
+        if (!code) return;
+        localStorage.setItem(SALON_LOCK_KEY, code.trim());
+        salonLocked = true;
+        updateSalonLockUI();
+      } else {
+        const code = prompt("Entrez votre code PIN pour déverrouiller le Salon :");
+        if (code && code.trim() === savedCode) {
+          salonLocked = false;
+          updateSalonLockUI();
+        } else {
+          alert("Code PIN incorrect.");
+        }
+      }
+    };
+
     document.getElementById("salonPublishBtn").onclick = async () => {
+      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
       const text = document.getElementById("salonText").value.trim();
       const link = document.getElementById("salonLink").value.trim();
       const status = document.getElementById("salonStatus");
@@ -744,6 +981,7 @@
     };
 
     window.addSalonComment = async function(postId) {
+      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
       const input = document.getElementById("cinput-" + postId);
       const text = (input && input.value || "").trim();
       if (!text) return;
@@ -759,8 +997,14 @@
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(comment) }); } catch (_) {}
     };
 
-    /* ---------- APPELS AUDIO / VIDÉO DE GROUPE ---------- */
+    /* ---------- APPELS AUDIO / VIDÉO DE GROUPE + SUPPRESSION ---------- */
+    const callTypeSheet = document.getElementById("callTypeSheet");
     const callModal = document.getElementById("callModal");
+
+    document.getElementById("openCallSheetBtn").onclick = () => callTypeSheet.classList.add("open");
+    callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
+    document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
+    document.getElementById("sheetVideoBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("video"); };
 
     async function startCall(mode) {
       const roomId = "dooz_" + (activeChatId || currentPhoneKey) + "_" + Date.now().toString(36);
@@ -801,9 +1045,6 @@
       } catch (_) {}
     }
 
-    document.getElementById("audioCallBtn").onclick = () => startCall("audio");
-    document.getElementById("videoCallBtn").onclick = () => startCall("video");
-
     document.getElementById("sendInviteBtn").onclick = async () => {
       const raw = document.getElementById("invitePhonesInput").value.trim();
       if (!raw) return;
@@ -836,6 +1077,12 @@
       callModal.classList.remove("open");
     };
 
+    window.deleteCallLog = async function(callDocId, ev) {
+      ev.stopPropagation();
+      if (!confirm("Supprimer cet appel de l'historique ?")) return;
+      try { await deleteDoc(doc(db, "dooz_calls", callDocId)); } catch (_) {}
+    };
+
     function listenCalls() {
       if (unsubCalls) unsubCalls();
       const q = query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20));
@@ -848,7 +1095,10 @@
             <div class="avatar-wrap"><div class="avatar">${escapeHtml((c.callerName || "D").slice(0, 2).toUpperCase())}</div></div>
             <div class="chat-info">
               <div class="chat-top"><span class="chat-name">${escapeHtml(c.callerName || "Appel Dooz")}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div>
-              <div class="chat-last">Salle : ${escapeHtml(c.roomId || "")}</div>
+              <div class="chat-bottom">
+                <span class="chat-last">Salle : ${escapeHtml(c.roomId || "")}</span>
+                <button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(d.id)}', event)">Supprimer</button>
+              </div>
             </div>
           </div>`;
         }).join("");
@@ -916,7 +1166,7 @@
           const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
           myProfile.displayName = displayName || "Utilisateur Dooz";
           await setDoc(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", following: [],
+            uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", bio: "", following: [],
             online: true, typingTo: "", createdAt: serverTimestamp()
           });
         } else {
@@ -1043,6 +1293,18 @@
       }
     }
 
+    document.getElementById("visitUserBtn").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("activeNameWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("activeAvatarWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+
+    window.deleteChatMessage = async function(msgId) {
+      if (!activeChatId || !msgId) return;
+      if (!confirm("Supprimer ce message ?")) return;
+      try {
+        await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId));
+      } catch (_) {}
+    };
+
     function openChat(chatId, otherPhone) {
       activeChatId = chatId;
       activeOtherPhone = otherPhone;
@@ -1056,10 +1318,11 @@
         snap.docs.forEach(d => {
           const m = d.data();
           const isMe = m.sender === currentPhoneKey;
-          const div = document.createElement("div");
-          div.className = "msg " + (isMe ? "me" : "other");
-          div.innerHTML = `${escapeHtml(m.text)}<span class="msg-time">${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}</span>`;
-          box.appendChild(div);
+          const row = document.createElement("div");
+          row.className = "msg-row " + (isMe ? "me" : "other");
+          const delBtn = isMe ? `<button class="msg-del" title="Supprimer" onclick="window.deleteChatMessage('${escapeHtml(d.id)}')">✕</button>` : "";
+          row.innerHTML = `${delBtn}<div class="msg ${isMe ? "me" : "other"}">${escapeHtml(m.text)}<span class="msg-time">${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}</span></div>`;
+          box.appendChild(row);
         });
         box.scrollTop = box.scrollHeight;
       });
