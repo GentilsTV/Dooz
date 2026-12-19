@@ -1,0 +1,51 @@
+name: Build Dooz Call APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode google-services.json
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -z "$GS_B64" ]; then
+            echo "Missing GOOGLE_SERVICES_JSON_B64 secret"
+            exit 1
+          fi
+          CLEAN_B64=$(printf '%s' "$GS_B64" | tr -d '[:space:]')
+          printf '%s' "$CLEAN_B64" | base64 -d > android-call-wrapper/app/google-services.json
+          head -n 5 android-call-wrapper/app/google-services.json
+
+      - name: Ensure Gradle wrapper exists
+        working-directory: android-call-wrapper
+        run: |
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+
+      - name: Build Debug APK
+        working-directory: android-call-wrapper
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dooz-call-apk
+          path: android-call-wrapper/app/build/outputs/apk/debug/*.apk
