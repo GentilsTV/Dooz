@@ -24,6 +24,8 @@
       --v-mint: #a7f3d0;
       --text: #eef1f3;
       --muted: #8b949e;
+      --bubble-me: #0f4a3b;
+      --bubble-other: #1a1f25;
       --border: #222830;
       --on-accent: #04130d;
       --safe-b: env(safe-area-inset-bottom, 0px);
@@ -80,7 +82,7 @@
     .actus-fab-mini { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; cursor: pointer; }
     .actus-fab-cam { width: 56px; height: 56px; border-radius: 18px; background: var(--green); color: var(--on-accent); border: none; display: grid; place-items: center; cursor: pointer; }
 
-    /* Profil complet */
+    /* Profil complet (style captures 2 & 3) */
     #profileScreen { position: fixed; inset: 0; background: var(--bg); z-index: 90; display: none; flex-direction: column; overflow-y: auto; padding-bottom: calc(36px + var(--safe-b)); }
     #profileScreen.open { display: flex; }
     .prof-topbar { position: sticky; top: 0; z-index: 5; background: rgba(12,15,18,.92); backdrop-filter: blur(8px); padding: calc(var(--safe-t) + 10px) 14px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
@@ -112,35 +114,15 @@
     .prof-post-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .prof-post-card img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
 
-    /* Carrousel Stories (Salon) */
-    .stories-strip { display: flex; gap: 10px; overflow-x: auto; padding: 10px 14px 12px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
-    .stories-strip::-webkit-scrollbar { display: none; }
-    .story-card { position: relative; flex: 0 0 106px; height: 172px; border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; }
-    .story-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .story-card-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 35%, rgba(0,0,0,.78) 100%); }
-    .story-card-label { position: relative; z-index: 2; padding: 8px; font-size: 12px; font-weight: 600; color: #fff; line-height: 1.25; }
-    .story-create-card { background: var(--surface); }
-    .story-create-top { flex: 1; background: var(--surface-2); overflow: hidden; position: relative; display: grid; place-items: center; }
-    .story-create-plus { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid var(--surface); display: grid; place-items: center; font-size: 20px; font-weight: 700; z-index: 3; }
-    .story-create-bottom { padding: 20px 6px 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text); }
-    .story-mini-avatar { position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #2563eb; overflow: hidden; z-index: 2; background: var(--surface-2); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; }
-
-    /* Salon posts & Boost */
-    .salon-post { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    /* Salon & Vitrine & Nav minimaux */
+    .salon-composer { margin: 8px 16px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .salon-composer textarea { resize: none; min-height: 70px; margin-bottom: 8px; background: transparent; border: none; }
+    .salon-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .salon-pill { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .salon-publish { margin-left: auto; background: var(--green); color: var(--on-accent); border: none; padding: 8px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .salon-post { padding: 16px 18px; border-top: 1px solid var(--border); }
     .salon-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
     .salon-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-top: 8px; }
-    .prof-post-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
-    .prof-action-btn { flex: 1; min-width: 90px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .prof-action-btn.liked { color: var(--green-badge); border-color: var(--green); background: rgba(16,185,129,.12); }
-    .boost-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #93c5fd; background: rgba(37,99,235,.18); border: 1px solid rgba(37,99,235,.4); padding: 2px 7px; border-radius: 999px; margin-left: 6px; font-weight: 600; }
-    .boost-btn { background: rgba(37,99,235,.15); color: #93c5fd; border: 1px solid rgba(37,99,235,.45); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .boost-plan { display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
-    .boost-plan.active { border-color: #2563eb; background: rgba(37,99,235,.14); }
-    .comment-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; }
-    .comment-meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
-    .comment-row { display: flex; gap: 8px; margin-top: 10px; }
-
-    /* Vitrine & Nav */
     .vitrine-banner { margin: 8px 16px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, var(--v-violet-2), var(--v-violet)); display: flex; justify-content: space-between; align-items: center; }
     .vitrine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 10px 16px; }
     .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
@@ -154,7 +136,6 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; max-height: 90dvh; overflow-y: auto; }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .salon-pill { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
 
     #statusViewer { position: fixed; inset: 0; background: #000; z-index: 130; display: none; flex-direction: column; justify-content: space-between; padding: calc(var(--safe-t) + 14px) 16px calc(20px + var(--safe-b)); }
     #statusViewer.open { display: flex; }
@@ -213,7 +194,14 @@
       <section id="tab-chats" class="tab-view"><div id="chatList" class="empty-block">Discussions synchronisées.</div></section>
 
       <section id="tab-salon" class="tab-view">
-        <div class="stories-strip" id="salonStoriesStrip"></div>
+        <div class="salon-composer">
+          <textarea id="salonText" placeholder="Publier dans le Salon…"></textarea>
+          <input id="salonFile" type="file" accept="image/*" style="display:none;" />
+          <div class="salon-row">
+            <button class="salon-pill" id="salonPickImgBtn" type="button">Image</button>
+            <button class="salon-publish" id="salonPublishBtn" type="button">Publier</button>
+          </div>
+        </div>
         <div id="salonFeed"></div>
       </section>
 
@@ -254,7 +242,7 @@
     </nav>
   </div>
 
-  <!-- Écran Profil complet -->
+  <!-- ÉCRAN PROFIL COMPLET (Propre + Visiteur abonné / non-abonné) -->
   <div id="profileScreen">
     <div class="prof-topbar">
       <button class="icon-btn" id="closeProfileScreenBtn" type="button">←</button>
@@ -321,9 +309,9 @@
       <h3>Modifier le profil</h3>
       <div class="field"><label>Nom</label><input id="epName" class="input" type="text" /></div>
       <div class="field"><label>Bio</label><textarea id="epBio" rows="3"></textarea></div>
-      <div class="field"><label>Ville</label><input id="epCity" class="input" type="text" /></div>
-      <div class="field"><label>Expérience / Rôle</label><input id="epRole" class="input" type="text" /></div>
-      <div class="field"><label>Lien</label><input id="epLink" class="input" type="url" /></div>
+      <div class="field"><label>Ville</label><input id="epCity" class="input" type="text" placeholder="Ex : Abidjan, Côte d'Ivoire" /></div>
+      <div class="field"><label>Expérience / Rôle</label><input id="epRole" class="input" type="text" placeholder="Ex : Fondateur Vandooz" /></div>
+      <div class="field"><label>Lien</label><input id="epLink" class="input" type="url" placeholder="https://www.vandooz.online" /></div>
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelEpBtn" type="button">Annuler</button>
         <button class="btn-primary" id="saveEpBtn" type="button">Enregistrer</button>
@@ -342,43 +330,6 @@
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelStoryBtn" type="button">Annuler</button>
         <button class="btn-primary" id="publishStoryBtn" type="button">Publier</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Commentaires -->
-  <div id="commentsModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>Commentaires</h3>
-      <div id="commentsList" style="max-height:260px;overflow-y:auto;margin-top:10px;"></div>
-      <div class="comment-row">
-        <input id="commentInput" class="input" type="text" placeholder="Écrire un commentaire…" />
-        <button class="btn-primary" id="sendCommentBtn" type="button" style="width:auto;margin-top:0;padding:0 14px;">Envoyer</button>
-      </div>
-      <button class="btn-secondary" id="closeCommentsBtn" type="button">Fermer</button>
-    </div>
-  </div>
-
-  <!-- Modal Booster une publication -->
-  <div id="boostModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>Booster la publication</h3>
-      <p style="font-size:13px;color:var(--muted);margin:6px 0 12px;">Rendez cette publication visible par tout le monde sur Dooz (abonnés et non-abonnés).</p>
-      <div class="boost-plan active" data-days="1" data-price="1000">
-        <div><strong>Boost 24h</strong><div style="font-size:12px;color:var(--muted);">Visibilité mondiale 1 jour</div></div>
-        <strong>1 000 FCFA</strong>
-      </div>
-      <div class="boost-plan" data-days="3" data-price="2500">
-        <div><strong>Boost 3 jours</strong><div style="font-size:12px;color:var(--muted);">Visibilité mondiale 3 jours</div></div>
-        <strong>2 500 FCFA</strong>
-      </div>
-      <div class="boost-plan" data-days="7" data-price="5000">
-        <div><strong>Boost 7 jours</strong><div style="font-size:12px;color:var(--muted);">Visibilité mondiale 1 semaine</div></div>
-        <strong>5 000 FCFA</strong>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelBoostBtn" type="button">Annuler</button>
-        <button class="btn-primary" id="confirmBoostBtn" type="button">Activer le boost</button>
       </div>
     </div>
   </div>
@@ -423,8 +374,7 @@
 
     let currentUser = null, currentPhoneKey = "";
     let usersMap = {}, allStatuses = [], salonPosts = [];
-    let viewingPhone = "", activeProfTab = "all", storyTargetMode = "story", storyDraftImg = "";
-    let activeCommentPostId = "", activeBoostPostId = "", selectedBoostDays = 1, selectedBoostPrice = 1000;
+    let viewingPhone = "", activeProfTab = "all", storyTargetMode = "story", storyDraftImg = "", salonDraftImg = "";
     let signupMode = false;
 
     const canonicalPhone = (raw, code = "225") => {
@@ -501,20 +451,17 @@
         snap.docs.forEach(d => { const data = d.data(); const c = canonicalPhone(data.phoneKey); if (c) m[c] = data; });
         usersMap = m;
         renderActus();
-        renderSalon();
         if (document.getElementById("profileScreen").classList.contains("open")) renderProfileScreen();
       });
       onSnapshot(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
         allStatuses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderActus();
-        renderSalonStories();
         if (document.getElementById("profileScreen").classList.contains("open")) renderProfileScreen();
       });
-      onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(80)), (snap) => {
+      onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
         salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderSalon();
         if (document.getElementById("profileScreen").classList.contains("open")) renderProfileScreen();
-        if (document.getElementById("commentsModal").classList.contains("open")) renderCommentsModal();
       });
     }
 
@@ -542,91 +489,6 @@
             <div class="actus-time">${esc(s.text || "Nouvelle story")} • ${esc(s.time || "")}</div>
           </div>
         </div>`;
-      }).join("");
-    }
-
-    function isPostBoostActive(post) {
-      if (!post || !post.isBoosted) return false;
-      if (!post.boostUntilMs) return true;
-      return Number(post.boostUntilMs) > Date.now();
-    }
-
-    function renderSalonStories() {
-      const strip = document.getElementById("salonStoriesStrip");
-      if (!strip) return;
-      const me = getUser(currentPhoneKey);
-      const following = me.following || [];
-
-      const createCard = `<div class="story-card story-create-card" onclick="window.openStoryComposer('story')">
-        <div class="story-create-top">${me.photoUrl ? `<img class="story-card-bg" src="${me.photoUrl}" alt="" />` : `<span style="font-size:28px;font-weight:700;color:var(--green-badge);">${esc(me.displayName.slice(0,2).toUpperCase())}</span>`}</div>
-        <div class="story-create-plus">+</div>
-        <div class="story-create-bottom">Créer une story</div>
-      </div>`;
-
-      const seen = new Set();
-      const visibleStories = allStatuses.filter(s => {
-        const c = canonicalPhone(s.authorPhone);
-        if (!c || seen.has(c)) return false;
-        if (c !== currentPhoneKey && !following.includes(c)) return false;
-        seen.add(c);
-        return true;
-      });
-
-      const cards = visibleStories.map(s => {
-        const u = getUser(s.authorPhone);
-        return `<div class="story-card" onclick="window.openStoryViewer('${esc(s.id)}')">
-          ${s.imageUrl ? `<img class="story-card-bg" src="${s.imageUrl}" alt="" />` : `<div class="story-card-bg" style="background:linear-gradient(135deg,#0f4a3b,#1d4ed8);"></div>`}
-          <div class="story-card-overlay"></div>
-          <div class="story-mini-avatar">${u.photoUrl ? `<img src="${u.photoUrl}" style="width:100%;height:100%;object-fit:cover;" alt="" />` : esc(u.displayName.slice(0,2).toUpperCase())}</div>
-          <div class="story-card-label">${esc(u.displayName)}</div>
-        </div>`;
-      }).join("");
-
-      strip.innerHTML = createCard + cards;
-    }
-
-    function renderSalon() {
-      renderSalonStories();
-      const me = getUser(currentPhoneKey);
-      const following = me.following || [];
-
-      const visiblePosts = salonPosts.filter(p => {
-        const author = canonicalPhone(p.authorPhone);
-        if (isPostBoostActive(p)) return true;
-        return author === currentPhoneKey || following.includes(author);
-      });
-
-      const feed = document.getElementById("salonFeed");
-      if (!visiblePosts.length) {
-        feed.innerHTML = `<div class="empty-block">Aucune publication. Suivez des contacts ou publiez depuis votre profil.</div>`;
-        return;
-      }
-
-      feed.innerHTML = visiblePosts.map(p => {
-        const u = getUser(p.authorPhone);
-        const isOwner = u.phoneKey === currentPhoneKey;
-        const boosted = isPostBoostActive(p);
-        const likes = Array.isArray(p.likes) ? p.likes : [];
-        const comments = Array.isArray(p.comments) ? p.comments : [];
-        const liked = likes.includes(currentPhoneKey);
-
-        return `<article class="salon-post">
-          <div class="salon-head">
-            <div class="avatar-wrap" onclick="window.openProfileScreen('${esc(u.phoneKey)}')" style="cursor:pointer;">${avatarHtml(u)}</div>
-            <div style="flex:1;min-width:0;cursor:pointer;" onclick="window.openProfileScreen('${esc(u.phoneKey)}')">
-              <strong>${esc(u.displayName)}</strong>${boosted ? `<span class="boost-badge">Sponsorisée • 🌍</span>` : ""}
-              <div style="font-size:12px;color:var(--muted);">${esc(p.time || "")}</div>
-            </div>
-            ${isOwner ? `<button class="boost-btn" type="button" onclick="window.openBoostModal('${esc(p.id)}')">${boosted ? "Prolonger" : "Booster"}</button>` : ""}
-          </div>
-          <div>${esc(p.text || "")}</div>
-          ${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="" />` : ""}
-          <div class="prof-post-actions">
-            <button class="prof-action-btn ${liked ? "liked" : ""}" type="button" onclick="window.togglePostLike('${esc(p.id)}')">♥ J'aime (${likes.length})</button>
-            <button class="prof-action-btn" type="button" onclick="window.openCommentsModal('${esc(p.id)}')">💬 Commenter (${comments.length})</button>
-            <button class="prof-action-btn" type="button" onclick="window.openProfileScreen('${esc(u.phoneKey)}')">Profil</button>
-          </div>
-        </article>`;
       }).join("");
     }
 
@@ -698,95 +560,17 @@
         feed.innerHTML = myStories.length ? myStories.map(s => `<div class="prof-post-card" onclick="window.openStoryViewer('${esc(s.id)}')"><div>${esc(s.text || "Story")}</div>${s.imageUrl ? `<img src="${s.imageUrl}" alt="" />` : ""}</div>`).join("") : `<div class="empty-block" style="padding:0;">Aucune story active.</div>`;
         return;
       }
-      feed.innerHTML = myPosts.length ? myPosts.map(p => {
-        const likes = Array.isArray(p.likes) ? p.likes : [];
-        const comments = Array.isArray(p.comments) ? p.comments : [];
-        const liked = likes.includes(currentPhoneKey);
-        const boosted = isPostBoostActive(p);
-        return `<div class="prof-post-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--muted);">${esc(p.time || "")}${boosted ? ` <span class="boost-badge">Sponsorisée • 🌍</span>` : ""}</span>
-            ${isOwner ? `<button class="boost-btn" type="button" onclick="window.openBoostModal('${esc(p.id)}')">${boosted ? "Prolonger" : "Booster"}</button>` : ""}
-          </div>
-          <div style="margin-top:4px;">${esc(p.text || "")}</div>
-          ${p.imageUrl ? `<img src="${p.imageUrl}" alt="" />` : ""}
-          <div class="prof-post-actions">
-            <button class="prof-action-btn ${liked ? "liked" : ""}" type="button" onclick="window.togglePostLike('${esc(p.id)}')">♥ J'aime (${likes.length})</button>
-            <button class="prof-action-btn" type="button" onclick="window.openCommentsModal('${esc(p.id)}')">💬 Commenter (${comments.length})</button>
-          </div>
-        </div>`;
-      }).join("") : `<div class="empty-block" style="padding:0;">Aucune publication.</div>`;
+      feed.innerHTML = myPosts.length ? myPosts.map(p => `<div class="prof-post-card"><div style="font-size:12px;color:var(--muted);">${esc(p.time || "")}</div><div style="margin-top:4px;">${esc(p.text || "")}</div>${p.imageUrl ? `<img src="${p.imageUrl}" alt="" />` : ""}</div>`).join("") : `<div class="empty-block" style="padding:0;">Aucune publication.</div>`;
     }
 
-    window.togglePostLike = async function(postId) {
-      if (!currentUser || !postId) return;
-      const post = salonPosts.find(p => p.id === postId);
-      if (!post) return;
-      const likes = Array.isArray(post.likes) ? post.likes : [];
-      const hasLiked = likes.includes(currentPhoneKey);
-      await updateDoc(doc(db, "dooz_salon_posts", postId), {
-        likes: hasLiked ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey)
-      }).catch(() => {});
-    };
-
-    function renderCommentsModal() {
-      const post = salonPosts.find(p => p.id === activeCommentPostId);
-      const list = document.getElementById("commentsList");
-      if (!post) { list.innerHTML = ""; return; }
-      const comments = Array.isArray(post.comments) ? post.comments : [];
-      list.innerHTML = comments.length
-        ? comments.map(c => `<div class="comment-item"><div class="comment-meta"><strong>${esc(c.authorName || "Membre")}</strong> • ${esc(c.time || "")}</div><div>${esc(c.text || "")}</div></div>`).join("")
-        : `<div class="empty-block" style="padding:8px 0;">Aucun commentaire pour le moment.</div>`;
+    function renderSalon() {
+      document.getElementById("salonFeed").innerHTML = salonPosts.map(p => {
+        const u = getUser(p.authorPhone);
+        return `<article class="salon-post"><div class="salon-head" onclick="window.openProfileScreen('${esc(u.phoneKey)}')" style="cursor:pointer;"><div class="avatar-wrap">${avatarHtml(u)}</div><div><strong>${esc(u.displayName)}</strong><div style="font-size:12px;color:var(--muted);">${esc(p.time || "")}</div></div></div><div>${esc(p.text || "")}</div>${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="" />` : ""}</article>`;
+      }).join("");
     }
 
-    window.openCommentsModal = function(postId) {
-      activeCommentPostId = postId;
-      document.getElementById("commentInput").value = "";
-      renderCommentsModal();
-      document.getElementById("commentsModal").classList.add("open");
-    };
-    document.getElementById("closeCommentsBtn").onclick = () => { activeCommentPostId = ""; document.getElementById("commentsModal").classList.remove("open"); };
-    document.getElementById("sendCommentBtn").onclick = async () => {
-      const input = document.getElementById("commentInput");
-      const text = input.value.trim();
-      if (!text || !currentUser || !activeCommentPostId) return;
-      const me = getUser(currentPhoneKey);
-      const now = new Date();
-      const time = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-      await updateDoc(doc(db, "dooz_salon_posts", activeCommentPostId), {
-        comments: arrayUnion({ authorPhone: currentPhoneKey, authorName: me.displayName, text, time })
-      }).catch(() => {});
-      input.value = "";
-    };
-
-    window.openBoostModal = function(postId) {
-      activeBoostPostId = postId;
-      document.getElementById("boostModal").classList.add("open");
-    };
-    document.querySelectorAll(".boost-plan").forEach(plan => {
-      plan.onclick = () => {
-        document.querySelectorAll(".boost-plan").forEach(p => p.classList.remove("active"));
-        plan.classList.add("active");
-        selectedBoostDays = Number(plan.dataset.days || 1);
-        selectedBoostPrice = Number(plan.dataset.price || 1000);
-      };
-    });
-    document.getElementById("cancelBoostBtn").onclick = () => { activeBoostPostId = ""; document.getElementById("boostModal").classList.remove("open"); };
-    document.getElementById("confirmBoostBtn").onclick = async () => {
-      if (!activeBoostPostId || !currentUser) return;
-      const boostUntilMs = Date.now() + selectedBoostDays * 24 * 60 * 60 * 1000;
-      await updateDoc(doc(db, "dooz_salon_posts", activeBoostPostId), {
-        isBoosted: true,
-        boostDays: selectedBoostDays,
-        boostPrice: selectedBoostPrice,
-        boostUntilMs,
-        boostedAt: serverTimestamp()
-      }).catch(() => {});
-      activeBoostPostId = "";
-      document.getElementById("boostModal").classList.remove("open");
-    };
-
-    // Événements profil & stories
+    // Événements
     document.getElementById("myStatusRow").onclick = () => window.openProfileScreen(currentPhoneKey);
     document.getElementById("openMyProfileBtn").onclick = () => window.openProfileScreen(currentPhoneKey);
     document.getElementById("closeProfileScreenBtn").onclick = () => document.getElementById("profileScreen").classList.remove("open");
@@ -825,17 +609,17 @@
     coverInput.onchange = () => { const f = coverInput.files?.[0]; if (f && currentUser) compressImg(f, 1000, 0.72, (d) => setDoc(doc(db, "users", currentUser.uid), { coverUrl: d }, { merge: true })); };
     avatarInput.onchange = () => { const f = avatarInput.files?.[0]; if (f && currentUser) compressImg(f, 360, 0.75, (d) => setDoc(doc(db, "users", currentUser.uid), { photoUrl: d }, { merge: true })); };
 
-    window.openStoryComposer = function(mode) {
+    function openStoryComposer(mode) {
       storyTargetMode = mode; storyDraftImg = "";
       document.getElementById("storyModalTitle").textContent = mode === "story" ? "Ajouter à la story" : "Nouvelle publication";
       document.getElementById("storyTextInput").value = "";
       document.getElementById("storyPreview").style.display = "none";
       document.getElementById("storyModal").classList.add("open");
-    };
-    document.getElementById("profAddStoryBtn").onclick = () => window.openStoryComposer("story");
-    document.getElementById("profCreatePostBtn").onclick = () => window.openStoryComposer("post");
-    document.getElementById("actusTextFab").onclick = () => window.openStoryComposer("story");
-    document.getElementById("actusPhotoFab").onclick = () => { window.openStoryComposer("story"); document.getElementById("storyFileInput").click(); };
+    }
+    document.getElementById("profAddStoryBtn").onclick = () => openStoryComposer("story");
+    document.getElementById("profCreatePostBtn").onclick = () => openStoryComposer("post");
+    document.getElementById("actusTextFab").onclick = () => openStoryComposer("story");
+    document.getElementById("actusPhotoFab").onclick = () => { openStoryComposer("story"); document.getElementById("storyFileInput").click(); };
     document.getElementById("storyPickFileBtn").onclick = () => document.getElementById("storyFileInput").click();
     document.getElementById("storyFileInput").onchange = () => {
       const f = document.getElementById("storyFileInput").files?.[0];
@@ -851,7 +635,7 @@
       if (storyTargetMode === "story") {
         await addDoc(collection(db, "dooz_statuses"), { authorPhone: currentPhoneKey, authorName: me.displayName, text, imageUrl: storyDraftImg, time, createdAt: serverTimestamp() });
       } else {
-        await addDoc(collection(db, "dooz_salon_posts"), { authorPhone: currentPhoneKey, authorName: me.displayName, text, imageUrl: storyDraftImg, likes: [], comments: [], isBoosted: false, time, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "dooz_salon_posts"), { authorPhone: currentPhoneKey, authorName: me.displayName, text, imageUrl: storyDraftImg, likes: [], comments: [], time, createdAt: serverTimestamp() });
       }
       document.getElementById("storyModal").classList.remove("open");
     };
@@ -864,6 +648,17 @@
       document.getElementById("statusViewer").classList.add("open");
     };
     document.getElementById("svCloseBtn").onclick = () => document.getElementById("statusViewer").classList.remove("open");
+
+    // Salon composer
+    document.getElementById("salonPickImgBtn").onclick = () => document.getElementById("salonFile").click();
+    document.getElementById("salonFile").onchange = () => { const f = document.getElementById("salonFile").files?.[0]; if (f) compressImg(f, 900, 0.72, (d) => salonDraftImg = d); };
+    document.getElementById("salonPublishBtn").onclick = async () => {
+      const text = document.getElementById("salonText").value.trim();
+      if (!text && !salonDraftImg) return;
+      const now = new Date(), time = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      await addDoc(collection(db, "dooz_salon_posts"), { authorPhone: currentPhoneKey, authorName: getUser(currentPhoneKey).displayName, text, imageUrl: salonDraftImg, likes: [], comments: [], time, createdAt: serverTimestamp() });
+      document.getElementById("salonText").value = ""; salonDraftImg = "";
+    };
 
     // Auth
     async function handleAuth(isSignup) {
