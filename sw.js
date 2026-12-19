@@ -1,25 +1,20 @@
-const CACHE = "dooz-v2";
+const CACHE = "dooz-v4";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/icon.svg"
-];
-const OPTIONAL_ASSETS = [
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./screenshots/mobile-home.png",
-  "./screenshots/desktop-home.png"
+  "./apple-touch-icon.png",
+  "./favicon.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
-      await cache.addAll(SHELL);
       await Promise.all(
-        OPTIONAL_ASSETS.map(async (url) => {
+        SHELL.map(async (url) => {
           try {
             const res = await fetch(url, { cache: "no-cache" });
             if (res.ok) await cache.put(url, res);
