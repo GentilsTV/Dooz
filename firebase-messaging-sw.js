@@ -23,7 +23,7 @@ messaging.onBackgroundMessage((payload) => {
     tag: isCall ? "dooz-call" : "dooz-msg",
     renotify: true,
     requireInteraction: isCall,
-    vibrate: isCall ? [700, 250, 700, 250, 700, 250, 700] : [250, 100, 250],
+    vibrate: isCall ? [800, 250, 800, 250, 800, 250, 800] : [250, 100, 250],
     data: { url: "./", ...data },
     actions: isCall
       ? [
@@ -37,11 +37,23 @@ messaging.onBackgroundMessage((payload) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || "./";
+  const data = event.notification.data || {};
+  const action = event.action || "open";
+  const params = new URLSearchParams();
+  if (data.type === "call") {
+    params.set("call", "1");
+    if (data.roomId) params.set("roomId", data.roomId);
+    params.set("action", action);
+  }
+  const targetUrl = "./" + (params.toString() ? "?" + params.toString() : "");
+
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) {
+          client.postMessage({ type: "DOOZ_NOTIFICATION_ACTION", action, data });
+          return client.focus();
+        }
       }
       return clients.openWindow(targetUrl);
     })
