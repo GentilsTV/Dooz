@@ -866,6 +866,34 @@
       });
     }
 
+    function consumeCallUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("call") !== "1") return;
+      const roomId = params.get("roomId") || "";
+      const action = params.get("action") || "open";
+      const match = allCalls.find(c => c.status === "ringing" && (!roomId || c.roomId === roomId));
+      if (match) {
+        showIncomingCallUI(match.id, match);
+        if (action === "accept") document.getElementById("acceptCallBtn")?.click();
+        if (action === "decline") document.getElementById("declineCallBtn")?.click();
+      }
+      history.replaceState({}, "", "./");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        const msg = event.data || {};
+        if (msg.type !== "DOOZ_NOTIFICATION_ACTION") return;
+        const roomId = msg.data?.roomId || "";
+        const match = allCalls.find(c => c.status === "ringing" && (!roomId || c.roomId === roomId));
+        if (match) {
+          showIncomingCallUI(match.id, match);
+          if (msg.action === "accept") document.getElementById("acceptCallBtn")?.click();
+          if (msg.action === "decline") document.getElementById("declineCallBtn")?.click();
+        }
+      });
+    }
+
     function getReadMap() { try { return JSON.parse(localStorage.getItem(READ_CHATS_KEY) || "{}"); } catch (_) { return {}; } }
     function markChatRead(chatId, timeStr = "") { if (!chatId) return; const map = getReadMap(); map[chatId] = timeStr || String(Date.now()); try { localStorage.setItem(READ_CHATS_KEY, JSON.stringify(map)); } catch (_) {} updateUnreadBadges(); }
     function updateUnreadBadges() {
@@ -1096,7 +1124,7 @@
     window.deleteCallLog = async (id) => { const hidden = getSet(HIDDEN_CALLS_KEY); hidden.add(id); saveSet(HIDDEN_CALLS_KEY, hidden); allCalls = allCalls.filter(c => c.id !== id); renderCallsList(); try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {} };
     function attachSwipeDelete(wrap, row, onDelete) { let startX = 0, dx = 0, dragging = false, moved = false; row.addEventListener("pointerdown", (e) => { startX = e.clientX; dx = 0; dragging = true; moved = false; row.classList.add("swiping"); }); row.addEventListener("pointermove", (e) => { if (!dragging) return; dx = e.clientX - startX; if (Math.abs(dx) > 8) moved = true; row.style.transform = `translateX(${dx}px)`; }); const endSwipe = () => { if (!dragging) return; dragging = false; row.classList.remove("swiping"); if (Math.abs(dx) >= 90) { row.style.transform = `translateX(${dx > 0 ? "110%" : "-110%"})`; wrap.style.transition = "opacity .2s ease"; wrap.style.opacity = "0"; setTimeout(onDelete, 200); } else row.style.transform = "translateX(0px)"; }; row.addEventListener("pointerup", endSwipe); row.addEventListener("pointercancel", endSwipe); return () => moved; }
     function renderCallsList() { const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id)); if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; } box.innerHTML = visible.map(c => { const canon = canonicalPhone(c.caller), label = getUserInfo(canon).name; return `<div class="call-swipe-wrap" data-call-id="${escapeHtml(c.id)}"><div class="call-swipe-bg"><span>🗑</span><span>🗑</span></div><div class="chat-item call-swipe-item">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span></div></div></div></div>`; }).join(""); box.querySelectorAll(".call-swipe-wrap").forEach(wrap => { const row = wrap.querySelector(".call-swipe-item"), id = wrap.dataset.callId, canon = canonicalPhone(visible.find(x => x.id === id)?.caller); const wasMoved = attachSwipeDelete(wrap, row, () => window.deleteCallLog(id)); row.addEventListener("click", () => { if (!wasMoved() && canon) window.startChatWith(canon); }); }); }
-    function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); }, () => {}); }
+    function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); consumeCallUrlParams(); }, () => {}); }
 
     /* ---------- VITRINE VANDOOR ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
