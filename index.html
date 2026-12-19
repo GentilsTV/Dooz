@@ -822,47 +822,61 @@
     let camRecorder = null, camChunks = [], camRecTimer = null, camRecSec = 0;
     let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null;
 
+    function canonicalPhone(raw, defaultCode = "225") {
+      let digits = String(raw || "").replace(/\D/g, "");
+      const code = String(defaultCode || "225").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (code && digits.startsWith(code) && digits.length >= code.length + 8) {
+        return digits;
+      }
+      return (code || "225") + digits;
+    }
     function normalizePhone(code, num) {
-      const c = String(code || "").replace(/\D/g, "");
-      let n = String(num || "").replace(/\D/g, "");
-      if (c && n.startsWith(c) && n.length > 10) return n;
-      return c + n;
+      return canonicalPhone(num, code);
     }
     function formatPhoneDisplay(phoneKey) {
-      const digits = String(phoneKey || "").replace(/\D/g, "");
+      const digits = canonicalPhone(phoneKey);
       if (!digits) return "";
-      if (digits.startsWith("225") && digits.length >= 10) return `+225 ${digits.slice(3)}`;
-      return digits.length > 6 ? `+${digits}` : digits;
+      if (digits.startsWith("225") && digits.length >= 13) return `+225 ${digits.slice(3)}`;
+      return `+${digits}`;
     }
     function getLabelOrPhone(name, phoneKey) {
       const cleanName = String(name || "").trim();
-      if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz") return cleanName;
+      if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz" && !/^\+?0\d{8,}$/.test(cleanName)) {
+        return cleanName;
+      }
       return formatPhoneDisplay(phoneKey) || phoneKey || "Membre";
     }
-    function phoneToEmail(phoneKey) { return `${phoneKey}@dooz.app`; }
-    function makeChatId(p1, p2) { return [String(p1), String(p2)].sort().join("_"); }
+    function phoneToEmail(phoneKey) { return `${canonicalPhone(phoneKey)}@dooz.app`; }
+    function makeChatId(p1, p2) { return [canonicalPhone(p1), canonicalPhone(p2)].sort().join("_"); }
     function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function getSet(key) { try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (_) { return new Set(); } }
     function saveSet(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (_) {} }
 
     function getUserInfo(phoneKey) {
-      const u = usersMap[phoneKey] || {};
-      const rawName = u.displayName || (phoneKey === currentPhoneKey && myProfile.displayName) || "";
+      const canon = canonicalPhone(phoneKey);
+      const u = usersMap[canon] || usersMap[phoneKey] || {};
+      const rawName = u.displayName || (canon === currentPhoneKey && myProfile.displayName) || "";
       return {
-        name: getLabelOrPhone(rawName, phoneKey),
-        photoUrl: u.photoUrl || (phoneKey === currentPhoneKey && myProfile.photoUrl) || "",
-        bio: u.bio || (phoneKey === currentPhoneKey && myProfile.bio) || "Membre de la communauté Dooz.",
+        name: getLabelOrPhone(rawName, canon || phoneKey),
+        photoUrl: u.photoUrl || (canon === currentPhoneKey && myProfile.photoUrl) || "",
+        bio: u.bio || (canon === currentPhoneKey && myProfile.bio) || "Membre de la communauté Dooz.",
         online: Boolean(u.online),
         typingTo: u.typingTo || "",
         following: Array.isArray(u.following) ? u.following : []
       };
     }
-    function getFollowersCount(phoneKey) { return Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(phoneKey)).length; }
+    function getFollowersCount(phoneKey) {
+      const canon = canonicalPhone(phoneKey);
+      return Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(canon)).length;
+    }
     function renderAvatarHtml(info, phoneKey, extraStyle = "", ring = false) {
-      const label = getLabelOrPhone(info?.name, phoneKey);
-      const initials = escapeHtml(label.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "M");
+      const rawName = String(info?.name || "").trim();
+      const hasRealName = rawName && !rawName.startsWith("+") && rawName.toLowerCase() !== "membre";
+      const initials = escapeHtml((hasRealName ? rawName : canonicalPhone(phoneKey).slice(-2) || "D").slice(0, 2).toUpperCase());
       const cls = "avatar" + (ring ? " avatar-ring" : "");
-      if (info?.photoUrl) return `<img class="${cls}" src="${info.photoUrl}" style="${extraStyle}" alt="${escapeHtml(label)}" />`;
+      if (info?.photoUrl) return `<img class="${cls}" src="${info.photoUrl}" style="${extraStyle}" alt="${escapeHtml(rawName || phoneKey)}" />`;
       return `<div class="${cls}" style="${extraStyle}">${initials}</div>`;
     }
 
@@ -905,6 +919,8 @@
         const nextMap = {};
         snap.docs.forEach(d => {
           const data = d.data();
+          const canon = canonicalPhone(data.phoneKey);
+          if (canon) nextMap[canon] = data;
           if (data.phoneKey) nextMap[data.phoneKey] = data;
           if (currentUser && d.id === currentUser.uid) {
             myProfile = {
@@ -950,18 +966,18 @@
     /* ---------- VISITER PROFIL ---------- */
     const userProfileModal = document.getElementById("userProfileModal");
     window.openUserProfile = function(phoneKey) {
-      if (!phoneKey) return; visitingPhone = phoneKey;
-      const info = getUserInfo(phoneKey), img = document.getElementById("visitAvatarImg"), fb = document.getElementById("visitAvatarFallback");
+      if (!phoneKey) return; visitingPhone = canonicalPhone(phoneKey);
+      const info = getUserInfo(visitingPhone), img = document.getElementById("visitAvatarImg"), fb = document.getElementById("visitAvatarFallback");
       if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
       else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
       document.getElementById("visitName").textContent = info.name;
       document.getElementById("visitStatus").textContent = info.online ? "En ligne" : "Hors ligne";
       document.getElementById("visitBio").textContent = info.bio;
-      document.getElementById("visitFollowersCount").textContent = getFollowersCount(phoneKey);
+      document.getElementById("visitFollowersCount").textContent = getFollowersCount(visitingPhone);
       document.getElementById("visitFollowingCount").textContent = info.following.length;
       const btn = document.getElementById("visitFollowBtn");
-      btn.style.display = phoneKey === currentPhoneKey ? "none" : "block";
-      btn.textContent = (myProfile.following || []).includes(phoneKey) ? "Suivi" : "Suivre";
+      btn.style.display = visitingPhone === currentPhoneKey ? "none" : "block";
+      btn.textContent = (myProfile.following || []).includes(visitingPhone) ? "Suivi" : "Suivre";
       userProfileModal.classList.add("open");
     };
     document.getElementById("closeVisitBtn").onclick = () => userProfileModal.classList.remove("open");
@@ -1020,11 +1036,14 @@
     };
     function renderActus() {
       const myInfo = getUserInfo(currentPhoneKey);
-      const myStatuses = allStatuses.filter(s => s.authorPhone === currentPhoneKey);
+      const myStatuses = allStatuses.filter(s => canonicalPhone(s.authorPhone) === currentPhoneKey);
       document.getElementById("myStatusAvatarWrap").innerHTML = `${renderAvatarHtml(myInfo, currentPhoneKey)}<span class="plus-badge">+</span>`;
       document.getElementById("myStatusSub").textContent = myStatuses.length ? `${myStatuses.length} statut(s) actif(s) • Appuyer pour voir` : "Dernière photo que vous avez prise ?";
       const seen = getSet(SEEN_STATUS_KEY), byAuthor = new Map();
-      allStatuses.forEach(s => { if (s.authorPhone && s.authorPhone !== currentPhoneKey && !byAuthor.has(s.authorPhone)) byAuthor.set(s.authorPhone, s); });
+      allStatuses.forEach(s => {
+        const canon = canonicalPhone(s.authorPhone);
+        if (canon && canon !== currentPhoneKey && !byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon });
+      });
       const list = document.getElementById("actusList");
       if (!list) return;
       if (!byAuthor.size) { list.innerHTML = `<div class="empty-block">Aucun statut pour le moment.</div>`; return; }
@@ -1038,7 +1057,7 @@
         return `<div class="actus-row" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(merged, s.authorPhone, "", isUnseen)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="actus-name">${escapeHtml(authorLabel)}</div><div class="actus-time">${escapeHtml(s.time || "À l'instant")}${escapeHtml(preview)}</div></div></div>`;
       }).join("");
     }
-    document.getElementById("myStatusRow").onclick = () => { const mine = allStatuses.find(s => s.authorPhone === currentPhoneKey); if (mine) window.openStatusViewer(mine.id); else document.getElementById("actusPhotoFab").click(); };
+    document.getElementById("myStatusRow").onclick = () => { const mine = allStatuses.find(s => canonicalPhone(s.authorPhone) === currentPhoneKey); if (mine) window.openStatusViewer(mine.id); else document.getElementById("actusPhotoFab").click(); };
     document.getElementById("actusTextFab").onclick = () => { statusComposerMode = true; pendingStatusImages = []; openStatusComposer(""); };
     document.getElementById("actusPhotoFab").onclick = () => { statusComposerMode = true; pendingStatusImages = []; openStatusComposer(""); statusFilesInput.click(); };
     document.getElementById("actusPrivacyBtn").onclick = () => alert("Tous les statuts publiés sur Dooz sont visibles dans le fil des membres.");
@@ -1062,12 +1081,13 @@
       const s = allStatuses.find(x => x.id === statusId); if (!s) return;
       viewingStatus = s; svIndex = 0;
       const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen); renderActus();
-      const info = getUserInfo(s.authorPhone);
-      const authorLabel = getLabelOrPhone(s.authorName || info.name, s.authorPhone);
-      document.getElementById("svAvatar").innerHTML = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, s.authorPhone);
+      const canon = canonicalPhone(s.authorPhone);
+      const info = getUserInfo(canon);
+      const authorLabel = getLabelOrPhone(s.authorName || info.name, canon);
+      document.getElementById("svAvatar").innerHTML = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, canon);
       document.getElementById("svName").textContent = authorLabel;
       document.getElementById("svTime").textContent = s.time || "";
-      document.getElementById("svDeleteBtn").style.display = s.authorPhone === currentPhoneKey ? "grid" : "none";
+      document.getElementById("svDeleteBtn").style.display = canon === currentPhoneKey ? "grid" : "none";
       renderViewerSlide(); statusViewer.classList.add("open");
     };
     document.getElementById("svCloseBtn").onclick = () => { viewingStatus = null; statusViewer.classList.remove("open"); };
@@ -1086,14 +1106,21 @@
     function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); }
     function saveSalonLocal() { try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {} }
     function listenSalon() { if (unsubSalon) unsubSalon(); unsubSalon = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); }); }
-    window.toggleFollow = async function(targetPhone) { if (!targetPhone || targetPhone === currentPhoneKey) return; const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(targetPhone); myProfile.following = exists ? list.filter(x => x !== targetPhone) : [...list, targetPhone]; renderSalonFeed(); renderActus(); if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(targetPhone) : arrayUnion(targetPhone) }); } catch (_) {} } };
+    window.toggleFollow = async function(targetPhone) {
+      const canon = canonicalPhone(targetPhone);
+      if (!canon || canon === currentPhoneKey) return;
+      const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(canon);
+      myProfile.following = exists ? list.filter(x => x !== canon) : [...list, canon];
+      renderSalonFeed(); renderActus();
+      if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(canon) : arrayUnion(canon) }); } catch (_) {} }
+    };
     function renderSalonFeed() {
       const feed = document.getElementById("salonFeed"); if (!feed) return;
       if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; }
       const following = Array.isArray(myProfile.following) ? myProfile.following : [];
       feed.innerHTML = salonPosts.map(p => {
         const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey), comments = Array.isArray(p.comments) ? p.comments : [];
-        const authorPhone = p.authorPhone || currentPhoneKey, authorInfo = getUserInfo(authorPhone);
+        const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone);
         const authorName = getLabelOrPhone(p.authorName || authorInfo.name, authorPhone);
         const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
         const isFollowing = following.includes(authorPhone), isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
@@ -1147,7 +1174,7 @@
         if (mode === "video") { vid.srcObject = localStream; vid.style.display = "block"; ph.style.display = "none"; }
         else { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Micro actif • Appel vocal privé"; }
       } catch (_) { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Appel privé prêt"; }
-      try { await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, isGroup: false, caller: currentPhoneKey, callerName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), participants: activeOtherPhone ? [currentPhoneKey, activeOtherPhone] : [currentPhoneKey], createdAt: serverTimestamp() }); } catch (_) {}
+      try { await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, isGroup: false, caller: currentPhoneKey, callerName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), participants: activeOtherPhone ? [currentPhoneKey, canonicalPhone(activeOtherPhone)] : [currentPhoneKey], createdAt: serverTimestamp() }); } catch (_) {}
     }
 
     document.getElementById("sendInviteBtn").onclick = async () => {
@@ -1173,8 +1200,9 @@
       const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id));
       if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; }
       box.innerHTML = visible.map(c => {
-        const label = getLabelOrPhone(c.callerName, c.caller);
-        return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(c.caller || "")}')"><div class="avatar-wrap"><div class="avatar">${escapeHtml(label.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase())}</div></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`;
+        const canon = canonicalPhone(c.caller);
+        const label = getLabelOrPhone(c.callerName, canon);
+        return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(canon)}')">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`;
       }).join("");
     }
     function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); }, () => {}); }
@@ -1185,7 +1213,7 @@
       const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus");
       if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; }
       status.textContent = `${items.length} article(s) synchronisé(s)`;
-      grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = (p.sellerPhone || p.telephone || p.phone || "2250768485172").replace(/\D/g, ""), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`; return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join("");
+      grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`; return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join("");
     }
     async function loadVandoozVitrine() { for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(20))); if (!snap.empty) { renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() }))); return; } } catch (_) {} } renderVitrineItems([]); }
 
@@ -1214,7 +1242,8 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        currentUser = user; currentPhoneKey = user.email.split("@")[0];
+        currentUser = user;
+        currentPhoneKey = canonicalPhone((user.email || "").split("@")[0]);
         myProfile.displayName = formatPhoneDisplay(currentPhoneKey);
         document.getElementById("authScreen").style.display = "none"; document.getElementById("app").style.display = "flex";
         await setPresence(true, "");
@@ -1249,10 +1278,12 @@
       const hidden = getSet(HIDDEN_CHATS_KEY), visible = allChats.filter(c => !hidden.has(c.id));
       if (!visible.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; }
       visible.forEach(c => {
-        const otherPhone = (c.participants || []).find(p => p !== currentPhoneKey) || currentPhoneKey, info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
+        const canonParticipants = (c.participants || []).map(p => canonicalPhone(p));
+        const otherPhone = canonParticipants.find(p => p !== currentPhoneKey) || currentPhoneKey;
+        const info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
         if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return;
         const el = document.createElement("div"); el.className = "chat-item"; el.onclick = () => openChat(c.id, otherPhone);
-        el.innerHTML = `<div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && c.lastSender === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span><button class="mini-del-btn" onclick="window.deleteChat('${escapeHtml(c.id)}', event)">Supprimer</button></div></div>`;
+        el.innerHTML = `<div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && canonicalPhone(c.lastSender) === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span><button class="mini-del-btn" onclick="window.deleteChat('${escapeHtml(c.id)}', event)">Supprimer</button></div></div>`;
         list.appendChild(el);
       });
     }
@@ -1260,8 +1291,7 @@
 
     window.startChatWith = async function(targetRaw) {
       const code = document.getElementById("countryCode")?.value || "225";
-      const digitsOnly = String(targetRaw || "").replace(/\D/g, "");
-      const targetPhone = digitsOnly.length >= 12 ? digitsOnly : normalizePhone(code, digitsOnly);
+      const targetPhone = canonicalPhone(targetRaw, code);
       if (targetPhone.length < 10) return;
       const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden);
       const ref = doc(db, "dooz_chats", chatId);
@@ -1298,7 +1328,8 @@
 
     function updateActiveChatHeader() {
       if (!activeChatId || !activeOtherPhone) return;
-      const info = getUserInfo(activeOtherPhone), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      const canonOther = canonicalPhone(activeOtherPhone);
+      const info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
       if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
       else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
       document.getElementById("activeName").textContent = info.name;
@@ -1318,7 +1349,7 @@
       const rect = ev.currentTarget.getBoundingClientRect();
       msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px";
       msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px";
-      document.getElementById("ddDeleteMsg").style.display = m.sender === currentPhoneKey ? "flex" : "none";
+      document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none";
       msgDropdown.classList.add("open");
     };
     document.addEventListener("click", () => msgDropdown.classList.remove("open"));
@@ -1334,7 +1365,7 @@
     document.getElementById("ddForwardChat").onclick = () => {
       if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg;
       const box = document.getElementById("forwardTargets");
-      const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).find(p => p !== currentPhoneKey) || ""; const name = getUserInfo(other).name; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(name)}</button>`; }).join("");
+      const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; const name = getUserInfo(other).name; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(name)}</button>`; }).join("");
       box.innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`;
       forwardModal.classList.add("open");
     };
@@ -1348,7 +1379,8 @@
     };
 
     function renderMessageBody(m) {
-      const time = `${escapeHtml(m.time || "")} ${m.sender === currentPhoneKey ? "✓✓" : ""}`;
+      const isMe = canonicalPhone(m.sender) === currentPhoneKey;
+      const time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
       if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
       if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
       if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
@@ -1357,14 +1389,14 @@
     }
 
     function openChat(chatId, otherPhone) {
-      activeChatId = chatId; activeOtherPhone = otherPhone; updateActiveChatHeader();
+      activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader();
       document.getElementById("chatScreen").style.display = "flex";
       if (unsubMsgs) unsubMsgs();
       unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
         currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const box = document.getElementById("chatMessages"); box.innerHTML = "";
         currentMessages.forEach(m => {
-          const isMe = m.sender === currentPhoneKey, row = document.createElement("div");
+          const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div");
           row.className = "msg-row " + (isMe ? "me" : "other");
           const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`;
           row.innerHTML = isMe ? `${menuBtn}<div class="msg me">${renderMessageBody(m)}</div>` : `<div class="msg other">${renderMessageBody(m)}</div>${menuBtn}`;
@@ -1390,21 +1422,23 @@
 
     async function pushChatMessage(payload, previewLabel) {
       if (!activeChatId || !currentPhoneKey) return;
+      const meKey = canonicalPhone(currentPhoneKey);
+      const otherKey = canonicalPhone(activeOtherPhone);
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       clearTimeout(typingTimeout);
       await setPresence(true, "");
       try {
         await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-          sender: currentPhoneKey,
-          senderName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
+          sender: meKey,
+          senderName: getLabelOrPhone(myProfile.displayName, meKey),
           time,
           createdAt: serverTimestamp(),
           ...payload
         });
         await setDoc(doc(db, "dooz_chats", activeChatId), {
-          participants: activeOtherPhone ? [currentPhoneKey, activeOtherPhone].sort() : [currentPhoneKey],
+          participants: otherKey ? [meKey, otherKey].sort() : [meKey],
           lastMessage: previewLabel,
-          lastSender: currentPhoneKey,
+          lastSender: meKey,
           lastTime: time,
           updatedAt: serverTimestamp()
         }, { merge: true });
