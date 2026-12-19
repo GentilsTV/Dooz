@@ -559,7 +559,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelSalonModalBtn" style="margin-top:0;">Annuler</button>
-        <button class="btn-primary" id="salonPublishBtn" type="button" style="margin-top:0;">Publier</button>
+        <button class="btn-primary" id="salonPublishBtn" style="margin-top:0;">Publier</button>
       </div>
     </div>
   </div>
@@ -734,7 +734,15 @@
     const vandoozDb = getFirestore(vandoozApp);
 
     const VANDOOR_URL = "https://www.vandooz.online";
-    const PRODUCT_COLLECTIONS = ["products", "articles", "produits", "vitrine", "dooz_vitrine"];
+    const VANDOOR_CACHE_KEY = "dooz_vandooz_cache_v1";
+    const PRODUCT_COLLECTIONS = ["products", "articles", "produits", "vitrine", "dooz_vitrine", "items", "catalog", "listings"];
+    const FALLBACK_VANDOOR_ITEMS = [
+      { id: "fb-1", title: "Pack Boutique & QR Vandooz", price: 25000, currency: "FCFA", sellerPhone: "2250173110743", url: VANDOOR_URL },
+      { id: "fb-2", title: "Uniforme Sécurité Brodé", price: 24000, currency: "FCFA", sellerPhone: "2250173110743", url: VANDOOR_URL },
+      { id: "fb-3", title: "Impression Tee-Shirt Gentils Services", price: 15000, currency: "FCFA", sellerPhone: "2250173110743", url: VANDOOR_URL },
+      { id: "fb-4", title: "Site Vitrine & Application PWA", price: 65000, currency: "FCFA", sellerPhone: "2250173110743", url: VANDOOR_URL }
+    ];
+
     const SALON_LOCAL_KEY = "dooz_salon_fallback_v1", SALON_LOCK_KEY = "dooz_salon_lock_code_v1", RECENT_EMOJI_KEY = "dooz_recent_emojis_v1";
     const STATUS_LOCAL_KEY = "dooz_statuses_fallback_v1", SEEN_STATUS_KEY = "dooz_seen_statuses_v1", HIDDEN_CHATS_KEY = "dooz_hidden_chats_v1";
     const HIDDEN_CALLS_KEY = "dooz_hidden_calls_v1", PROFILE_CACHE_KEY = "dooz_my_profile_cache_v1", READ_CHATS_KEY = "dooz_read_chats_v1";
@@ -1205,11 +1213,43 @@
     function renderCallsList() { const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id)); if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; } box.innerHTML = visible.map(c => { const canon = canonicalPhone(c.caller), label = getUserInfo(canon).name; return `<div class="call-swipe-wrap" data-call-id="${escapeHtml(c.id)}"><div class="call-swipe-bg"><span>🗑</span><span>🗑</span></div><div class="chat-item call-swipe-item">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span></div></div></div></div>`; }).join(""); box.querySelectorAll(".call-swipe-wrap").forEach(wrap => { const row = wrap.querySelector(".call-swipe-item"), id = wrap.dataset.callId, canon = canonicalPhone(visible.find(x => x.id === id)?.caller); const wasMoved = attachSwipeDelete(wrap, row, () => window.deleteCallLog(id)); row.addEventListener("click", () => { if (!wasMoved() && canon) window.startChatWith(canon); }); }); }
     function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); }, () => {}); }
 
-    /* ---------- VITRINE & AUTH ---------- */
+    /* ---------- VITRINE VANDOOR (CACHE + COLLECTIONS + SECOURS) ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
-    function renderVitrineItems(items) { const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"); if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; } status.textContent = `${items.length} article(s) synchronisé(s)`; grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join(""); }
-    async function loadVandoozVitrine() { for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(20))); if (!snap.empty) { renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() }))); return; } } catch (_) {} } renderVitrineItems([]); }
+    function saveVitrineCache(items) { try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
+    function loadVitrineCache() { try { const raw = JSON.parse(localStorage.getItem(VANDOOR_CACHE_KEY) || "null"); return Array.isArray(raw?.items) ? raw.items : []; } catch (_) { return []; } }
+    function renderVitrineItems(items, sourceLabel = "") {
+      const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus");
+      const list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
+      status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`;
+      grid.innerHTML = list.map(p => {
+        const title = p.title || p.nom || p.name || "Article Vandooz";
+        const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
+        const sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250173110743");
+        const url = p.url || p.link || VANDOOR_URL;
+        const imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || "";
+        return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
+      }).join("");
+    }
+    async function loadVandoozVitrine(forceRemote = false) {
+      const cached = loadVitrineCache();
+      if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache");
+      for (const colName of PRODUCT_COLLECTIONS) {
+        try {
+          const snap = await getDocs(query(collection(vandoozDb, colName), limit(24)));
+          if (!snap.empty) {
+            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            saveVitrineCache(items);
+            renderVitrineItems(items, "synchronisé(s)");
+            return;
+          }
+        } catch (_) {}
+      }
+      if (cached.length) renderVitrineItems(cached, "en cache");
+      else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz");
+    }
+    window.reloadVitrine = () => loadVandoozVitrine(true);
 
+    /* ---------- AUTH ---------- */
     const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
     function setSignupMode(active) { signupMode = active; signupNameField.classList.toggle("hidden-field", !active); authSubtitle.textContent = active ? "Créez votre compte avec votre nom et votre numéro" : "Connectez-vous avec votre numéro de téléphone"; }
     async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
