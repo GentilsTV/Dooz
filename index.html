@@ -90,7 +90,11 @@
     .chat-last { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .typing-text { color: var(--green-badge); font-weight: 500; }
     .ticks { color: var(--green-badge); font-size: 12px; margin-right: 4px; }
+    .unread-badge { background: var(--green); color: var(--on-accent); font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 999px; display: inline-grid; place-items: center; padding: 0 6px; flex-shrink: 0; }
     .mini-del-btn { background: transparent; border: 1px solid var(--border); color: #f87171; border-radius: 7px; padding: 4px 8px; font-size: 11px; cursor: pointer; flex-shrink: 0; }
+
+    .nav-badge { position: absolute; top: 0; right: 6px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--green); color: var(--on-accent); font-size: 10px; font-weight: 700; display: none; place-items: center; padding: 0 4px; }
+    .nav-badge.open { display: inline-grid; }
 
     /* Salon */
     .salon-top-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
@@ -149,16 +153,9 @@
     .lock-btn.locked { border-color: var(--green); color: var(--green-badge); }
 
     /* Onglet Profil */
-    .visitor-banner {
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 16px; background: rgba(16,185,129,.12); border-bottom: 1px solid var(--border);
-      font-size: 13px; color: var(--green-badge);
-    }
+    .visitor-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: rgba(16,185,129,.12); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--green-badge); }
     .visitor-banner.open { display: flex; }
-    .visitor-back-btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
+    .visitor-back-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .profile-hero { position: relative; background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 18px; }
     .profile-cover { height: 152px; width: 100%; background: linear-gradient(135deg, #0b3b2e, #12161a 55%, #1d2c3a); position: relative; overflow: hidden; }
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -445,6 +442,7 @@
     <header>
       <h2 id="headerTitle">Dooz</h2>
       <div class="header-actions">
+        <button class="icon-btn" title="Activer les notifications et sons" id="notifyPermBtn"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></button>
         <button class="icon-btn" title="Déconnexion" id="logoutBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button>
       </div>
     </header>
@@ -469,9 +467,7 @@
             <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
           </button>
         </div>
-
         <div id="salonStoriesRow" class="stories-row"></div>
-
         <div id="salonFeed"></div>
         <div class="salon-lock-bar">
           <span id="salonLockLabel">Discussion du Salon déverrouillée</span>
@@ -489,7 +485,6 @@
           <span id="visitorBannerText">Mode visiteur</span>
           <button type="button" class="visitor-back-btn" id="backToMyProfileBtn">Mon profil</button>
         </div>
-
         <div class="profile-hero">
           <div class="profile-cover">
             <img id="profileCoverImg" src="" alt="Couverture" style="display:none;" />
@@ -506,14 +501,9 @@
           </div>
           <div class="profile-identity">
             <div class="profile-name-big" id="profilePageName">Dooz</div>
-            <div class="profile-stats-line">
-              <strong id="profileFollowersNum">0</strong> abonnés • <strong id="profileFollowingNum">0</strong> abonnements
-            </div>
+            <div class="profile-stats-line"><strong id="profileFollowersNum">0</strong> abonnés • <strong id="profileFollowingNum">0</strong> abonnements</div>
             <div class="profile-bio-line" id="profilePageBio">Membre de la communauté Dooz.</div>
-            <div class="profile-submeta">
-              <span id="profilePageCity">📍 Abidjan, Côte d'Ivoire</span>
-              <span id="profilePageOrg">• Vandooz</span>
-            </div>
+            <div class="profile-submeta"><span id="profilePageCity">📍 Abidjan, Côte d'Ivoire</span><span id="profilePageOrg">• Vandooz</span></div>
           </div>
           <div class="profile-cta-row" id="profileOwnerCtas">
             <button type="button" class="profile-cta-primary" id="profileAddStoryBtn">+ Ajouter à la story</button>
@@ -524,81 +514,37 @@
             <button type="button" class="profile-cta-secondary" id="visitorMessageBtn">Discuter</button>
           </div>
         </div>
-
         <div class="profile-filter-tabs">
           <button type="button" class="profile-filter-btn active" data-pfilter="all">Tous</button>
           <button type="button" class="profile-filter-btn" data-pfilter="photos">Photos</button>
           <button type="button" class="profile-filter-btn" data-pfilter="stories">Stories</button>
         </div>
-
         <div id="profileTabAll">
           <div class="profile-card-section">
-            <div class="profile-section-header">
-              <h3>Informations personnelles</h3>
-              <button type="button" class="profile-link-action" id="editInfosQuickBtn">Modifier</button>
-            </div>
-            <div class="profile-info-row">
-              <svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 00-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-              <span id="infoCityText">Abidjan, Côte d'Ivoire</span>
-            </div>
-            <div class="profile-info-row">
-              <svg class="i" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a2 2 0 014 0v3M13 10V7a2 2 0 014 0v3"/></svg>
-              <span id="infoBirthdayText">Non spécifié</span>
-            </div>
-            <div class="profile-info-row">
-              <svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
-              <span id="infoPhoneText">—</span>
-            </div>
-            <div class="profile-info-row">
-              <svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
-              <span id="infoEmailText">Non spécifié</span>
-            </div>
-            <div class="profile-info-row">
-              <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
-              <span id="infoLangText">Français</span>
-            </div>
+            <div class="profile-section-header"><h3>Informations personnelles</h3><button type="button" class="profile-link-action" id="editInfosQuickBtn">Modifier</button></div>
+            <div class="profile-info-row"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 00-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="infoCityText">Abidjan, Côte d'Ivoire</span></div>
+            <div class="profile-info-row"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a2 2 0 014 0v3M13 10V7a2 2 0 014 0v3"/></svg><span id="infoBirthdayText">Non spécifié</span></div>
+            <div class="profile-info-row"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span id="infoPhoneText">—</span></div>
+            <div class="profile-info-row"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span id="infoEmailText">Non spécifié</span></div>
+            <div class="profile-info-row"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg><span id="infoLangText">Français</span></div>
           </div>
-
           <div class="profile-card-section">
-            <div class="profile-section-header">
-              <h3>Expériences professionnelles</h3>
-            </div>
-            <div class="profile-exp-item">
-              <div class="profile-exp-badge">V</div>
-              <div>
-                <div style="font-weight:600;font-size:14px;" id="expCompanyText">Vandooz</div>
-                <div style="font-size:12px;color:var(--muted);" id="expRoleText">Fondateur & Développeur • Gentils Services</div>
-              </div>
-            </div>
+            <div class="profile-section-header"><h3>Expériences professionnelles</h3></div>
+            <div class="profile-exp-item"><div class="profile-exp-badge">V</div><div><div style="font-weight:600;font-size:14px;" id="expCompanyText">Vandooz</div><div style="font-size:12px;color:var(--muted);" id="expRoleText">Fondateur & Développeur • Gentils Services</div></div></div>
           </div>
-
           <div class="profile-card-section">
-            <div class="profile-section-header">
-              <h3>Liens</h3>
-            </div>
-            <div class="profile-info-row" style="padding:2px 0;">
-              <svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-              <a id="infoLinkText" href="https://www.vandooz.online" target="_blank" rel="noopener" style="color:var(--green-badge);text-decoration:none;word-break:break-all;">https://www.vandooz.online</a>
-            </div>
+            <div class="profile-section-header"><h3>Liens</h3></div>
+            <div class="profile-info-row" style="padding:2px 0;"><svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg><a id="infoLinkText" href="https://www.vandooz.online" target="_blank" rel="noopener" style="color:var(--green-badge);text-decoration:none;word-break:break-all;">https://www.vandooz.online</a></div>
           </div>
-
           <div class="profile-card-section">
-            <div class="profile-section-header">
-              <h3>Contacts / Amis</h3>
-              <span style="font-size:12px;color:var(--muted);" id="profileFriendsCount">0</span>
-            </div>
+            <div class="profile-section-header"><h3>Contacts / Amis</h3><span style="font-size:12px;color:var(--muted);" id="profileFriendsCount">0</span></div>
             <div class="profile-friends-grid" id="profileFriendsGrid"></div>
           </div>
-
           <div class="profile-card-section" style="padding:0;border-bottom:none;">
-            <div class="profile-section-header" style="padding:16px 18px 8px;">
-              <h3>Publications</h3>
-              <button type="button" class="profile-link-action" id="profileNewPostBtn">+ Publier</button>
-            </div>
+            <div class="profile-section-header" style="padding:16px 18px 8px;"><h3>Publications</h3><button type="button" class="profile-link-action" id="profileNewPostBtn">+ Publier</button></div>
             <div id="profileMyPostsList"></div>
           </div>
         </div>
-
         <div id="profileTabPhotos" class="profile-media-grid" style="display:none;"></div>
         <div id="profileTabStories" style="display:none;"></div>
       </section>
@@ -611,10 +557,7 @@
               <path d="M26 28 L49 74" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
               <path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" />
             </svg>
-            <div>
-              <div class="vitrine-banner-title">Vitrine Vandooz</div>
-              <div class="vitrine-banner-sub">Synchronisation automatique</div>
-            </div>
+            <div><div class="vitrine-banner-title">Vitrine Vandooz</div><div class="vitrine-banner-sub">Synchronisation automatique</div></div>
           </div>
           <a class="vitrine-link" href="https://www.vandooz.online" target="_blank" rel="noopener">Ouvrir</a>
         </div>
@@ -627,7 +570,7 @@
 
     <nav>
       <button class="nav-btn active" data-tab="chats">
-        <div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+        <div class="nav-icon-wrap"><span id="chatsNavBadge" class="nav-badge">0</span><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
         <span>Discussions</span>
       </button>
       <button class="nav-btn" data-tab="salon">
@@ -656,40 +599,24 @@
       <div class="sc-title">Créer une story</div>
       <button class="icon-btn" id="storyCreatorCamBtn" type="button" title="Caméra">📷</button>
     </div>
-
     <div class="sc-tools-row">
-      <button type="button" class="sc-tool-card" id="scTextBtn">
-        <span style="font-size:20px;color:var(--green-badge);">Aa</span>
-        <span>Texte</span>
-      </button>
-      <button type="button" class="sc-tool-card" id="scMusicBtn">
-        <span style="font-size:18px;color:var(--green-badge);">♫</span>
-        <span>Musique</span>
-      </button>
-      <button type="button" class="sc-tool-card" id="scCollageBtn">
-        <span style="font-size:18px;color:var(--green-badge);">⊞</span>
-        <span>Collage</span>
-      </button>
-      <button type="button" class="sc-tool-card" id="scUploadBtn">
-        <span style="font-size:18px;color:var(--green-badge);">⬆</span>
-        <span>Importer</span>
-      </button>
+      <button type="button" class="sc-tool-card" id="scTextBtn"><span style="font-size:20px;color:var(--green-badge);">Aa</span><span>Texte</span></button>
+      <button type="button" class="sc-tool-card" id="scMusicBtn"><span style="font-size:18px;color:var(--green-badge);">♫</span><span>Musique</span></button>
+      <button type="button" class="sc-tool-card" id="scCollageBtn"><span style="font-size:18px;color:var(--green-badge);">⊞</span><span>Collage</span></button>
+      <button type="button" class="sc-tool-card" id="scUploadBtn"><span style="font-size:18px;color:var(--green-badge);">⬆</span><span>Importer</span></button>
     </div>
-
     <div class="sc-gallery-bar">
       <div class="sc-gallery-label">Galerie ▾</div>
       <button type="button" class="sc-multi-btn" id="scMultiToggleBtn">🖼 Sélection multiple</button>
     </div>
-
     <div class="sc-grid" id="storyCreatorGrid"></div>
-
     <div class="sc-bottom-bar" id="storyCreatorBottomBar">
-      <input type="text" id="storyCreatorCaption" placeholder="Ajouter une légende… (appui long = sans modifier)" />
+      <input type="text" id="storyCreatorCaption" placeholder="Ajouter une légende…" />
       <button type="button" class="sc-publish-btn" id="storyCreatorPublishBtn">Publier</button>
     </div>
   </div>
 
-  <!-- Modal Nouvelle discussion -->
+  <!-- Modales -->
   <div id="newChatModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Nouvelle discussion</h3>
@@ -697,20 +624,7 @@
         <label>Numéro de téléphone</label>
         <div class="phone-row">
           <select id="newChatCountryCode" class="input country-select" aria-label="Indicatif pays">
-            <option value="225" selected>🇨🇮 +225</option>
-            <option value="221">🇸🇳 +221</option>
-            <option value="223">🇲🇱 +223</option>
-            <option value="226">🇧🇫 +226</option>
-            <option value="228">🇹🇬 +228</option>
-            <option value="229">🇧🇯 +229</option>
-            <option value="237">🇨🇲 +237</option>
-            <option value="241">🇬🇦 +241</option>
-            <option value="242">🇨🇬 +242</option>
-            <option value="243">🇨🇩 +243</option>
-            <option value="33">🇫🇷 +33</option>
-            <option value="32">🇧🇪 +32</option>
-            <option value="41">🇨🇭 +41</option>
-            <option value="1">🇺🇸 +1</option>
+            <option value="225" selected>🇨🇮 +225</option><option value="221">🇸🇳 +221</option><option value="223">🇲🇱 +223</option><option value="226">🇧🇫 +226</option><option value="228">🇹🇬 +228</option><option value="229">🇧🇯 +229</option><option value="237">🇨🇲 +237</option><option value="241">🇬🇦 +241</option><option value="242">🇨🇬 +242</option><option value="243">🇨🇩 +243</option><option value="33">🇫🇷 +33</option><option value="32">🇧🇪 +32</option><option value="41">🇨🇭 +41</option><option value="1">🇺🇸 +1</option>
           </select>
           <input id="newChatPhoneInput" class="input" type="tel" autocomplete="tel-national" placeholder="0700894778" />
         </div>
@@ -723,7 +637,6 @@
     </div>
   </div>
 
-  <!-- Modal Compositeur Statut / Story -->
   <div id="statusComposerModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Nouvelle story</h3>
@@ -733,10 +646,7 @@
         <button class="salon-pill" id="statusAddMoreBtn" type="button">+ Ajouter des photos</button>
         <button class="salon-pill" id="statusClearAllBtn" type="button">Tout retirer</button>
       </div>
-      <div class="field">
-        <label>Texte ou légende</label>
-        <textarea id="statusCaptionInput" rows="3" placeholder="Écrire un message avec vos photos…"></textarea>
-      </div>
+      <div class="field"><label>Texte ou légende</label><textarea id="statusCaptionInput" rows="3" placeholder="Écrire un message avec vos photos…"></textarea></div>
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelStatusBtn" style="margin-top:0;">Annuler</button>
         <button class="btn-primary" id="publishStatusBtn" style="margin-top:0;">Publier</button>
@@ -744,16 +654,11 @@
     </div>
   </div>
 
-  <!-- Modal Publication Salon -->
   <div id="salonComposerModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Publier dans le Salon</h3>
-      <div class="field">
-        <textarea id="salonText" rows="4" placeholder="Partagez une actu, un texte, une annonce ou un lien…"></textarea>
-      </div>
-      <div class="field">
-        <input id="salonLink" class="input" type="url" placeholder="Lien (optionnel)" />
-      </div>
+      <div class="field"><textarea id="salonText" rows="4" placeholder="Partagez une actu, un texte, une annonce ou un lien…"></textarea></div>
+      <div class="field"><input id="salonLink" class="input" type="url" placeholder="Lien (optionnel)" /></div>
       <input id="salonFile" type="file" accept="image/*" style="display:none;" />
       <img id="salonPreview" class="salon-preview" alt="Aperçu" />
       <div class="salon-row" style="margin-top:8px;">
@@ -777,17 +682,8 @@
 
   <div id="statusViewer">
     <div class="sv-top">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div id="svAvatar" style="width:40px;height:40px;"></div>
-        <div>
-          <div id="svName" style="font-weight:600;font-size:15px;"></div>
-          <div id="svTime" style="font-size:12px;color:var(--muted);"></div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="cam-circle" id="svDeleteBtn" style="display:none;">🗑</button>
-        <button class="cam-circle" id="svCloseBtn">✕</button>
-      </div>
+      <div style="display:flex;align-items:center;gap:10px;"><div id="svAvatar" style="width:40px;height:40px;"></div><div><div id="svName" style="font-weight:600;font-size:15px;"></div><div id="svTime" style="font-size:12px;color:var(--muted);"></div></div></div>
+      <div style="display:flex;gap:8px;"><button class="cam-circle" id="svDeleteBtn" style="display:none;">🗑</button><button class="cam-circle" id="svCloseBtn">✕</button></div>
     </div>
     <div class="sv-body" id="svBody"></div>
     <div id="svCaption" style="text-align:center;font-size:14px;color:var(--text);"></div>
@@ -809,18 +705,12 @@
       <button class="icon-btn" id="visitUserBtn" title="Profil utilisateur"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
       <button class="icon-btn" id="openCallSheetBtn" title="Appeler"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/><path d="M19 4v6M16 7h6"/></svg></button>
     </div>
-
     <div class="chat-messages" id="chatMessages"></div>
     <div id="typingBanner" class="typing-banner"></div>
     <input id="chatFileInput" type="file" style="display:none;" />
     <input id="chatGalleryInput" type="file" accept="image/*,video/*" style="display:none;" />
-
     <div id="voicePanel" class="voice-panel">
-      <div class="voice-top">
-        <span id="voiceTimer" class="voice-timer">0:00</span>
-        <div id="voiceWave" class="voice-wave"></div>
-        <span style="font-size:12px;color:var(--green-badge);">1x</span>
-      </div>
+      <div class="voice-top"><span id="voiceTimer" class="voice-timer">0:00</span><div id="voiceWave" class="voice-wave"></div><span style="font-size:12px;color:var(--green-badge);">1x</span></div>
       <audio id="voicePreviewAudio" class="voice-preview-audio" controls></audio>
       <div class="voice-controls">
         <button class="voice-trash" id="voiceCancelBtn" type="button" title="Supprimer">🗑</button>
@@ -828,7 +718,6 @@
         <button class="voice-send" id="voiceSendBtn" type="button" title="Envoyer le vocal">➤</button>
       </div>
     </div>
-
     <div id="chatInputBar" class="chat-input-bar">
       <div class="composer-pill">
         <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">😊</button>
@@ -841,35 +730,20 @@
         <svg id="sendIcon" class="i" style="display:none;" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
       </button>
     </div>
-
     <div id="emojiDrawer" class="emoji-drawer">
-      <div class="emoji-label">Récents</div>
-      <div id="emojiRecent" class="emoji-grid"></div>
-      <div class="emoji-label">Emojis et personnes</div>
-      <div id="emojiMain" class="emoji-grid"></div>
+      <div class="emoji-label">Récents</div><div id="emojiRecent" class="emoji-grid"></div>
+      <div class="emoji-label">Emojis et personnes</div><div id="emojiMain" class="emoji-grid"></div>
     </div>
   </div>
 
   <div id="cameraScreen">
     <div id="camFlash" class="cam-flash"></div>
-    <div class="cam-top">
-      <button class="cam-circle" id="closeCameraBtn" type="button">✕</button>
-      <span id="camRecBadge" class="cam-rec-badge">REC 0:00</span>
-      <button class="cam-circle" id="toggleFlashBtn" type="button">⚡</button>
-    </div>
+    <div class="cam-top"><button class="cam-circle" id="closeCameraBtn" type="button">✕</button><span id="camRecBadge" class="cam-rec-badge">REC 0:00</span><button class="cam-circle" id="toggleFlashBtn" type="button">⚡</button></div>
     <video id="cameraVideo" autoplay playsinline muted></video>
     <div class="cam-bottom">
       <div id="camStrip" class="cam-strip"></div>
-      <div class="cam-controls">
-        <button class="cam-circle" id="camGalleryBtn" type="button">🖼</button>
-        <button class="shutter-btn" id="shutterBtn" type="button" title="Capturer / Enregistrer"></button>
-        <button class="cam-circle" id="switchCameraBtn" type="button">🔄</button>
-      </div>
-      <div class="cam-modes">
-        <button class="cam-mode-btn" data-mode="video" type="button">Vidéo</button>
-        <button class="cam-mode-btn active" data-mode="photo" type="button">Photo</button>
-        <button class="cam-mode-btn" data-mode="note" type="button">Note vidéo</button>
-      </div>
+      <div class="cam-controls"><button class="cam-circle" id="camGalleryBtn" type="button">🖼</button><button class="shutter-btn" id="shutterBtn" type="button"></button><button class="cam-circle" id="switchCameraBtn" type="button">🔄</button></div>
+      <div class="cam-modes"><button class="cam-mode-btn" data-mode="video" type="button">Vidéo</button><button class="cam-mode-btn active" data-mode="photo" type="button">Photo</button><button class="cam-mode-btn" data-mode="note" type="button">Note vidéo</button></div>
     </div>
   </div>
 
@@ -877,55 +751,27 @@
     <div class="modal-card">
       <h3>Aperçu de l'image</h3>
       <img id="captionPreviewImg" class="media-caption-img" alt="Aperçu" />
-      <div class="field">
-        <label>Ajouter un message (optionnel)</label>
-        <input id="captionTextInput" class="input" type="text" placeholder="Écrire une légende…" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelCaptionBtn" style="margin-top:0;">Annuler</button>
-        <button class="btn-primary" id="sendCaptionBtn" style="margin-top:0;">Envoyer</button>
-      </div>
+      <div class="field"><label>Ajouter un message (optionnel)</label><input id="captionTextInput" class="input" type="text" placeholder="Écrire une légende…" /></div>
+      <div class="modal-actions"><button class="btn-secondary" id="cancelCaptionBtn" style="margin-top:0;">Annuler</button><button class="btn-primary" id="sendCaptionBtn" style="margin-top:0;">Envoyer</button></div>
     </div>
   </div>
 
-  <div id="forwardModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>Transférer vers une discussion</h3>
-      <div id="forwardTargets"></div>
-      <button class="btn-secondary" id="closeForwardBtn">Fermer</button>
-    </div>
-  </div>
+  <div id="forwardModal" class="modal-backdrop"><div class="modal-card"><h3>Transférer vers une discussion</h3><div id="forwardTargets"></div><button class="btn-secondary" id="closeForwardBtn">Fermer</button></div></div>
 
   <div id="callTypeSheet" class="sheet-backdrop">
     <div class="sheet-card">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title">Appel privé (1-à-1)</div>
-      <button class="sheet-choice" id="sheetAudioBtn" type="button">
-        <svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
-        <span>Appel vocal privé</span>
-      </button>
-      <button class="sheet-choice" id="sheetVideoBtn" type="button">
-        <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
-        <span>Appel vidéo privé</span>
-      </button>
+      <div class="sheet-handle"></div><div class="sheet-title">Appel privé (1-à-1)</div>
+      <button class="sheet-choice" id="sheetAudioBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span>Appel vocal privé</span></button>
+      <button class="sheet-choice" id="sheetVideoBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span>Appel vidéo privé</span></button>
     </div>
   </div>
 
   <div id="editPostModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Modifier la publication</h3>
-      <div class="field">
-        <label>Texte</label>
-        <textarea id="editPostText" rows="4"></textarea>
-      </div>
-      <div class="field">
-        <label>Lien (optionnel)</label>
-        <input id="editPostLink" class="input" type="url" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelEditPostBtn" style="margin-top:0;">Annuler</button>
-        <button class="btn-primary" id="saveEditPostBtn" style="margin-top:0;">Enregistrer</button>
-      </div>
+      <div class="field"><label>Texte</label><textarea id="editPostText" rows="4"></textarea></div>
+      <div class="field"><label>Lien (optionnel)</label><input id="editPostLink" class="input" type="url" /></div>
+      <div class="modal-actions"><button class="btn-secondary" id="cancelEditPostBtn" style="margin-top:0;">Annuler</button><button class="btn-primary" id="saveEditPostBtn" style="margin-top:0;">Enregistrer</button></div>
     </div>
   </div>
 
@@ -933,60 +779,21 @@
     <div class="modal-card">
       <h3>Modifier le profil</h3>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-        <div class="avatar-wrap" style="width:60px;height:60px;">
-          <img id="profilePreviewImg" class="avatar" style="display:none;" alt="Photo profil" />
-          <div id="profilePreviewFallback" class="avatar">D</div>
-        </div>
-        <div>
-          <input id="profilePhotoFile" type="file" accept="image/*" style="display:none;" />
-          <button class="salon-pill" id="pickProfilePhotoBtn" type="button">Changer la photo</button>
-        </div>
+        <div class="avatar-wrap" style="width:60px;height:60px;"><img id="profilePreviewImg" class="avatar" style="display:none;" alt="Photo profil" /><div id="profilePreviewFallback" class="avatar">D</div></div>
+        <div><input id="profilePhotoFile" type="file" accept="image/*" style="display:none;" /><button class="salon-pill" id="pickProfilePhotoBtn" type="button">Changer la photo</button></div>
       </div>
-      <div class="field">
-        <label>Nom du profil</label>
-        <input id="profileNameInput" class="input" type="text" placeholder="Votre nom" />
-      </div>
-      <div class="field">
-        <label>Bio / Statut</label>
-        <input id="profileBioInput" class="input" type="text" placeholder="Ex : Fondateur Gentils Services" />
-      </div>
-      <div class="field">
-        <label>Numéro de téléphone</label>
-        <input id="profilePhoneInput" class="input" type="tel" placeholder="+225 0700894778" />
-      </div>
-      <div class="field">
-        <label>E-mail</label>
-        <input id="profileEmailInput" class="input" type="email" placeholder="nom@exemple.com" />
-      </div>
-      <div class="field">
-        <label>Ville</label>
-        <input id="profileCityInput" class="input" type="text" placeholder="Ex : Abidjan, Côte d'Ivoire" />
-      </div>
-      <div class="field">
-        <label>Anniversaire</label>
-        <input id="profileBirthdayInput" class="input" type="text" placeholder="Ex : 11 juillet" />
-      </div>
-      <div class="field">
-        <label>Langues</label>
-        <input id="profileLangInput" class="input" type="text" placeholder="Ex : Français • Anglais" />
-      </div>
-      <div class="field">
-        <label>Expérience / Structure</label>
-        <input id="profileCompanyInput" class="input" type="text" placeholder="Ex : Vandooz" />
-      </div>
-      <div class="field">
-        <label>Rôle</label>
-        <input id="profileRoleInput" class="input" type="text" placeholder="Ex : Fondateur & Développeur" />
-      </div>
-      <div class="field">
-        <label>Lien</label>
-        <input id="profileLinkInput" class="input" type="url" placeholder="https://www.vandooz.online" />
-      </div>
+      <div class="field"><label>Nom du profil</label><input id="profileNameInput" class="input" type="text" placeholder="Votre nom" /></div>
+      <div class="field"><label>Bio / Statut</label><input id="profileBioInput" class="input" type="text" placeholder="Ex : Fondateur Gentils Services" /></div>
+      <div class="field"><label>Numéro de téléphone</label><input id="profilePhoneInput" class="input" type="tel" placeholder="+225 0700894778" /></div>
+      <div class="field"><label>E-mail</label><input id="profileEmailInput" class="input" type="email" placeholder="nom@exemple.com" /></div>
+      <div class="field"><label>Ville</label><input id="profileCityInput" class="input" type="text" placeholder="Ex : Abidjan, Côte d'Ivoire" /></div>
+      <div class="field"><label>Anniversaire</label><input id="profileBirthdayInput" class="input" type="text" placeholder="Ex : 11 juillet" /></div>
+      <div class="field"><label>Langues</label><input id="profileLangInput" class="input" type="text" placeholder="Ex : Français • Anglais" /></div>
+      <div class="field"><label>Expérience / Structure</label><input id="profileCompanyInput" class="input" type="text" placeholder="Ex : Vandooz" /></div>
+      <div class="field"><label>Rôle</label><input id="profileRoleInput" class="input" type="text" placeholder="Ex : Fondateur & Développeur" /></div>
+      <div class="field"><label>Lien</label><input id="profileLinkInput" class="input" type="url" placeholder="https://www.vandooz.online" /></div>
       <div id="profileSaveFeedback" class="save-feedback"></div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="closeProfileBtn" style="margin-top:0;">Fermer</button>
-        <button class="btn-primary" id="saveProfileBtn" style="margin-top:0;">Enregistrer</button>
-      </div>
+      <div class="modal-actions"><button class="btn-secondary" id="closeProfileBtn" style="margin-top:0;">Fermer</button><button class="btn-primary" id="saveProfileBtn" style="margin-top:0;">Enregistrer</button></div>
     </div>
   </div>
 
@@ -996,35 +803,16 @@
       <video id="remoteVideo" class="call-remote-video" autoplay playsinline></video>
       <video id="localVideo" class="call-local-pip" autoplay playsinline muted></video>
       <audio id="remoteAudio" autoplay playsinline></audio>
-
       <div class="call-top-bar">
-        <div class="call-top-left">
-          <button class="call-minimize-btn" id="minimizeCallBtn" type="button" title="Réduire">⤢</button>
-          <div>
-            <div id="callModalTitle" class="call-contact-name">Appel</div>
-            <div id="callRoomLabel" class="call-contact-sub">Connexion…</div>
-          </div>
-        </div>
-        <div class="call-right-tools" id="videoToolsBox" style="display:none;">
-          <button class="call-tool-btn" id="flipCallCamBtn" type="button" title="Caméra">🔄</button>
-          <button class="call-tool-btn" id="torchCallBtn" type="button" title="Flash">🪄</button>
-        </div>
+        <div class="call-top-left"><button class="call-minimize-btn" id="minimizeCallBtn" type="button" title="Réduire">⤢</button><div><div id="callModalTitle" class="call-contact-name">Appel</div><div id="callRoomLabel" class="call-contact-sub">Connexion…</div></div></div>
+        <div class="call-right-tools" id="videoToolsBox" style="display:none;"><button class="call-tool-btn" id="flipCallCamBtn" type="button" title="Caméra">🔄</button><button class="call-tool-btn" id="torchCallBtn" type="button" title="Flash">🪄</button></div>
       </div>
-
       <div class="call-center-stage" id="callCenterStage">
         <div id="callCenterAvatar" class="call-center-avatar">D</div>
         <div id="callPlaceholder" style="font-size:14px;color:rgba(255,255,255,.82);">Appel privé • 1-à-1</div>
-        <div id="incomingCallControls" class="incoming-actions" style="display:none;">
-          <button class="incoming-btn decline" id="declineCallBtn" type="button" title="Refuser">✕</button>
-          <button class="incoming-btn accept" id="acceptCallBtn" type="button" title="Accepter">📞</button>
-        </div>
+        <div id="incomingCallControls" class="incoming-actions" style="display:none;"><button class="incoming-btn decline" id="declineCallBtn" type="button" title="Refuser">✕</button><button class="incoming-btn accept" id="acceptCallBtn" type="button" title="Accepter">📞</button></div>
       </div>
-
-      <div id="callInviteRow" class="call-invite-strip">
-        <input id="invitePhonesInput" type="text" placeholder="Ajouter un numéro (passe en groupe)" />
-        <button class="salon-pill" id="sendInviteBtn" type="button">Ajouter</button>
-      </div>
-
+      <div id="callInviteRow" class="call-invite-strip"><input id="invitePhonesInput" type="text" placeholder="Ajouter un numéro (passe en groupe)" /><button class="salon-pill" id="sendInviteBtn" type="button">Ajouter</button></div>
       <div class="call-dock" id="activeCallDock">
         <button class="call-dock-btn" id="moreCallOptsBtn" type="button" title="Infos">•••</button>
         <button class="call-dock-btn active" id="speakerBtn" type="button" title="Haut-parleur">🔊</button>
@@ -1037,140 +825,133 @@
 
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, getDocs,
-      query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const doozConfig = {
-      apiKey: "AIzaSyDYQ5djtamYRXkzL_tYKYO8-LVnz3QerFw",
-      authDomain: "dooz-59d92.firebaseapp.com",
-      projectId: "dooz-59d92",
-      storageBucket: "dooz-59d92.firebasestorage.app",
-      messagingSenderId: "534453601884",
-      appId: "1:534453601884:web:21f21faca4fa0e475c4899"
-    };
-
-    const vandoozConfig = {
-      apiKey: "AIzaSyA07oCQ-NkLzrxP1ISXHI6WyMLw8SxvNVI",
-      authDomain: "vandooz-v8.firebaseapp.com",
-      projectId: "vandooz-v8",
-      storageBucket: "vandooz-v8.firebasestorage.app",
-      messagingSenderId: "860110097705",
-      appId: "1:860110097705:web:82d27121a6eb20b7fdfb38"
-    };
+    const doozConfig = { apiKey: "AIzaSyDYQ5djtamYRXkzL_tYKYO8-LVnz3QerFw", authDomain: "dooz-59d92.firebaseapp.com", projectId: "dooz-59d92", storageBucket: "dooz-59d92.firebasestorage.app", messagingSenderId: "534453601884", appId: "1:534453601884:web:21f21faca4fa0e475c4899" };
+    const vandoozConfig = { apiKey: "AIzaSyA07oCQ-NkLzrxP1ISXHI6WyMLw8SxvNVI", authDomain: "vandooz-v8.firebaseapp.com", projectId: "vandooz-v8", storageBucket: "vandooz-v8.firebasestorage.app", messagingSenderId: "860110097705", appId: "1:860110097705:web:82d27121a6eb20b7fdfb38" };
 
     const doozApp = getApps().length ? getApp() : initializeApp(doozConfig);
     const auth = getAuth(doozApp);
     const db = getFirestore(doozApp);
-
-    const vandoozApp = getApps().some(a => a.name === "vandooz")
-      ? getApp("vandooz")
-      : initializeApp(vandoozConfig, "vandooz");
+    const vandoozApp = getApps().some(a => a.name === "vandooz") ? getApp("vandooz") : initializeApp(vandoozConfig, "vandooz");
     const vandoozDb = getFirestore(vandoozApp);
 
     const VANDOOR_URL = "https://www.vandooz.online";
     const PRODUCT_COLLECTIONS = ["products", "articles", "produits", "vitrine", "dooz_vitrine"];
-    const SALON_LOCAL_KEY = "dooz_salon_fallback_v1";
-    const SALON_LOCK_KEY = "dooz_salon_lock_code_v1";
-    const RECENT_EMOJI_KEY = "dooz_recent_emojis_v1";
-    const STATUS_LOCAL_KEY = "dooz_statuses_fallback_v1";
-    const SEEN_STATUS_KEY = "dooz_seen_statuses_v1";
-    const HIDDEN_CHATS_KEY = "dooz_hidden_chats_v1";
-    const HIDDEN_CALLS_KEY = "dooz_hidden_calls_v1";
-    const PROFILE_CACHE_KEY = "dooz_my_profile_cache_v1";
+    const SALON_LOCAL_KEY = "dooz_salon_fallback_v1", SALON_LOCK_KEY = "dooz_salon_lock_code_v1", RECENT_EMOJI_KEY = "dooz_recent_emojis_v1";
+    const STATUS_LOCAL_KEY = "dooz_statuses_fallback_v1", SEEN_STATUS_KEY = "dooz_seen_statuses_v1", HIDDEN_CHATS_KEY = "dooz_hidden_chats_v1";
+    const HIDDEN_CALLS_KEY = "dooz_hidden_calls_v1", PROFILE_CACHE_KEY = "dooz_my_profile_cache_v1", READ_CHATS_KEY = "dooz_read_chats_v1";
 
-    let currentUser = null;
-    let currentPhoneKey = "";
-    let savingProfile = false;
-    let myProfile = {
-      displayName: "", phoneDisplay: "", email: "", photoUrl: "", coverUrl: "", bio: "",
-      city: "Abidjan, Côte d'Ivoire", birthday: "Non spécifié",
-      languages: "Français", company: "Vandooz",
-      role: "Fondateur & Développeur • Gentils Services",
-      link: "https://www.vandooz.online", following: []
-    };
-    let usersMap = {};
-    let activeChatId = null;
-    let activeOtherPhone = "";
-    let viewingProfilePhone = "";
+    let currentUser = null, currentPhoneKey = "", savingProfile = false;
+    let myProfile = { displayName: "", phoneDisplay: "", email: "", photoUrl: "", coverUrl: "", bio: "", city: "Abidjan, Côte d'Ivoire", birthday: "Non spécifié", languages: "Français", company: "Vandooz", role: "Fondateur & Développeur • Gentils Services", link: "https://www.vandooz.online", following: [] };
+    let usersMap = {}, activeChatId = null, activeOtherPhone = "", viewingProfilePhone = "";
     let unsubChats = null, unsubMsgs = null, unsubSalon = null, unsubUsers = null, unsubCalls = null, unsubStatuses = null, unsubIncomingCalls = null;
     let allChats = [], allCalls = [], allStatuses = [], currentMessages = [], salonPosts = [];
     let draftImageDataUrl = "", profileDraftPhoto = "", profileDraftCover = "";
     let useSalonLocalFallback = false, useStatusLocalFallback = false;
     let typingTimeout = null, localStream = null, currentCallRoom = "", callIsGroup = false;
-    let editingPostId = null, viewingStatus = null, svIndex = 0, salonLocked = false, signupMode = false;
-    let activeProfileFilter = "all";
-
-    let pendingStatusImages = [];
-    let statusComposerMode = false;
-    let scMultiMode = false;
-    let scSelectedImages = [];
-
+    let editingPostId = null, viewingStatus = null, svIndex = 0, salonLocked = false, signupMode = false, activeProfileFilter = "all";
+    let pendingStatusImages = [], statusComposerMode = false, scMultiMode = false, scSelectedImages = [];
     let mediaRecorder = null, audioChunks = [], voiceTimerInterval = null, voiceSeconds = 0, pendingVoiceDataUrl = "";
     let camStream = null, camFacing = "environment", camFlashOn = false, camMode = "photo", camShots = [];
     let camRecorder = null, camChunks = [], camRecTimer = null, camRecSec = 0;
     let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null;
 
-    function canonicalPhone(raw, defaultCode = "225") {
-      let digits = String(raw || "").replace(/\D/g, "");
-      const code = String(defaultCode || "225").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("00")) digits = digits.slice(2);
-      if (code && digits.startsWith(code) && digits.length >= code.length + 8) return digits;
-      return (code || "225") + digits;
+    /* ---------- SONS & NOTIFICATIONS & BADGE ---------- */
+    let audioCtx = null, ringtoneTimer = null;
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
     }
+    function playTone(freq, duration, delay = 0, type = "sine", vol = 0.14) {
+      const ctx = ensureAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + duration + 0.03);
+    }
+    function playMessageRingtone() {
+      playTone(880, 0.12, 0, "triangle", 0.16);
+      playTone(1174, 0.18, 0.13, "triangle", 0.16);
+      navigator.vibrate?.([120, 60, 120]);
+    }
+    function startCallRingtone() {
+      stopCallRingtone();
+      const burst = () => { playTone(660, 0.25, 0, "sine", 0.18); playTone(880, 0.35, 0.28, "sine", 0.18); navigator.vibrate?.([400, 250, 400]); };
+      burst();
+      ringtoneTimer = setInterval(burst, 1800);
+    }
+    function stopCallRingtone() { if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; } navigator.vibrate?.(0); }
+
+    async function requestNotificationPermission() {
+      ensureAudioCtx();
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      playMessageRingtone();
+    }
+    document.getElementById("notifyPermBtn").onclick = requestNotificationPermission;
+
+    function triggerIncomingNotification(title, body, tag = "dooz-msg") {
+      playMessageRingtone();
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const opts = { body: body || "Nouveau message", icon: "./favicon.png", badge: "./favicon.png", tag, renotify: true, vibrate: [140, 60, 140] };
+      if (navigator.serviceWorker?.ready) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch (_) {} });
+      } else {
+        try { new Notification(title, opts); } catch (_) {}
+      }
+    }
+
+    function getReadMap() { try { return JSON.parse(localStorage.getItem(READ_CHATS_KEY) || "{}"); } catch (_) { return {}; } }
+    function markChatRead(chatId, timeStr = "") {
+      if (!chatId) return;
+      const map = getReadMap(); map[chatId] = timeStr || String(Date.now());
+      try { localStorage.setItem(READ_CHATS_KEY, JSON.stringify(map)); } catch (_) {}
+      updateUnreadBadges();
+    }
+    function updateUnreadBadges() {
+      const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap();
+      let total = 0;
+      allChats.forEach(c => {
+        if (hidden.has(c.id)) return;
+        const isMe = canonicalPhone(c.lastSender) === currentPhoneKey;
+        const isUnread = Boolean(c.lastMessage) && !isMe && c.id !== activeChatId && readMap[c.id] !== (c.lastTime || "");
+        if (isUnread) total += 1;
+      });
+      const badge = document.getElementById("chatsNavBadge");
+      if (badge) { badge.textContent = String(total); badge.classList.toggle("open", total > 0); }
+      document.title = total > 0 ? `(${total}) Dooz` : "Dooz";
+      if (navigator.setAppBadge) {
+        if (total > 0) navigator.setAppBadge(total).catch(() => {});
+        else navigator.clearAppBadge?.().catch(() => {});
+      }
+    }
+
+    function canonicalPhone(raw, defaultCode = "225") { let digits = String(raw || "").replace(/\D/g, ""), code = String(defaultCode || "225").replace(/\D/g, ""); if (!digits) return ""; if (digits.startsWith("00")) digits = digits.slice(2); if (code && digits.startsWith(code) && digits.length >= code.length + 8) return digits; return (code || "225") + digits; }
     function normalizePhone(code, num) { return canonicalPhone(num, code); }
-    function formatPhoneDisplay(phoneKey) {
-      const digits = canonicalPhone(phoneKey);
-      if (!digits) return "";
-      if (digits.startsWith("225") && digits.length >= 13) return `+225 ${digits.slice(3)}`;
-      return `+${digits}`;
-    }
-    function getProfileName(name, phoneKey) {
-      const canon = canonicalPhone(phoneKey);
-      const cleanName = String(name || "").trim();
-      if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz" && !/^\+?\d[\d\s]{7,}$/.test(cleanName)) {
-        return cleanName;
-      }
-      if (canon === currentPhoneKey && myProfile.displayName && !/^\+?\d[\d\s]{7,}$/.test(myProfile.displayName.trim())) {
-        return myProfile.displayName.trim();
-      }
-      return formatPhoneDisplay(canon) || "Membre";
-    }
+    function formatPhoneDisplay(phoneKey) { const digits = canonicalPhone(phoneKey); if (!digits) return ""; if (digits.startsWith("225") && digits.length >= 13) return `+225 ${digits.slice(3)}`; return `+${digits}`; }
+    function getProfileName(name, phoneKey) { const canon = canonicalPhone(phoneKey), cleanName = String(name || "").trim(); if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz" && !/^\+?\d[\d\s]{7,}$/.test(cleanName)) return cleanName; if (canon === currentPhoneKey && myProfile.displayName && !/^\+?\d[\d\s]{7,}$/.test(myProfile.displayName.trim())) return myProfile.displayName.trim(); return formatPhoneDisplay(canon) || "Membre"; }
     function phoneToEmail(phoneKey) { return `${canonicalPhone(phoneKey)}@dooz.app`; }
     function makeChatId(p1, p2) { return [canonicalPhone(p1), canonicalPhone(p2)].sort().join("_"); }
     function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function getSet(key) { try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (_) { return new Set(); } }
     function saveSet(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (_) {} }
-
-    function saveProfileCache() {
-      if (!currentPhoneKey) return;
-      try {
-        const all = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || "{}");
-        all[currentPhoneKey] = { ...myProfile, savedAt: Date.now() };
-        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(all));
-      } catch (_) {}
-    }
-    function loadProfileCache() {
-      if (!currentPhoneKey) return null;
-      try {
-        const all = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || "{}");
-        return all[currentPhoneKey] || null;
-      } catch (_) { return null; }
-    }
+    function saveProfileCache() { if (!currentPhoneKey) return; try { const all = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || "{}"); all[currentPhoneKey] = { ...myProfile, savedAt: Date.now() }; localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(all)); } catch (_) {} }
+    function loadProfileCache() { if (!currentPhoneKey) return null; try { return JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || "{}")[currentPhoneKey] || null; } catch (_) { return null; } }
 
     function getUserInfo(phoneKey) {
-      const canon = canonicalPhone(phoneKey);
-      const u = usersMap[canon] || usersMap[phoneKey] || {};
-      const isMe = canon === currentPhoneKey;
-      const rawName = (isMe && myProfile.displayName) || u.displayName || "";
+      const canon = canonicalPhone(phoneKey), u = usersMap[canon] || usersMap[phoneKey] || {}, isMe = canon === currentPhoneKey;
       return {
-        name: getProfileName(rawName, canon),
+        name: getProfileName((isMe && myProfile.displayName) || u.displayName || "", canon),
         phoneDisplay: (isMe && myProfile.phoneDisplay) || u.phoneDisplay || formatPhoneDisplay(canon),
         email: (isMe && myProfile.email) || u.email || "",
         photoUrl: (isMe && myProfile.photoUrl) || u.photoUrl || "",
@@ -1182,31 +963,23 @@
         company: (isMe && myProfile.company) || u.company || "Vandooz",
         role: (isMe && myProfile.role) || u.role || "Membre Dooz",
         link: (isMe && myProfile.link) || u.link || "https://www.vandooz.online",
-        online: Boolean(u.online),
-        typingTo: u.typingTo || "",
-        following: Array.isArray(u.following) ? u.following : []
+        online: Boolean(u.online), typingTo: u.typingTo || "", following: Array.isArray(u.following) ? u.following : []
       };
     }
-    function getFollowersCount(phoneKey) {
-      const canon = canonicalPhone(phoneKey);
-      return Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(canon)).length;
-    }
+    function getFollowersCount(phoneKey) { const canon = canonicalPhone(phoneKey); return Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(canon)).length; }
     function renderAvatarHtml(info, phoneKey, extraStyle = "", ring = false) {
-      const rawName = String(info?.name || "").trim();
-      const hasRealName = rawName && !rawName.startsWith("+") && rawName.toLowerCase() !== "membre";
+      const rawName = String(info?.name || "").trim(), hasRealName = rawName && !rawName.startsWith("+") && rawName.toLowerCase() !== "membre";
       const initials = escapeHtml((hasRealName ? rawName : canonicalPhone(phoneKey).slice(-2) || "D").slice(0, 2).toUpperCase());
       const cls = "avatar" + (ring ? " avatar-ring" : "");
       if (info?.photoUrl) return `<img class="${cls}" src="${info.photoUrl}" style="${extraStyle}" alt="${escapeHtml(rawName || phoneKey)}" />`;
       return `<div class="${cls}" style="${extraStyle}">${initials}</div>`;
     }
-
     function compressImageFile(file, maxW, quality, cb) {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, maxW / img.width), canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           let out = canvas.toDataURL("image/jpeg", quality);
@@ -1218,144 +991,63 @@
       reader.readAsDataURL(file);
     }
 
-    /* ---------- PRÉSENCE & UTILISATEURS ---------- */
     async function setPresence(online, typingTo = "") {
       if (!currentUser) return;
       saveProfileCache();
       try {
         await setDoc(doc(db, "users", currentUser.uid), {
-          uid: currentUser.uid,
-          phoneKey: currentPhoneKey,
-          phoneDisplay: myProfile.phoneDisplay || formatPhoneDisplay(currentPhoneKey),
-          email: myProfile.email || "",
-          displayName: getProfileName(myProfile.displayName, currentPhoneKey),
-          photoUrl: myProfile.photoUrl || "",
-          coverUrl: myProfile.coverUrl || "",
-          bio: myProfile.bio || "",
-          city: myProfile.city || "Abidjan, Côte d'Ivoire",
-          birthday: myProfile.birthday || "Non spécifié",
-          languages: myProfile.languages || "Français",
-          company: myProfile.company || "Vandooz",
-          role: myProfile.role || "",
-          link: myProfile.link || "https://www.vandooz.online",
-          following: myProfile.following || [],
-          online,
-          typingTo,
-          updatedAt: Date.now(),
-          lastSeen: serverTimestamp()
+          uid: currentUser.uid, phoneKey: currentPhoneKey, phoneDisplay: myProfile.phoneDisplay || formatPhoneDisplay(currentPhoneKey),
+          email: myProfile.email || "", displayName: getProfileName(myProfile.displayName, currentPhoneKey),
+          photoUrl: myProfile.photoUrl || "", coverUrl: myProfile.coverUrl || "", bio: myProfile.bio || "",
+          city: myProfile.city || "Abidjan, Côte d'Ivoire", birthday: myProfile.birthday || "Non spécifié",
+          languages: myProfile.languages || "Français", company: myProfile.company || "Vandooz",
+          role: myProfile.role || "", link: myProfile.link || "https://www.vandooz.online",
+          following: myProfile.following || [], online, typingTo, updatedAt: Date.now(), lastSeen: serverTimestamp()
         }, { merge: true });
-      } catch (err) {
-        console.warn("Firestore profile sync error:", err);
-      }
+      } catch (_) {}
     }
+
     function listenUsers() {
       if (unsubUsers) unsubUsers();
       unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
         const nextMap = {};
         snap.docs.forEach(d => {
-          const data = d.data();
-          const canon = canonicalPhone(data.phoneKey);
+          const data = d.data(), canon = canonicalPhone(data.phoneKey);
           if (canon) nextMap[canon] = data;
           if (data.phoneKey) nextMap[data.phoneKey] = data;
           if (currentUser && d.id === currentUser.uid && !savingProfile) {
-            const cached = loadProfileCache();
-            const useCache = cached && cached.savedAt && (!data.updatedAt || cached.savedAt >= data.updatedAt);
-            const src = useCache ? cached : data;
-            myProfile = {
-              displayName: src.displayName || myProfile.displayName || formatPhoneDisplay(currentPhoneKey),
-              phoneDisplay: src.phoneDisplay || formatPhoneDisplay(currentPhoneKey),
-              email: src.email || "",
-              photoUrl: src.photoUrl || "",
-              coverUrl: src.coverUrl || "",
-              bio: src.bio || "",
-              city: src.city || "Abidjan, Côte d'Ivoire",
-              birthday: src.birthday || "Non spécifié",
-              languages: src.languages || "Français",
-              company: src.company || "Vandooz",
-              role: src.role || "Fondateur & Développeur • Gentils Services",
-              link: src.link || "https://www.vandooz.online",
-              following: Array.isArray(src.following) ? src.following : []
-            };
+            const cached = loadProfileCache(), src = (cached && cached.savedAt && (!data.updatedAt || cached.savedAt >= data.updatedAt)) ? cached : data;
+            myProfile = { ...myProfile, ...src, displayName: src.displayName || myProfile.displayName || formatPhoneDisplay(currentPhoneKey), following: Array.isArray(src.following) ? src.following : [] };
           }
         });
         usersMap = nextMap;
         renderChats(); renderSalonFeed(); renderProfilePage(); updateActiveChatHeader();
       });
     }
-    window.addEventListener("beforeunload", () => { setPresence(false, ""); });
+    window.addEventListener("beforeunload", () => { stopCallRingtone(); setPresence(false, ""); });
     document.addEventListener("visibilitychange", () => { if (currentUser) setPresence(!document.hidden, document.hidden ? "" : (activeChatId || "")); });
 
-    /* ---------- ÉCRAN CRÉER UNE STORY ---------- */
-    const storyCreatorScreen = document.getElementById("storyCreatorScreen");
-    const storyCreatorBottomBar = document.getElementById("storyCreatorBottomBar");
-    const scMultiToggleBtn = document.getElementById("scMultiToggleBtn");
-
-    function collectGalleryImages() {
-      const seen = new Set(), list = [];
-      const add = (src) => { if (src && !seen.has(src)) { seen.add(src); list.push(src); } };
-      camShots.forEach(add);
-      salonPosts.forEach(p => { if (p.imageUrl) add(p.imageUrl); });
-      allStatuses.forEach(s => { if (Array.isArray(s.images)) s.images.forEach(add); if (s.imageUrl) add(s.imageUrl); });
-      if (myProfile.coverUrl) add(myProfile.coverUrl);
-      if (myProfile.photoUrl) add(myProfile.photoUrl);
-      return list;
-    }
-    function renderStoryCreatorGrid() {
-      const grid = document.getElementById("storyCreatorGrid"), imgs = collectGalleryImages();
-      if (!imgs.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;text-align:center;padding:32px 16px;">Aucune image en cache. Utilisez <strong>Importer</strong> ou <strong>Caméra</strong>.</div>`; storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0); return; }
-      grid.innerHTML = imgs.map((src, idx) => { const selIdx = scSelectedImages.indexOf(src), isSel = selIdx !== -1; return `<div class="sc-tile ${isSel ? "selected" : ""}" data-sc-idx="${idx}">${isSel ? `<span class="sc-tile-badge">${selIdx + 1}</span>` : ""}<img src="${src}" alt="Galerie" /></div>`; }).join("");
-      grid.querySelectorAll(".sc-tile").forEach(tile => {
-        const src = imgs[Number(tile.dataset.scIdx)];
-        let pressTimer = null, longPressed = false;
-        tile.addEventListener("pointerdown", () => { longPressed = false; pressTimer = setTimeout(async () => { longPressed = true; await publishStatus({ text: "", images: [src] }); closeStoryCreator(); alert("Story publiée."); }, 550); });
-        tile.addEventListener("pointerup", () => { clearTimeout(pressTimer); if (longPressed) return; if (scMultiMode) { const pos = scSelectedImages.indexOf(src); if (pos !== -1) scSelectedImages.splice(pos, 1); else scSelectedImages.push(src); renderStoryCreatorGrid(); } else { pendingStatusImages = [src]; closeStoryCreator(); openStatusComposer(""); } });
-        tile.addEventListener("pointercancel", () => clearTimeout(pressTimer));
-        tile.addEventListener("pointerleave", () => clearTimeout(pressTimer));
-      });
-      storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0);
-    }
-    function openStoryCreator() { scMultiMode = false; scSelectedImages = []; scMultiToggleBtn.classList.remove("active"); document.getElementById("storyCreatorCaption").value = ""; renderStoryCreatorGrid(); storyCreatorScreen.classList.add("open"); }
-    function closeStoryCreator() { storyCreatorScreen.classList.remove("open"); }
-    document.getElementById("closeStoryCreatorBtn").onclick = closeStoryCreator;
-    document.getElementById("scTextBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); };
-    document.getElementById("scMusicBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer("♫ "); };
+    /* ---------- STORY CREATOR ---------- */
+    const storyCreatorScreen = document.getElementById("storyCreatorScreen"), storyCreatorBottomBar = document.getElementById("storyCreatorBottomBar"), scMultiToggleBtn = document.getElementById("scMultiToggleBtn");
+    function collectGalleryImages() { const seen = new Set(), list = []; const add = (src) => { if (src && !seen.has(src)) { seen.add(src); list.push(src); } }; camShots.forEach(add); salonPosts.forEach(p => p.imageUrl && add(p.imageUrl)); allStatuses.forEach(s => { if (Array.isArray(s.images)) s.images.forEach(add); if (s.imageUrl) add(s.imageUrl); }); if (myProfile.coverUrl) add(myProfile.coverUrl); if (myProfile.photoUrl) add(myProfile.photoUrl); return list; }
+    function renderStoryCreatorGrid() { const grid = document.getElementById("storyCreatorGrid"), imgs = collectGalleryImages(); if (!imgs.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;text-align:center;padding:32px 16px;">Aucune image en cache. Utilisez <strong>Importer</strong> ou <strong>Caméra</strong>.</div>`; return; } grid.innerHTML = imgs.map((src, idx) => `<div class="sc-tile ${scSelectedImages.includes(src) ? "selected" : ""}" data-sc-idx="${idx}">${scSelectedImages.includes(src) ? `<span class="sc-tile-badge">${scSelectedImages.indexOf(src) + 1}</span>` : ""}<img src="${src}" alt="Galerie" /></div>`).join(""); grid.querySelectorAll(".sc-tile").forEach(tile => { const src = imgs[Number(tile.dataset.scIdx)]; tile.onclick = () => { if (scMultiMode) { const pos = scSelectedImages.indexOf(src); if (pos !== -1) scSelectedImages.splice(pos, 1); else scSelectedImages.push(src); renderStoryCreatorGrid(); } else { pendingStatusImages = [src]; storyCreatorScreen.classList.remove("open"); openStatusComposer(""); } }; }); storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0); }
+    function openStoryCreator() { scMultiMode = false; scSelectedImages = []; scMultiToggleBtn.classList.remove("active"); renderStoryCreatorGrid(); storyCreatorScreen.classList.add("open"); }
+    document.getElementById("closeStoryCreatorBtn").onclick = () => storyCreatorScreen.classList.remove("open");
+    document.getElementById("scTextBtn").onclick = () => { storyCreatorScreen.classList.remove("open"); pendingStatusImages = []; openStatusComposer(""); };
+    document.getElementById("scMusicBtn").onclick = () => { storyCreatorScreen.classList.remove("open"); pendingStatusImages = []; openStatusComposer("♫ "); };
     document.getElementById("scCollageBtn").onclick = () => { scMultiMode = true; scMultiToggleBtn.classList.add("active"); renderStoryCreatorGrid(); };
-    document.getElementById("scUploadBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); statusFilesInput.click(); };
-    document.getElementById("storyCreatorCamBtn").onclick = () => { closeStoryCreator(); statusComposerMode = true; pendingStatusImages = []; openCameraModal(); };
+    document.getElementById("scUploadBtn").onclick = () => { storyCreatorScreen.classList.remove("open"); pendingStatusImages = []; openStatusComposer(""); document.getElementById("statusFilesInput").click(); };
+    document.getElementById("storyCreatorCamBtn").onclick = () => { storyCreatorScreen.classList.remove("open"); statusComposerMode = true; pendingStatusImages = []; openCameraModal(); };
     scMultiToggleBtn.onclick = () => { scMultiMode = !scMultiMode; scMultiToggleBtn.classList.toggle("active", scMultiMode); if (!scMultiMode) scSelectedImages = []; renderStoryCreatorGrid(); };
-    document.getElementById("storyCreatorPublishBtn").onclick = async () => { if (!scSelectedImages.length) return; await publishStatus({ text: document.getElementById("storyCreatorCaption").value.trim(), images: [...scSelectedImages] }); closeStoryCreator(); };
+    document.getElementById("storyCreatorPublishBtn").onclick = async () => { if (!scSelectedImages.length) return; await publishStatus({ text: document.getElementById("storyCreatorCaption").value.trim(), images: [...scSelectedImages] }); storyCreatorScreen.classList.remove("open"); };
 
-    /* ---------- PROFIL PAGE (MON PROFIL + MODE VISITEUR) ---------- */
+    /* ---------- PROFIL PAGE ---------- */
     const profileModal = document.getElementById("profileModal"), profilePhotoFile = document.getElementById("profilePhotoFile"), profileCoverFile = document.getElementById("profileCoverFile");
-
-    window.openUserProfile = function(phoneKey) {
-      const canon = canonicalPhone(phoneKey);
-      if (!canon) return;
-      viewingProfilePhone = canon === currentPhoneKey ? "" : canon;
-      activeProfileFilter = "all";
-      document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all"));
-      document.querySelector('.nav-btn[data-tab="profile"]')?.click();
-      renderProfilePage();
-    };
-    document.getElementById("backToMyProfileBtn").onclick = () => {
-      viewingProfilePhone = "";
-      activeProfileFilter = "all";
-      document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all"));
-      renderProfilePage();
-    };
-    document.getElementById("visitorFollowBtn").onclick = async () => {
-      if (viewingProfilePhone) { await window.toggleFollow(viewingProfilePhone); renderProfilePage(); }
-    };
-    document.getElementById("visitorMessageBtn").onclick = () => {
-      if (viewingProfilePhone) window.startChatWith(viewingProfilePhone);
-    };
-
-    function updateProfileModalPreview() {
-      const img = document.getElementById("profilePreviewImg"), fb = document.getElementById("profilePreviewFallback");
-      const name = getProfileName(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
-      if (profileDraftPhoto) { img.src = profileDraftPhoto; img.style.display = "block"; fb.style.display = "none"; }
-      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
-    }
+    window.openUserProfile = (phoneKey) => { const canon = canonicalPhone(phoneKey); if (!canon) return; viewingProfilePhone = canon === currentPhoneKey ? "" : canon; activeProfileFilter = "all"; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all")); document.querySelector('.nav-btn[data-tab="profile"]')?.click(); renderProfilePage(); };
+    document.getElementById("backToMyProfileBtn").onclick = () => { viewingProfilePhone = ""; activeProfileFilter = "all"; renderProfilePage(); };
+    document.getElementById("visitorFollowBtn").onclick = async () => { if (viewingProfilePhone) { await window.toggleFollow(viewingProfilePhone); renderProfilePage(); } };
+    document.getElementById("visitorMessageBtn").onclick = () => { if (viewingProfilePhone) window.startChatWith(viewingProfilePhone); };
+    function updateProfileModalPreview() { const img = document.getElementById("profilePreviewImg"), fb = document.getElementById("profilePreviewFallback"), name = getProfileName(document.getElementById("profileNameInput").value.trim(), currentPhoneKey); if (profileDraftPhoto) { img.src = profileDraftPhoto; img.style.display = "block"; fb.style.display = "none"; } else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); } }
     function openProfileEditor() {
       profileDraftPhoto = myProfile.photoUrl || ""; profileDraftCover = myProfile.coverUrl || "";
       document.getElementById("profileNameInput").value = getProfileName(myProfile.displayName, currentPhoneKey);
@@ -1373,41 +1065,17 @@
     }
     document.getElementById("openProfileBtn").onclick = openProfileEditor;
     document.getElementById("editInfosQuickBtn").onclick = openProfileEditor;
-    document.getElementById("quickAvatarBtn").onclick = () => { if (viewingProfilePhone) return; profileDraftPhoto = myProfile.photoUrl || ""; profilePhotoFile.click(); };
-    document.getElementById("pickCoverBtn").onclick = () => { if (viewingProfilePhone) return; profileCoverFile.click(); };
+    document.getElementById("quickAvatarBtn").onclick = () => { if (!viewingProfilePhone) profilePhotoFile.click(); };
+    document.getElementById("pickCoverBtn").onclick = () => { if (!viewingProfilePhone) profileCoverFile.click(); };
     document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
     document.getElementById("pickProfilePhotoBtn").onclick = () => profilePhotoFile.click();
     document.getElementById("profileNewPostBtn").onclick = () => openSalonComposer(false);
-
-    profilePhotoFile.onchange = () => {
-      const f = profilePhotoFile.files?.[0]; if (!f) return;
-      compressImageFile(f, 300, 0.68, async (d) => {
-        profileDraftPhoto = d; updateProfileModalPreview();
-        if (!profileModal.classList.contains("open")) {
-          savingProfile = true;
-          myProfile.photoUrl = d;
-          await setPresence(true, activeChatId || "");
-          savingProfile = false;
-          renderProfilePage(); renderSalonFeed(); renderChats();
-        }
-      });
-    };
-    profileCoverFile.onchange = () => {
-      const f = profileCoverFile.files?.[0]; if (!f) return;
-      compressImageFile(f, 800, 0.68, async (d) => {
-        savingProfile = true;
-        myProfile.coverUrl = d; profileDraftCover = d;
-        await setPresence(true, activeChatId || "");
-        savingProfile = false;
-        renderProfilePage();
-      });
-    };
+    profilePhotoFile.onchange = () => { const f = profilePhotoFile.files?.[0]; if (!f) return; compressImageFile(f, 300, 0.68, async (d) => { profileDraftPhoto = d; updateProfileModalPreview(); if (!profileModal.classList.contains("open")) { savingProfile = true; myProfile.photoUrl = d; saveProfileCache(); renderProfilePage(); renderSalonFeed(); renderChats(); await Promise.race([setPresence(true, activeChatId || ""), new Promise(r => setTimeout(r, 5000))]); savingProfile = false; } }); };
+    profileCoverFile.onchange = () => { const f = profileCoverFile.files?.[0]; if (!f) return; compressImageFile(f, 800, 0.68, async (d) => { savingProfile = true; myProfile.coverUrl = d; profileDraftCover = d; saveProfileCache(); renderProfilePage(); await Promise.race([setPresence(true, activeChatId || ""), new Promise(r => setTimeout(r, 5000))]); savingProfile = false; }); };
     document.getElementById("saveProfileBtn").onclick = async () => {
-      const fb = document.getElementById("profileSaveFeedback");
-      const btn = document.getElementById("saveProfileBtn");
-      savingProfile = true;
-      btn.disabled = true;
-      fb.textContent = "Enregistrement…";
+      if (savingProfile) return;
+      const fb = document.getElementById("profileSaveFeedback"), btn = document.getElementById("saveProfileBtn");
+      savingProfile = true; btn.disabled = true; fb.textContent = "Enregistrement…";
       myProfile.displayName = getProfileName(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
       myProfile.bio = document.getElementById("profileBioInput").value.trim();
       myProfile.phoneDisplay = document.getElementById("profilePhoneInput").value.trim() || formatPhoneDisplay(currentPhoneKey);
@@ -1419,187 +1087,71 @@
       myProfile.role = document.getElementById("profileRoleInput").value.trim();
       myProfile.link = document.getElementById("profileLinkInput").value.trim() || "https://www.vandooz.online";
       myProfile.photoUrl = profileDraftPhoto; myProfile.coverUrl = profileDraftCover || myProfile.coverUrl || "";
-      await setPresence(true, activeChatId || "");
-      savingProfile = false;
-      btn.disabled = false;
-      renderProfilePage(); renderSalonFeed(); renderChats(); updateActiveChatHeader();
+      saveProfileCache(); renderProfilePage(); renderSalonFeed(); renderChats(); updateActiveChatHeader();
       profileModal.classList.remove("open");
+      await Promise.race([setPresence(true, activeChatId || ""), new Promise(r => setTimeout(r, 5000))]).catch(() => {});
+      savingProfile = false; btn.disabled = false; fb.textContent = "";
     };
     document.getElementById("profileAddStoryBtn").onclick = () => { statusComposerMode = true; openStoryCreator(); };
+    document.querySelectorAll(".profile-filter-btn").forEach(btn => { btn.onclick = () => { activeProfileFilter = btn.dataset.pfilter; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn)); renderProfilePage(); }; });
 
-    document.querySelectorAll(".profile-filter-btn").forEach(btn => {
-      btn.onclick = () => { activeProfileFilter = btn.dataset.pfilter; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn)); renderProfilePage(); };
-    });
-
-    window.sharePost = async function(postId) {
-      const p = salonPosts.find(x => x.id === postId); if (!p) return;
-      p.sharesCount = (Number(p.sharesCount) || 0) + 1;
-      renderSalonFeed(); renderProfilePage();
-      const shareText = `${getProfileName(p.authorName, p.authorPhone)} : ${p.text || p.link || ""}`.trim();
-      if (navigator.share) navigator.share({ title: "Dooz", text: shareText, url: p.link || undefined }).catch(() => {});
-      else navigator.clipboard?.writeText(shareText).catch(() => {});
-      if (!useSalonLocalFallback && !String(postId).startsWith("local_")) {
-        try { await updateDoc(doc(db, "dooz_salon_posts", postId), { sharesCount: p.sharesCount }); } catch (_) {}
-      } else saveSalonLocal();
-    };
-
+    window.sharePost = async (postId) => { const p = salonPosts.find(x => x.id === postId); if (!p) return; p.sharesCount = (Number(p.sharesCount) || 0) + 1; renderSalonFeed(); renderProfilePage(); const shareText = `${getProfileName(p.authorName, p.authorPhone)} : ${p.text || p.link || ""}`.trim(); if (navigator.share) navigator.share({ title: "Dooz", text: shareText, url: p.link || undefined }).catch(() => {}); else navigator.clipboard?.writeText(shareText).catch(() => {}); if (!useSalonLocalFallback && !String(postId).startsWith("local_")) { try { await updateDoc(doc(db, "dooz_salon_posts", postId), { sharesCount: p.sharesCount }); } catch (_) {} } else saveSalonLocal(); };
     function renderPostCardHtml(p, compactProfile = false) {
-      const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey);
-      const comments = Array.isArray(p.comments) ? p.comments : [], shares = Number(p.sharesCount) || 0;
-      const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone);
-      const authorName = getProfileName(authorInfo.name || p.authorName, authorPhone);
-      const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
-      const isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
-      const commentBoxId = compactProfile ? `pcomments-${p.id}` : `comments-${p.id}`;
-      const inputBoxId = compactProfile ? `pcinput-${p.id}` : `cinput-${p.id}`;
-      return `
-        <article class="${compactProfile ? "profile-post-card" : "salon-post"}">
-          <div class="salon-head">
-            <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div>
-            <div style="flex:1;min-width:0;">
-              <div class="salon-author-row">
-                <span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>
-                ${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}
-              </div>
-              <div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div>
-            </div>
-          </div>
-          ${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}
-          ${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}
-          ${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication" />` : ""}
-          <div class="${compactProfile ? "profile-post-foot-bar" : "salon-actions"}">
-            <button class="salon-act-btn ${liked ? "liked" : ""}" title="J'aime" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">👍 <span>${likes.length}</span></button>
-            <button class="salon-act-btn" title="Commentaires" onclick="window.toggleCommentsBox('${escapeHtml(commentBoxId)}')">💬 <span>${comments.length}</span></button>
-            <button class="salon-act-btn" title="Partager" onclick="window.sharePost('${escapeHtml(p.id)}')">↪ <span>${shares}</span></button>
-          </div>
-          <div class="salon-comments" id="${escapeHtml(commentBoxId)}">
-            ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getProfileName(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
-            <div class="salon-comment-form">
-              <input type="text" id="${escapeHtml(inputBoxId)}" placeholder="Écrire un commentaire" />
-              <button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}', '${escapeHtml(inputBoxId)}', '${escapeHtml(commentBoxId)}')">Envoyer</button>
-            </div>
-          </div>
-        </article>
-      `;
+      const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey), comments = Array.isArray(p.comments) ? p.comments : [], shares = Number(p.sharesCount) || 0;
+      const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone), authorName = getProfileName(authorInfo.name || p.authorName, authorPhone);
+      const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" }, isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
+      const commentBoxId = compactProfile ? `pcomments-${p.id}` : `comments-${p.id}`, inputBoxId = compactProfile ? `pcinput-${p.id}` : `cinput-${p.id}`;
+      return `<article class="${compactProfile ? "profile-post-card" : "salon-post"}"><div class="salon-head"><div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div><div style="flex:1;min-width:0;"><div class="salon-author-row"><span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}</div><div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div></div></div>${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication" />` : ""}<div class="${compactProfile ? "profile-post-foot-bar" : "salon-actions"}"><button class="salon-act-btn ${liked ? "liked" : ""}" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">👍 <span>${likes.length}</span></button><button class="salon-act-btn" onclick="window.toggleCommentsBox('${escapeHtml(commentBoxId)}')">💬 <span>${comments.length}</span></button><button class="salon-act-btn" onclick="window.sharePost('${escapeHtml(p.id)}')">↪ <span>${shares}</span></button></div><div class="salon-comments" id="${escapeHtml(commentBoxId)}">${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getProfileName(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}<div class="salon-comment-form"><input type="text" id="${escapeHtml(inputBoxId)}" placeholder="Écrire un commentaire" /><button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}', '${escapeHtml(inputBoxId)}', '${escapeHtml(commentBoxId)}')">Envoyer</button></div></div></article>`;
     }
-
     function renderProfilePage() {
-      const targetPhone = viewingProfilePhone || currentPhoneKey;
-      const isVisitor = Boolean(viewingProfilePhone && viewingProfilePhone !== currentPhoneKey);
-      const info = getUserInfo(targetPhone);
-      const name = info.name;
-
-      const banner = document.getElementById("visitorBanner");
-      banner.classList.toggle("open", isVisitor);
+      const targetPhone = viewingProfilePhone || currentPhoneKey, isVisitor = Boolean(viewingProfilePhone && viewingProfilePhone !== currentPhoneKey), info = getUserInfo(targetPhone), name = info.name;
+      document.getElementById("visitorBanner").classList.toggle("open", isVisitor);
       if (isVisitor) document.getElementById("visitorBannerText").textContent = `Profil de ${name} • Mode visiteur`;
-
-      document.getElementById("profileCoverBtn").style.display = isVisitor ? "none" : "grid";
-      document.getElementById("quickAvatarBtn").style.display = isVisitor ? "none" : "grid";
-      document.getElementById("editInfosQuickBtn").style.display = isVisitor ? "none" : "inline";
-      document.getElementById("profileNewPostBtn").style.display = isVisitor ? "none" : "inline";
+      ["profileCoverBtn","quickAvatarBtn","editInfosQuickBtn","profileNewPostBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isVisitor ? "none" : (id === "editInfosQuickBtn" || id === "profileNewPostBtn" ? "inline" : "grid"); });
       document.getElementById("profileOwnerCtas").style.display = isVisitor ? "none" : "flex";
       document.getElementById("profileVisitorCtas").style.display = isVisitor ? "flex" : "none";
-
-      if (isVisitor) {
-        const isFollowing = (myProfile.following || []).includes(targetPhone);
-        document.getElementById("visitorFollowBtn").textContent = isFollowing ? "Suivi ✓" : "Suivre";
-      }
-
-      const coverImg = document.getElementById("profileCoverImg");
-      if (info.coverUrl) { coverImg.src = info.coverUrl; coverImg.style.display = "block"; }
-      else { coverImg.style.display = "none"; }
-
-      const mainAv = document.getElementById("profileMainAvatar");
-      if (info.photoUrl) mainAv.innerHTML = `<img src="${info.photoUrl}" alt="" />`;
-      else mainAv.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase() || "D";
-
-      document.getElementById("profilePageName").textContent = name;
-      document.getElementById("profileFollowersNum").textContent = getFollowersCount(targetPhone);
-      document.getElementById("profileFollowingNum").textContent = info.following.length;
-      document.getElementById("profilePageBio").textContent = info.bio || "Membre de la communauté Dooz.";
-      document.getElementById("profilePageCity").textContent = `📍 ${info.city || "Abidjan, Côte d'Ivoire"}`;
-      document.getElementById("profilePageOrg").textContent = `• ${info.company || "Vandooz"}`;
-
-      document.getElementById("infoCityText").textContent = info.city || "Abidjan, Côte d'Ivoire";
-      document.getElementById("infoBirthdayText").textContent = info.birthday || "Non spécifié";
+      if (isVisitor) document.getElementById("visitorFollowBtn").textContent = (myProfile.following || []).includes(targetPhone) ? "Suivi ✓" : "Suivre";
+      const coverImg = document.getElementById("profileCoverImg"); if (info.coverUrl) { coverImg.src = info.coverUrl; coverImg.style.display = "block"; } else coverImg.style.display = "none";
+      const mainAv = document.getElementById("profileMainAvatar"); mainAv.innerHTML = info.photoUrl ? `<img src="${info.photoUrl}" alt="" />` : (name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase() || "D");
+      document.getElementById("profilePageName").textContent = name; document.getElementById("profileFollowersNum").textContent = getFollowersCount(targetPhone); document.getElementById("profileFollowingNum").textContent = info.following.length;
+      document.getElementById("profilePageBio").textContent = info.bio || "Membre de la communauté Dooz."; document.getElementById("profilePageCity").textContent = `📍 ${info.city || "Abidjan, Côte d'Ivoire"}`; document.getElementById("profilePageOrg").textContent = `• ${info.company || "Vandooz"}`;
+      document.getElementById("infoCityText").textContent = info.city || "Abidjan, Côte d'Ivoire"; document.getElementById("infoBirthdayText").textContent = info.birthday || "Non spécifié";
       document.getElementById("infoPhoneText").textContent = isVisitor ? "Masqué" : (info.phoneDisplay || formatPhoneDisplay(targetPhone) || "—");
       document.getElementById("infoEmailText").textContent = isVisitor ? "Masqué" : (info.email || "Non spécifié");
-      document.getElementById("infoLangText").textContent = info.languages || "Français";
-      document.getElementById("expCompanyText").textContent = info.company || "Vandooz";
-      document.getElementById("expRoleText").textContent = info.role || "Membre Dooz";
-
-      const linkEl = document.getElementById("infoLinkText");
-      const safeUrl = /^https?:\/\//i.test(info.link || "") ? info.link : "https://www.vandooz.online";
-      linkEl.href = safeUrl; linkEl.textContent = safeUrl;
-
-      const contacts = isVisitor ? [...info.following] : [...getAllowedStoryPhones()];
-      document.getElementById("profileFriendsCount").textContent = contacts.length;
-      const friendsGrid = document.getElementById("profileFriendsGrid");
-      friendsGrid.innerHTML = contacts.length
-        ? contacts.slice(0, 8).map(p => { const ci = getUserInfo(p); return `<div class="profile-friend-card" onclick="window.openUserProfile('${escapeHtml(p)}')">${renderAvatarHtml(ci, p, "width:56px;height:56px;")}<span class="profile-friend-name">${escapeHtml(ci.name)}</span></div>`; }).join("")
-        : `<div class="empty-block" style="grid-column:1/-1;padding:6px 0;">Aucun contact pour le moment.</div>`;
-
+      document.getElementById("infoLangText").textContent = info.languages || "Français"; document.getElementById("expCompanyText").textContent = info.company || "Vandooz"; document.getElementById("expRoleText").textContent = info.role || "Membre Dooz";
+      const linkEl = document.getElementById("infoLinkText"), safeUrl = /^https?:\/\//i.test(info.link || "") ? info.link : "https://www.vandooz.online"; linkEl.href = safeUrl; linkEl.textContent = safeUrl;
+      const contacts = isVisitor ? [...info.following] : [...getAllowedStoryPhones()]; document.getElementById("profileFriendsCount").textContent = contacts.length;
+      document.getElementById("profileFriendsGrid").innerHTML = contacts.length ? contacts.slice(0, 8).map(p => `<div class="profile-friend-card" onclick="window.openUserProfile('${escapeHtml(p)}')">${renderAvatarHtml(getUserInfo(p), p, "width:56px;height:56px;")}<span class="profile-friend-name">${escapeHtml(getUserInfo(p).name)}</span></div>`).join("") : `<div class="empty-block" style="grid-column:1/-1;padding:6px 0;">Aucun contact pour le moment.</div>`;
       const userPosts = salonPosts.filter(p => canonicalPhone(p.authorPhone) === targetPhone);
-      const myPostsBox = document.getElementById("profileMyPostsList");
-      if (myPostsBox) myPostsBox.innerHTML = userPosts.length ? userPosts.map(p => renderPostCardHtml(p, true)).join("") : `<div class="empty-block">Aucune publication pour le moment.</div>`;
-
-      const tabAll = document.getElementById("profileTabAll"), tabPhotos = document.getElementById("profileTabPhotos"), tabStories = document.getElementById("profileTabStories");
-      tabAll.style.display = activeProfileFilter === "all" ? "block" : "none";
-      tabPhotos.style.display = activeProfileFilter === "photos" ? "grid" : "none";
-      tabStories.style.display = activeProfileFilter === "stories" ? "block" : "none";
-
-      if (activeProfileFilter === "photos") {
-        const imgs = userPosts.filter(p => p.imageUrl).map(p => p.imageUrl);
-        tabPhotos.innerHTML = imgs.length ? imgs.map(src => `<div class="profile-media-tile"><img src="${src}" alt="Photo" /></div>`).join("") : `<div class="empty-block" style="grid-column:1/-1;">Aucune photo publiée.</div>`;
-      }
-      if (activeProfileFilter === "stories") {
-        const mine = allStatuses.filter(s => canonicalPhone(s.authorPhone) === targetPhone);
-        tabStories.innerHTML = mine.length ? mine.map(s => `<div class="chat-item" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(info, targetPhone)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="chat-name">${escapeHtml(s.text || "Story photo")}</div><div class="chat-time">${escapeHtml(s.time || "")}</div></div></div>`).join("") : `<div class="empty-block">Aucune story active.</div>`;
-      }
+      document.getElementById("profileMyPostsList").innerHTML = userPosts.length ? userPosts.map(p => renderPostCardHtml(p, true)).join("") : `<div class="empty-block">Aucune publication pour le moment.</div>`;
+      document.getElementById("profileTabAll").style.display = activeProfileFilter === "all" ? "block" : "none";
+      document.getElementById("profileTabPhotos").style.display = activeProfileFilter === "photos" ? "grid" : "none";
+      document.getElementById("profileTabStories").style.display = activeProfileFilter === "stories" ? "block" : "none";
+      if (activeProfileFilter === "photos") { const imgs = userPosts.filter(p => p.imageUrl).map(p => p.imageUrl); document.getElementById("profileTabPhotos").innerHTML = imgs.length ? imgs.map(src => `<div class="profile-media-tile"><img src="${src}" alt="Photo" /></div>`).join("") : `<div class="empty-block" style="grid-column:1/-1;">Aucune photo publiée.</div>`; }
+      if (activeProfileFilter === "stories") { const mine = allStatuses.filter(s => canonicalPhone(s.authorPhone) === targetPhone); document.getElementById("profileTabStories").innerHTML = mine.length ? mine.map(s => `<div class="chat-item" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(info, targetPhone)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="chat-name">${escapeHtml(s.text || "Story photo")}</div><div class="chat-time">${escapeHtml(s.time || "")}</div></div></div>`).join("") : `<div class="empty-block">Aucune story active.</div>`; }
     }
 
-    /* ---------- STORIES / STATUTS ---------- */
+    /* ---------- STORIES & SALON ---------- */
     const statusComposerModal = document.getElementById("statusComposerModal"), statusFilesInput = document.getElementById("statusFilesInput");
     function loadStatusLocal() { try { allStatuses = JSON.parse(localStorage.getItem(STATUS_LOCAL_KEY) || "[]"); } catch (_) { allStatuses = []; } renderSalonStories(); renderProfilePage(); }
     function saveStatusLocal() { try { localStorage.setItem(STATUS_LOCAL_KEY, JSON.stringify(allStatuses.slice(0, 40))); } catch (_) {} }
     function listenStatuses() { if (unsubStatuses) unsubStatuses(); unsubStatuses = onSnapshot(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(50)), (snap) => { useStatusLocalFallback = false; allStatuses = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonStories(); renderProfilePage(); }, () => { useStatusLocalFallback = true; loadStatusLocal(); }); }
-    function renderStatusComposerGrid() { const grid = document.getElementById("statusThumbsGrid"); if (!pendingStatusImages.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (story texte possible).</div>`; return; } grid.innerHTML = pendingStatusImages.map((src, i) => `<div class="status-thumb-wrap"><img src="${src}" alt="Photo ${i + 1}" /><button class="status-thumb-del" type="button" onclick="window.removeStatusPhoto(${i})">✕</button></div>`).join(""); }
+    function renderStatusComposerGrid() { const grid = document.getElementById("statusThumbsGrid"); grid.innerHTML = pendingStatusImages.length ? pendingStatusImages.map((src, i) => `<div class="status-thumb-wrap"><img src="${src}" alt="Photo ${i + 1}" /><button class="status-thumb-del" type="button" onclick="window.removeStatusPhoto(${i})">✕</button></div>`).join("") : `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (story texte possible).</div>`; }
     window.removeStatusPhoto = (index) => { pendingStatusImages.splice(index, 1); renderStatusComposerGrid(); };
     function openStatusComposer(initialText = "") { document.getElementById("statusCaptionInput").value = initialText; renderStatusComposerGrid(); statusComposerModal.classList.add("open"); }
     document.getElementById("statusAddMoreBtn").onclick = () => statusFilesInput.click();
     document.getElementById("statusClearAllBtn").onclick = () => { pendingStatusImages = []; renderStatusComposerGrid(); };
     document.getElementById("cancelStatusBtn").onclick = () => { statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open"); };
     statusFilesInput.onchange = () => { [...(statusFilesInput.files || [])].forEach(f => { if (f.type.startsWith("image/")) compressImageFile(f, 900, 0.72, (d) => { pendingStatusImages.push(d); renderStatusComposerGrid(); }); }); statusFilesInput.value = ""; };
-    async function publishStatus({ text = "", images = [] }) {
-      const cleanText = text.trim(); if (!cleanText && !images.length) return;
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const payload = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: cleanText, images, imageUrl: images[0] || "", time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_statuses"), payload); } catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
-    }
+    async function publishStatus({ text = "", images = [] }) { const cleanText = text.trim(); if (!cleanText && !images.length) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const payload = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: cleanText, images, imageUrl: images[0] || "", time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_statuses"), payload); } catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); } }
     document.getElementById("publishStatusBtn").onclick = async () => { const text = document.getElementById("statusCaptionInput").value.trim(); if (!text && !pendingStatusImages.length) return; await publishStatus({ text, images: [...pendingStatusImages] }); statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open"); };
-
     const statusViewer = document.getElementById("statusViewer");
-    function renderViewerSlide() {
-      if (!viewingStatus) return;
-      const imgs = Array.isArray(viewingStatus.images) && viewingStatus.images.length ? viewingStatus.images : (viewingStatus.imageUrl ? [viewingStatus.imageUrl] : []);
-      if (imgs.length) { svIndex = Math.max(0, Math.min(svIndex, imgs.length - 1)); const nav = imgs.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${imgs.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : ""; document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Story" />${nav}</div>`; document.getElementById("svCaption").textContent = viewingStatus.text || ""; }
-      else { document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`; document.getElementById("svCaption").textContent = ""; }
-    }
+    function renderViewerSlide() { if (!viewingStatus) return; const imgs = Array.isArray(viewingStatus.images) && viewingStatus.images.length ? viewingStatus.images : (viewingStatus.imageUrl ? [viewingStatus.imageUrl] : []); if (imgs.length) { svIndex = Math.max(0, Math.min(svIndex, imgs.length - 1)); const nav = imgs.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${imgs.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : ""; document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Story" />${nav}</div>`; document.getElementById("svCaption").textContent = viewingStatus.text || ""; } else { document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`; document.getElementById("svCaption").textContent = ""; } }
     window.stepStatusSlide = (d) => { svIndex += d; renderViewerSlide(); };
-    window.openStatusViewer = function(statusId) {
-      const s = allStatuses.find(x => x.id === statusId); if (!s) return;
-      viewingStatus = s; svIndex = 0; const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen);
-      renderSalonStories(); renderProfilePage();
-      const canon = canonicalPhone(s.authorPhone), info = getUserInfo(canon), authorLabel = getProfileName(info.name || s.authorName, canon);
-      document.getElementById("svAvatar").innerHTML = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, canon);
-      document.getElementById("svName").textContent = authorLabel; document.getElementById("svTime").textContent = s.time || "";
-      document.getElementById("svDeleteBtn").style.display = canon === currentPhoneKey ? "grid" : "none";
-      renderViewerSlide(); statusViewer.classList.add("open");
-    };
+    window.openStatusViewer = (statusId) => { const s = allStatuses.find(x => x.id === statusId); if (!s) return; viewingStatus = s; svIndex = 0; const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen); renderSalonStories(); renderProfilePage(); const canon = canonicalPhone(s.authorPhone), info = getUserInfo(canon), authorLabel = getProfileName(info.name || s.authorName, canon); document.getElementById("svAvatar").innerHTML = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, canon); document.getElementById("svName").textContent = authorLabel; document.getElementById("svTime").textContent = s.time || ""; document.getElementById("svDeleteBtn").style.display = canon === currentPhoneKey ? "grid" : "none"; renderViewerSlide(); statusViewer.classList.add("open"); };
     document.getElementById("svCloseBtn").onclick = () => { viewingStatus = null; statusViewer.classList.remove("open"); };
     document.getElementById("svDeleteBtn").onclick = async () => { if (!viewingStatus || !confirm("Supprimer cette story ?")) return; const id = viewingStatus.id; allStatuses = allStatuses.filter(x => x.id !== id); renderSalonStories(); renderProfilePage(); if (useStatusLocalFallback || id.startsWith("st_")) saveStatusLocal(); else { try { await deleteDoc(doc(db, "dooz_statuses", id)); } catch (_) {} } viewingStatus = null; statusViewer.classList.remove("open"); };
 
-    /* ---------- SALON ---------- */
     const salonComposerModal = document.getElementById("salonComposerModal"), salonFile = document.getElementById("salonFile"), salonPreview = document.getElementById("salonPreview"), salonClearImgBtn = document.getElementById("salonClearImgBtn");
     function openSalonComposer(pickImage = false) { if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; } salonComposerModal.classList.add("open"); if (pickImage) salonFile.click(); }
     document.getElementById("openSalonComposerBtn").onclick = () => openSalonComposer(false);
@@ -1610,70 +1162,23 @@
     document.getElementById("salonPickImgBtn").onclick = () => salonFile.click();
     salonClearImgBtn.onclick = () => { draftImageDataUrl = ""; salonFile.value = ""; salonPreview.style.display = "none"; salonClearImgBtn.style.display = "none"; };
     salonFile.onchange = () => { const f = salonFile.files?.[0]; if (f) compressImageFile(f, 900, 0.72, (d) => { draftImageDataUrl = d; salonPreview.src = d; salonPreview.style.display = "block"; salonClearImgBtn.style.display = "inline-block"; }); };
-
-    function getAllowedStoryPhones() {
-      const allowed = new Set();
-      (Array.isArray(myProfile.following) ? myProfile.following : []).forEach(p => { const c = canonicalPhone(p); if (c) allowed.add(c); });
-      allChats.forEach(c => { (c.participants || []).forEach(p => { const cp = canonicalPhone(p); if (cp && cp !== currentPhoneKey) allowed.add(cp); }); });
-      return allowed;
-    }
-    function renderSalonStories() {
-      const row = document.getElementById("salonStoriesRow"), topAv = document.getElementById("salonTopAvatar");
-      if (topAv) topAv.innerHTML = renderAvatarHtml(getUserInfo(currentPhoneKey), currentPhoneKey);
-      if (!row) return;
-      const myInfo = getUserInfo(currentPhoneKey), allowed = getAllowedStoryPhones(), seen = getSet(SEEN_STATUS_KEY);
-      const createTopHtml = myInfo.photoUrl ? `<img src="${myInfo.photoUrl}" alt="" />` : renderAvatarHtml(myInfo, currentPhoneKey, "width:56px;height:56px;font-size:20px;");
-      let html = `<div class="story-card story-create-card" id="createStoryCardBtn"><div class="story-create-top">${createTopHtml}</div><div class="story-create-bottom"><span class="story-create-plus">+</span><span class="story-create-label">Créer une story</span></div></div>`;
-      const byAuthor = new Map();
-      allStatuses.forEach(s => { const canon = canonicalPhone(s.authorPhone); if (!canon) return; if (canon !== currentPhoneKey && !allowed.has(canon)) return; if (!byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon }); });
-      [...byAuthor.values()].forEach(s => {
-        const info = getUserInfo(s.authorPhone), authorLabel = s.authorPhone === currentPhoneKey ? "Votre story" : info.name;
-        const imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []), isSeen = seen.has(s.id);
-        const bgHtml = imgs.length ? `<img class="story-card-bg" src="${imgs[0]}" alt="" />` : `<div class="story-card-text-bg">${escapeHtml(s.text || "")}</div>`;
-        const miniAv = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, s.authorPhone, "width:100%;height:100%;font-size:11px;");
-        html += `<div class="story-card" onclick="window.openStatusViewer('${escapeHtml(s.id)}')">${bgHtml}<div class="story-card-shade"></div><div class="story-card-avatar ${isSeen ? "seen" : ""}">${miniAv}</div><div class="story-card-name">${escapeHtml(authorLabel)}</div></div>`;
-      });
-      row.innerHTML = html;
-      const createBtn = document.getElementById("createStoryCardBtn");
-      if (createBtn) createBtn.onclick = () => { statusComposerMode = true; openStoryCreator(); };
-    }
-
+    function getAllowedStoryPhones() { const allowed = new Set(); (Array.isArray(myProfile.following) ? myProfile.following : []).forEach(p => { const c = canonicalPhone(p); if (c) allowed.add(c); }); allChats.forEach(c => (c.participants || []).forEach(p => { const cp = canonicalPhone(p); if (cp && cp !== currentPhoneKey) allowed.add(cp); })); return allowed; }
+    function renderSalonStories() { const row = document.getElementById("salonStoriesRow"), topAv = document.getElementById("salonTopAvatar"); if (topAv) topAv.innerHTML = renderAvatarHtml(getUserInfo(currentPhoneKey), currentPhoneKey); if (!row) return; const myInfo = getUserInfo(currentPhoneKey), allowed = getAllowedStoryPhones(), seen = getSet(SEEN_STATUS_KEY); let html = `<div class="story-card story-create-card" id="createStoryCardBtn"><div class="story-create-top">${myInfo.photoUrl ? `<img src="${myInfo.photoUrl}" alt="" />` : renderAvatarHtml(myInfo, currentPhoneKey, "width:56px;height:56px;font-size:20px;")}</div><div class="story-create-bottom"><span class="story-create-plus">+</span><span class="story-create-label">Créer une story</span></div></div>`; const byAuthor = new Map(); allStatuses.forEach(s => { const canon = canonicalPhone(s.authorPhone); if (!canon || (canon !== currentPhoneKey && !allowed.has(canon))) return; if (!byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon }); }); [...byAuthor.values()].forEach(s => { const info = getUserInfo(s.authorPhone), authorLabel = s.authorPhone === currentPhoneKey ? "Votre story" : info.name, imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []); html += `<div class="story-card" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="story-card-bg">${imgs.length ? `<img class="story-card-bg" src="${imgs[0]}" alt="" />` : `<div class="story-card-text-bg">${escapeHtml(s.text || "")}</div>`}</div><div class="story-card-shade"></div><div class="story-card-avatar ${seen.has(s.id) ? "seen" : ""}">${renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, s.authorPhone, "width:100%;height:100%;font-size:11px;")}</div><div class="story-card-name">${escapeHtml(authorLabel)}</div></div>`; }); row.innerHTML = html; document.getElementById("createStoryCardBtn").onclick = () => { statusComposerMode = true; openStoryCreator(); }; }
     function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); renderProfilePage(); }
     function saveSalonLocal() { try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {} }
     function listenSalon() { if (unsubSalon) unsubSalon(); unsubSalon = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); renderProfilePage(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); }); }
-    window.toggleFollow = async function(targetPhone) {
-      const canon = canonicalPhone(targetPhone); if (!canon || canon === currentPhoneKey) return;
-      const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(canon);
-      myProfile.following = exists ? list.filter(x => x !== canon) : [...list, canon];
-      renderSalonFeed(); renderSalonStories(); renderProfilePage();
-      if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(canon) : arrayUnion(canon) }); } catch (_) {} }
-    };
-    function renderSalonFeed() { const feed = document.getElementById("salonFeed"); if (!feed) return; if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; } feed.innerHTML = salonPosts.map(p => renderPostCardHtml(p, false)).join(""); }
-    window.openEditPost = function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; editingPostId = postId; document.getElementById("editPostText").value = p.text || ""; document.getElementById("editPostLink").value = p.link || ""; document.getElementById("editPostModal").classList.add("open"); };
+    window.toggleFollow = async (targetPhone) => { const canon = canonicalPhone(targetPhone); if (!canon || canon === currentPhoneKey) return; const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(canon); myProfile.following = exists ? list.filter(x => x !== canon) : [...list, canon]; renderSalonFeed(); renderSalonStories(); renderProfilePage(); if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(canon) : arrayUnion(canon) }); } catch (_) {} } };
+    function renderSalonFeed() { const feed = document.getElementById("salonFeed"); if (feed) feed.innerHTML = salonPosts.length ? salonPosts.map(p => renderPostCardHtml(p, false)).join("") : `<div class="empty-block">Aucune publication pour l'instant.</div>`; }
+    window.openEditPost = (postId) => { const p = salonPosts.find(x => x.id === postId); if (!p) return; editingPostId = postId; document.getElementById("editPostText").value = p.text || ""; document.getElementById("editPostLink").value = p.link || ""; document.getElementById("editPostModal").classList.add("open"); };
     document.getElementById("cancelEditPostBtn").onclick = () => { editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
     document.getElementById("saveEditPostBtn").onclick = async () => { if (!editingPostId) return; const text = document.getElementById("editPostText").value.trim(), link = document.getElementById("editPostLink").value.trim(), p = salonPosts.find(x => x.id === editingPostId); if (p) { p.text = text; p.link = link; p.edited = true; renderSalonFeed(); renderProfilePage(); } if (useSalonLocalFallback || editingPostId.startsWith("local_")) saveSalonLocal(); else { try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {} } editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
-    window.deleteSalonPost = async function(postId) { if (!confirm("Supprimer cette publication ?")) return; salonPosts = salonPosts.filter(x => x.id !== postId); renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) saveSalonLocal(); else { try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {} } };
+    window.deleteSalonPost = async (postId) => { if (!confirm("Supprimer cette publication ?")) return; salonPosts = salonPosts.filter(x => x.id !== postId); renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) saveSalonLocal(); else { try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {} } };
     function updateSalonLockUI() { const l = document.getElementById("salonLockLabel"), b = document.getElementById("toggleLockSalonBtn"); l.textContent = salonLocked ? "Discussion du Salon verrouillée" : "Discussion du Salon déverrouillée"; b.textContent = salonLocked ? "Déverrouiller" : "Verrouiller"; b.classList.toggle("locked", salonLocked); }
     document.getElementById("toggleLockSalonBtn").onclick = () => { const saved = localStorage.getItem(SALON_LOCK_KEY); if (!salonLocked) { const code = prompt("Code PIN :", saved || ""); if (!code) return; localStorage.setItem(SALON_LOCK_KEY, code.trim()); salonLocked = true; updateSalonLockUI(); } else { const code = prompt("Code PIN :"); if (code && code.trim() === saved) { salonLocked = false; updateSalonLockUI(); } else alert("Code PIN incorrect."); } };
-    document.getElementById("salonPublishBtn").onclick = async () => {
-      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      const text = document.getElementById("salonText").value.trim(), link = document.getElementById("salonLink").value.trim();
-      if (!text && !draftImageDataUrl && !link) return;
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
-      document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click(); salonComposerModal.classList.remove("open");
-    };
-    window.toggleSalonLike = async function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; const likes = Array.isArray(p.likes) ? [...p.likes] : [], exists = likes.includes(currentPhoneKey); p.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {} };
+    document.getElementById("salonPublishBtn").onclick = async () => { if (salonLocked) return; const text = document.getElementById("salonText").value.trim(), link = document.getElementById("salonLink").value.trim(); if (!text && !draftImageDataUrl && !link) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click(); salonComposerModal.classList.remove("open"); };
+    window.toggleSalonLike = async (postId) => { const p = salonPosts.find(x => x.id === postId); if (!p) return; const likes = Array.isArray(p.likes) ? [...p.likes] : [], exists = likes.includes(currentPhoneKey); p.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {} };
     window.toggleCommentsBox = (boxId) => document.getElementById(boxId)?.classList.toggle("open");
-    window.addSalonComment = async function(postId, inputId, boxId) {
-      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      const inp = document.getElementById(inputId), text = (inp?.value || "").trim(); if (!text) return;
-      const c = { author: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), text }, p = salonPosts.find(x => x.id === postId);
-      if (p) { p.comments = [...(p.comments || []), c]; renderSalonFeed(); renderProfilePage(); document.getElementById(boxId)?.classList.add("open"); }
-      if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; }
-      try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(c) }); } catch (_) {}
-    };
+    window.addSalonComment = async (postId, inputId, boxId) => { if (salonLocked) return; const inp = document.getElementById(inputId), text = (inp?.value || "").trim(); if (!text) return; const c = { author: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), text }, p = salonPosts.find(x => x.id === postId); if (p) { p.comments = [...(p.comments || []), c]; renderSalonFeed(); renderProfilePage(); document.getElementById(boxId)?.classList.add("open"); } if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(c) }); } catch (_) {} };
 
     /* ---------- APPELS AUDIO / VIDÉO WEBRTC ---------- */
     const callTypeSheet = document.getElementById("callTypeSheet"), callModal = document.getElementById("callModal");
@@ -1683,244 +1188,141 @@
     callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
     document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
     document.getElementById("sheetVideoBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("video"); };
-    function renderCallHeader(phoneKey, mode, statusText) {
-      const canon = canonicalPhone(phoneKey), info = getUserInfo(canon);
-      document.getElementById("callModalTitle").textContent = info.name;
-      document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel");
-      const av = document.getElementById("callCenterAvatar");
-      if (info.photoUrl) av.innerHTML = `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
-      else av.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D";
-      document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none";
-    }
-    function setupPeerConnection(docId, isCaller) {
-      pc = new RTCPeerConnection(ICE_SERVERS);
-      const remoteVideo = document.getElementById("remoteVideo"), remoteAudio = document.getElementById("remoteAudio");
-      if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      pc.ontrack = (event) => { const stream = event.streams[0] || new MediaStream([event.track]); remoteAudio.srcObject = stream; if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; } };
-      const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates");
-      pc.onicecandidate = async (event) => { if (event.candidate) { try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {} } };
-      const remoteIceCol = collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates");
-      onSnapshot(remoteIceCol, (snap) => { snap.docChanges().forEach(async (change) => { if (change.type === "added") { const cand = new RTCIceCandidate(change.doc.data()); if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} } else remoteIceQueue.push(cand); } }); });
-    }
-    async function startCall(mode) {
-      const target = canonicalPhone(activeOtherPhone); if (!target) { alert("Ouvrez une discussion pour appeler."); return; }
-      callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = [];
-      currentCallRoom = "priv_" + makeChatId(currentPhoneKey, target) + "_" + Date.now().toString(36);
-      renderCallHeader(target, mode, "Appel…");
-      document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex";
-      document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid";
-      document.getElementById("callPlaceholder").textContent = mode === "video" ? "Connexion vidéo…" : "Sonnerie en cours…";
-      callModal.classList.add("open");
-      const localVideo = document.getElementById("localVideo");
-      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false }); if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } else localVideo.style.display = "none"; } catch (_) {}
-      const callRef = await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false, caller: currentPhoneKey, callee: target, callerName: getProfileName(myProfile.displayName, currentPhoneKey), participants: [currentPhoneKey, target].sort(), createdAt: serverTimestamp() });
-      currentCallDocId = callRef.id; setupPeerConnection(currentCallDocId, true);
-      const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
-      if (unsubCallDoc) unsubCallDoc();
-      unsubCallDoc = onSnapshot(callRef, async (snap) => { const data = snap.data(); if (!data) return; if (data.answer && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } document.getElementById("callRoomLabel").textContent = "En ligne"; document.getElementById("callPlaceholder").textContent = ""; } if (data.status === "ended" || data.status === "declined") cleanupCallUI(); });
-    }
-    function listenIncomingCalls() {
-      if (unsubIncomingCalls) unsubIncomingCalls();
-      unsubIncomingCalls = onSnapshot(query(collection(db, "dooz_calls"), where("callee", "==", currentPhoneKey), where("status", "==", "ringing")), (snap) => {
-        snap.docChanges().forEach((change) => {
-          if (change.type === "added" && !currentCallDocId) {
-            const data = change.doc.data(); pendingIncomingCall = { id: change.doc.id, ...data }; callMode = data.type || "audio";
-            renderCallHeader(data.caller, callMode, callMode === "video" ? "Appel vidéo entrant…" : "Appel entrant…");
-            document.getElementById("incomingCallControls").style.display = "flex"; document.getElementById("activeCallDock").style.display = "none"; document.getElementById("callInviteRow").style.display = "none";
-            document.getElementById("callCenterAvatar").style.display = "grid"; document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre";
-            callModal.classList.add("open");
-          }
-        });
-      });
-    }
-    document.getElementById("acceptCallBtn").onclick = async () => {
-      if (!pendingIncomingCall) return; const callData = pendingIncomingCall; currentCallDocId = callData.id; callMode = callData.type || "audio"; remoteIceQueue = [];
-      document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex"; document.getElementById("callRoomLabel").textContent = "Connexion…";
-      const localVideo = document.getElementById("localVideo");
-      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" ? { facingMode: callFacing } : false }); if (callMode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } } catch (_) {}
-      const callRef = doc(db, "dooz_calls", currentCallDocId); setupPeerConnection(currentCallDocId, false);
-      if (callData.offer) { await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } }
-      const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await updateDoc(callRef, { status: "active", answer: { type: answer.type, sdp: answer.sdp } });
-      if (unsubCallDoc) unsubCallDoc(); unsubCallDoc = onSnapshot(callRef, (snap) => { const d = snap.data(); if (!d || d.status === "ended" || d.status === "declined") cleanupCallUI(); else if (d.status === "active") document.getElementById("callRoomLabel").textContent = "En ligne"; });
-      pendingIncomingCall = null;
-    };
-    document.getElementById("declineCallBtn").onclick = async () => { if (pendingIncomingCall) { try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {} } pendingIncomingCall = null; cleanupCallUI(); };
+    function renderCallHeader(phoneKey, mode, statusText) { const canon = canonicalPhone(phoneKey), info = getUserInfo(canon); document.getElementById("callModalTitle").textContent = info.name; document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel"); const av = document.getElementById("callCenterAvatar"); av.innerHTML = info.photoUrl ? `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />` : (info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D"); document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none"; }
+    function setupPeerConnection(docId, isCaller) { pc = new RTCPeerConnection(ICE_SERVERS); const remoteVideo = document.getElementById("remoteVideo"), remoteAudio = document.getElementById("remoteAudio"); if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream)); pc.ontrack = (event) => { const stream = event.streams[0] || new MediaStream([event.track]); remoteAudio.srcObject = stream; if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; } }; const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates"); pc.onicecandidate = async (event) => { if (event.candidate) { try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {} } }; onSnapshot(collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates"), (snap) => { snap.docChanges().forEach(async (change) => { if (change.type === "added") { const cand = new RTCIceCandidate(change.doc.data()); if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} } else remoteIceQueue.push(cand); } }); }); }
+    async function startCall(mode) { const target = canonicalPhone(activeOtherPhone); if (!target) return; callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = []; currentCallRoom = "priv_" + makeChatId(currentPhoneKey, target) + "_" + Date.now().toString(36); renderCallHeader(target, mode, "Appel…"); document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex"; document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid"; document.getElementById("callPlaceholder").textContent = mode === "video" ? "Connexion vidéo…" : "Sonnerie en cours…"; callModal.classList.add("open"); const localVideo = document.getElementById("localVideo"); try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false }); if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } else localVideo.style.display = "none"; } catch (_) {} const callRef = await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false, caller: currentPhoneKey, callee: target, callerName: getProfileName(myProfile.displayName, currentPhoneKey), participants: [currentPhoneKey, target].sort(), createdAt: serverTimestamp() }); currentCallDocId = callRef.id; setupPeerConnection(currentCallDocId, true); const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } }); if (unsubCallDoc) unsubCallDoc(); unsubCallDoc = onSnapshot(callRef, async (snap) => { const data = snap.data(); if (!data) return; if (data.answer && pc && !pc.currentRemoteDescription) { stopCallRingtone(); await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } document.getElementById("callRoomLabel").textContent = "En ligne"; document.getElementById("callPlaceholder").textContent = ""; } if (data.status === "ended" || data.status === "declined") cleanupCallUI(); }); }
+    function listenIncomingCalls() { if (unsubIncomingCalls) unsubIncomingCalls(); unsubIncomingCalls = onSnapshot(query(collection(db, "dooz_calls"), where("callee", "==", currentPhoneKey), where("status", "==", "ringing")), (snap) => { snap.docChanges().forEach((change) => { if (change.type === "added" && !currentCallDocId) { const data = change.doc.data(); pendingIncomingCall = { id: change.doc.id, ...data }; callMode = data.type || "audio"; startCallRingtone(); triggerIncomingNotification(getUserInfo(data.caller).name, callMode === "video" ? "Appel vidéo entrant…" : "Appel vocal entrant…", "dooz-call"); renderCallHeader(data.caller, callMode, callMode === "video" ? "Appel vidéo entrant…" : "Appel entrant…"); document.getElementById("incomingCallControls").style.display = "flex"; document.getElementById("activeCallDock").style.display = "none"; document.getElementById("callInviteRow").style.display = "none"; document.getElementById("callCenterAvatar").style.display = "grid"; document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre"; callModal.classList.add("open"); } }); }); }
+    document.getElementById("acceptCallBtn").onclick = async () => { stopCallRingtone(); if (!pendingIncomingCall) return; const callData = pendingIncomingCall; currentCallDocId = callData.id; callMode = callData.type || "audio"; remoteIceQueue = []; document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex"; document.getElementById("callRoomLabel").textContent = "Connexion…"; const localVideo = document.getElementById("localVideo"); try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" ? { facingMode: callFacing } : false }); if (callMode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } } catch (_) {} const callRef = doc(db, "dooz_calls", currentCallDocId); setupPeerConnection(currentCallDocId, false); if (callData.offer) { await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } } const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await updateDoc(callRef, { status: "active", answer: { type: answer.type, sdp: answer.sdp } }); if (unsubCallDoc) unsubCallDoc(); unsubCallDoc = onSnapshot(callRef, (snap) => { const d = snap.data(); if (!d || d.status === "ended" || d.status === "declined") cleanupCallUI(); else if (d.status === "active") document.getElementById("callRoomLabel").textContent = "En ligne"; }); pendingIncomingCall = null; };
+    document.getElementById("declineCallBtn").onclick = async () => { stopCallRingtone(); if (pendingIncomingCall) { try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {} } pendingIncomingCall = null; cleanupCallUI(); };
     document.getElementById("toggleMicBtn").onclick = () => { micMuted = !micMuted; localStream?.getAudioTracks().forEach(t => t.enabled = !micMuted); document.getElementById("toggleMicBtn").classList.toggle("active", micMuted); };
     document.getElementById("toggleCamBtn").onclick = () => { camOff = !camOff; localStream?.getVideoTracks().forEach(t => t.enabled = !camOff); document.getElementById("localVideo").style.display = camOff ? "none" : "block"; document.getElementById("toggleCamBtn").classList.toggle("active", camOff); };
     document.getElementById("speakerBtn").onclick = () => { speakerOn = !speakerOn; document.getElementById("remoteAudio").muted = !speakerOn; document.getElementById("speakerBtn").classList.toggle("active", speakerOn); };
-    document.getElementById("flipCallCamBtn").onclick = async () => { callFacing = callFacing === "environment" ? "user" : "environment"; if (!localStream) return; const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacing }, audio: false }); const newTrack = next.getVideoTracks()[0]; const sender = pc?.getSenders().find(s => s.track && s.track.kind === "video"); if (sender && newTrack) sender.replaceTrack(newTrack); localStream.getVideoTracks().forEach(t => t.stop()); localStream.removeTrack(localStream.getVideoTracks()[0]); localStream.addTrack(newTrack); document.getElementById("localVideo").srcObject = localStream; };
+    document.getElementById("flipCallCamBtn").onclick = async () => { callFacing = callFacing === "environment" ? "user" : "environment"; if (!localStream) return; const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacing }, audio: false }); const newTrack = next.getVideoTracks()[0], sender = pc?.getSenders().find(s => s.track && s.track.kind === "video"); if (sender && newTrack) sender.replaceTrack(newTrack); localStream.getVideoTracks().forEach(t => t.stop()); localStream.removeTrack(localStream.getVideoTracks()[0]); localStream.addTrack(newTrack); document.getElementById("localVideo").srcObject = localStream; };
     document.getElementById("minimizeCallBtn").onclick = () => callModal.classList.remove("open");
     document.getElementById("moreCallOptsBtn").onclick = () => alert(`Salle : ${currentCallRoom || "privée"}`);
-    document.getElementById("sendInviteBtn").onclick = async () => { const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return; const code = document.getElementById("countryCode")?.value || "225"; const list = raw.split(",").map(s => normalizePhone(code, s)).filter(x => x.length >= 10); if (!list.length) return; callIsGroup = true; document.getElementById("callRoomLabel").textContent = "Groupe • " + list.map(p => getUserInfo(p).name).join(", "); if (activeChatId) await pushChatMessage({ type: "text", text: `Invitation appel de groupe (${currentCallRoom})` }, "Appel de groupe"); document.getElementById("invitePhonesInput").value = ""; };
-    function cleanupCallUI() { if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; } if (pc) { pc.close(); pc = null; } localStream?.getTracks().forEach(t => t.stop()); localStream = null; currentCallDocId = null; pendingIncomingCall = null; remoteIceQueue = []; document.getElementById("localVideo").style.display = "none"; document.getElementById("remoteVideo").style.display = "none"; callModal.classList.remove("open"); }
+    document.getElementById("sendInviteBtn").onclick = async () => { const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return; const code = document.getElementById("countryCode")?.value || "225", list = raw.split(",").map(s => normalizePhone(code, s)).filter(x => x.length >= 10); if (!list.length) return; callIsGroup = true; document.getElementById("callRoomLabel").textContent = "Groupe • " + list.map(p => getUserInfo(p).name).join(", "); if (activeChatId) await pushChatMessage({ type: "text", text: `Invitation appel de groupe (${currentCallRoom})` }, "Appel de groupe"); document.getElementById("invitePhonesInput").value = ""; };
+    function cleanupCallUI() { stopCallRingtone(); if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; } if (pc) { pc.close(); pc = null; } localStream?.getTracks().forEach(t => t.stop()); localStream = null; currentCallDocId = null; pendingIncomingCall = null; remoteIceQueue = []; document.getElementById("localVideo").style.display = "none"; document.getElementById("remoteVideo").style.display = "none"; callModal.classList.remove("open"); }
     document.getElementById("hangupCallBtn").onclick = async () => { if (currentCallDocId) { try { await updateDoc(doc(db, "dooz_calls", currentCallDocId), { status: "ended" }); } catch (_) {} } cleanupCallUI(); };
-
-    window.deleteCallLog = async function(id, ev) { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cet appel ?")) return; const hidden = getSet(HIDDEN_CALLS_KEY); hidden.add(id); saveSet(HIDDEN_CALLS_KEY, hidden); allCalls = allCalls.filter(c => c.id !== id); renderCallsList(); try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {} };
-    function renderCallsList() { const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id)); if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; } box.innerHTML = visible.map(c => { const canon = canonicalPhone(c.caller), label = getUserInfo(canon).name; return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(canon)}')">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`; }).join(""); }
+    window.deleteCallLog = async (id, ev) => { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cet appel ?")) return; const hidden = getSet(HIDDEN_CALLS_KEY); hidden.add(id); saveSet(HIDDEN_CALLS_KEY, hidden); allCalls = allCalls.filter(c => c.id !== id); renderCallsList(); try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {} };
+    function renderCallsList() { const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id)); box.innerHTML = visible.length ? visible.map(c => { const canon = canonicalPhone(c.caller), label = getUserInfo(canon).name; return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(canon)}')">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`; }).join("") : `<div class="empty-block">Aucun appel récent.</div>`; }
     function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); }, () => {}); }
 
-    /* ---------- VITRINE ---------- */
+    /* ---------- VITRINE & AUTH ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
-    function renderVitrineItems(items) { const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"); if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; } status.textContent = `${items.length} article(s) synchronisé(s)`; grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`; return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join(""); }
+    function renderVitrineItems(items) { const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"); if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; } status.textContent = `${items.length} article(s) synchronisé(s)`; grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join(""); }
     async function loadVandoozVitrine() { for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(20))); if (!snap.empty) { renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() }))); return; } } catch (_) {} } renderVitrineItems([]); }
 
-    /* ---------- AUTH ---------- */
     const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
     function setSignupMode(active) { signupMode = active; signupNameField.classList.toggle("hidden-field", !active); authSubtitle.textContent = active ? "Créez votre compte avec votre nom et votre numéro" : "Connectez-vous avec votre numéro de téléphone"; }
-    async function handleAuth(isSignup) {
-      if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; }
-      const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError");
-      err.textContent = "";
-      if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; }
-      if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; }
-      try {
-        if (isSignup) {
-          const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
-          myProfile.displayName = getProfileName(displayName, phoneKey);
-          myProfile.phoneDisplay = formatPhoneDisplay(phoneKey);
-          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", updatedAt: Date.now(), createdAt: serverTimestamp() });
-        } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
-      } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); }
-    }
+    async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
     document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
     document.getElementById("signupBtn").onclick = () => handleAuth(true);
-    document.getElementById("logoutBtn").onclick = async () => { await setPresence(false, ""); signOut(auth); };
+    document.getElementById("logoutBtn").onclick = async () => { stopCallRingtone(); await setPresence(false, ""); signOut(auth); };
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user; currentPhoneKey = canonicalPhone((user.email || "").split("@")[0]);
         const cached = loadProfileCache();
-        myProfile = {
-          ...myProfile,
-          displayName: cached?.displayName || formatPhoneDisplay(currentPhoneKey),
-          phoneDisplay: cached?.phoneDisplay || formatPhoneDisplay(currentPhoneKey),
-          email: cached?.email || "",
-          photoUrl: cached?.photoUrl || "",
-          coverUrl: cached?.coverUrl || "",
-          bio: cached?.bio || "",
-          city: cached?.city || "Abidjan, Côte d'Ivoire",
-          birthday: cached?.birthday || "Non spécifié",
-          languages: cached?.languages || "Français",
-          company: cached?.company || "Vandooz",
-          role: cached?.role || "Fondateur & Développeur • Gentils Services",
-          link: cached?.link || "https://www.vandooz.online",
-          following: Array.isArray(cached?.following) ? cached.following : []
-        };
+        myProfile = { ...myProfile, ...(cached || {}), displayName: cached?.displayName || formatPhoneDisplay(currentPhoneKey), phoneDisplay: cached?.phoneDisplay || formatPhoneDisplay(currentPhoneKey), following: Array.isArray(cached?.following) ? cached.following : [] };
         document.getElementById("authScreen").style.display = "none"; document.getElementById("app").style.display = "flex";
-        listenUsers(); listenChats(); listenSalon(); listenCalls(); listenIncomingCalls(); listenStatuses(); loadVandoozVitrine();
-        renderProfilePage();
+        listenUsers(); listenChats(); listenSalon(); listenCalls(); listenIncomingCalls(); listenStatuses(); loadVandoozVitrine(); renderProfilePage();
       } else {
         currentUser = null; [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls, unsubIncomingCalls, unsubStatuses].forEach(u => u && u());
         cleanupCallUI(); setSignupMode(false); document.getElementById("app").style.display = "none"; document.getElementById("authScreen").style.display = "flex";
       }
     });
 
-    /* ---------- CHATS + ENVOI FIABILISÉ ---------- */
-    function listenChats() { if (unsubChats) unsubChats(); unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => { allChats = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChats(); renderSalonStories(); renderProfilePage(); }, () => {}); }
-    window.deleteChat = async function(chatId, ev) { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cette discussion ?")) return; const hidden = getSet(HIDDEN_CHATS_KEY); hidden.add(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); allChats = allChats.filter(c => c.id !== chatId); if (activeChatId === chatId) { activeChatId = null; document.getElementById("chatScreen").style.display = "none"; } renderChats(); try { await deleteDoc(doc(db, "dooz_chats", chatId)); } catch (_) {} };
+    /* ---------- CHATS + NOTIFICATIONS ENTRANTES ---------- */
+    let lastChatSnapshot = new Map(), chatsInitialized = false;
+    function listenChats() {
+      if (unsubChats) unsubChats();
+      chatsInitialized = false; lastChatSnapshot = new Map();
+      unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => {
+        allChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (chatsInitialized) {
+          snap.docChanges().forEach(ch => {
+            if (ch.type === "added" || ch.type === "modified") {
+              const data = ch.doc.data(), sender = canonicalPhone(data.lastSender), stamp = `${data.lastTime || ""}|${data.lastMessage || ""}`;
+              if (sender && sender !== currentPhoneKey && data.lastMessage && lastChatSnapshot.get(ch.doc.id) !== stamp && ch.doc.id !== activeChatId) {
+                triggerIncomingNotification(getUserInfo(sender).name, data.lastMessage, `dooz-chat-${ch.doc.id}`);
+              }
+              lastChatSnapshot.set(ch.doc.id, stamp);
+            }
+          });
+        } else {
+          allChats.forEach(c => lastChatSnapshot.set(c.id, `${c.lastTime || ""}|${c.lastMessage || ""}`));
+          chatsInitialized = true;
+        }
+        renderChats(); renderSalonStories(); renderProfilePage(); updateUnreadBadges();
+      }, () => {});
+    }
+    window.deleteChat = async (chatId, ev) => { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cette discussion ?")) return; const hidden = getSet(HIDDEN_CHATS_KEY); hidden.add(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); allChats = allChats.filter(c => c.id !== chatId); if (activeChatId === chatId) { activeChatId = null; document.getElementById("chatScreen").style.display = "none"; } renderChats(); updateUnreadBadges(); try { await deleteDoc(doc(db, "dooz_chats", chatId)); } catch (_) {} };
     function renderChats() {
       const search = document.getElementById("searchInput").value.toLowerCase(), list = document.getElementById("chatList"); if (!list) return; list.innerHTML = "";
-      const hidden = getSet(HIDDEN_CHATS_KEY), visible = allChats.filter(c => !hidden.has(c.id));
+      const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap(), visible = allChats.filter(c => !hidden.has(c.id));
       if (!visible.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; }
       visible.forEach(c => {
-        const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey;
-        const info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
+        const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey, info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
+        const isUnread = Boolean(c.lastMessage) && canonicalPhone(c.lastSender) !== currentPhoneKey && c.id !== activeChatId && readMap[c.id] !== (c.lastTime || "");
         if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return;
         const el = document.createElement("div"); el.className = "chat-item"; el.onclick = () => openChat(c.id, otherPhone);
-        el.innerHTML = `<div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && canonicalPhone(c.lastSender) === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span><button class="mini-del-btn" onclick="window.deleteChat('${escapeHtml(c.id)}', event)">Supprimer</button></div></div>`;
+        el.innerHTML = `<div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && canonicalPhone(c.lastSender) === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span>${isUnread ? '<span class="unread-badge">1</span>' : ''}<button class="mini-del-btn" onclick="window.deleteChat('${escapeHtml(c.id)}', event)">Supprimer</button></div></div>`;
         list.appendChild(el);
       });
     }
     document.getElementById("searchInput").oninput = renderChats;
 
-    window.startChatWith = async function(targetRaw) {
-      const code = document.getElementById("countryCode")?.value || "225", targetPhone = canonicalPhone(targetRaw, code); if (targetPhone.length < 10) return;
-      const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden);
-      const ref = doc(db, "dooz_chats", chatId);
-      try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() }); } catch (_) {}
-      openChat(chatId, targetPhone);
-    };
-
+    window.startChatWith = async (targetRaw) => { const code = document.getElementById("countryCode")?.value || "225", targetPhone = canonicalPhone(targetRaw, code); if (targetPhone.length < 10) return; const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); const ref = doc(db, "dooz_chats", chatId); try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() }); } catch (_) {} openChat(chatId, targetPhone); };
     const newChatModal = document.getElementById("newChatModal"), newChatPhoneInput = document.getElementById("newChatPhoneInput"), newChatError = document.getElementById("newChatError");
     function closeNewChatModal() { newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.remove("open"); }
     document.getElementById("newChatBtn").onclick = () => { document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225"; newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.add("open"); newChatPhoneInput.focus(); };
     document.getElementById("cancelNewChatBtn").onclick = closeNewChatModal;
     newChatModal.onclick = (e) => { if (e.target === newChatModal) closeNewChatModal(); };
-    document.getElementById("confirmNewChatBtn").onclick = async () => { const code = document.getElementById("newChatCountryCode").value, raw = newChatPhoneInput.value.trim(), targetPhone = normalizePhone(code, raw); if (targetPhone.length < 10) { newChatError.textContent = "Numéro invalide."; return; } closeNewChatModal(); await window.startChatWith(targetPhone); };
+    document.getElementById("confirmNewChatBtn").onclick = async () => { const code = document.getElementById("newChatCountryCode").value, targetPhone = normalizePhone(code, newChatPhoneInput.value.trim()); if (targetPhone.length < 10) { newChatError.textContent = "Numéro invalide."; return; } closeNewChatModal(); await window.startChatWith(targetPhone); };
     newChatPhoneInput.onkeypress = (e) => { if (e.key === "Enter") document.getElementById("confirmNewChatBtn").click(); };
 
-    function updateActiveChatHeader() {
-      if (!activeChatId || !activeOtherPhone) return;
-      const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
-      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
-      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
-      document.getElementById("activeName").textContent = info.name;
-      document.getElementById("activePresenceDot").className = "presence-dot " + (info.online ? "online" : "");
-      const txt = document.getElementById("activePresenceText"); txt.textContent = info.online ? "En ligne" : "Hors ligne"; txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
-      const banner = document.getElementById("typingBanner"); banner.style.display = info.typingTo === activeChatId ? "block" : "none"; if (info.typingTo === activeChatId) banner.textContent = `${info.name} est en train d'écrire…`;
-    }
+    function updateActiveChatHeader() { if (!activeChatId || !activeOtherPhone) return; const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback"); if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; } else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); } document.getElementById("activeName").textContent = info.name; document.getElementById("activePresenceDot").className = "presence-dot " + (info.online ? "online" : ""); const txt = document.getElementById("activePresenceText"); txt.textContent = info.online ? "En ligne" : "Hors ligne"; txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)"; const banner = document.getElementById("typingBanner"); banner.style.display = info.typingTo === activeChatId ? "block" : "none"; if (info.typingTo === activeChatId) banner.textContent = `${info.name} est en train d'écrire…`; }
     document.getElementById("visitUserBtn").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
     document.getElementById("activeNameWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
     document.getElementById("activeAvatarWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
 
     const msgDropdown = document.getElementById("msgDropdown"), forwardModal = document.getElementById("forwardModal");
-    window.openMsgMenu = function(msgId, ev) { ev.stopPropagation(); const m = currentMessages.find(x => x.id === msgId); if (!m) return; activeMenuMsg = m; const rect = ev.currentTarget.getBoundingClientRect(); msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px"; msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px"; document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none"; msgDropdown.classList.add("open"); };
+    window.openMsgMenu = (msgId, ev) => { ev.stopPropagation(); const m = currentMessages.find(x => x.id === msgId); if (!m) return; activeMenuMsg = m; const rect = ev.currentTarget.getBoundingClientRect(); msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px"; msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px"; document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none"; msgDropdown.classList.add("open"); };
     document.addEventListener("click", () => msgDropdown.classList.remove("open"));
     document.getElementById("ddCopyMsg").onclick = () => { if (activeMenuMsg?.text) navigator.clipboard?.writeText(activeMenuMsg.text); };
     document.getElementById("ddDeleteMsg").onclick = async () => { if (!activeMenuMsg || !activeChatId || !confirm("Supprimer ce message ?")) return; try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", activeMenuMsg.id)); } catch (_) {} };
     document.getElementById("ddForwardSalon").onclick = async () => { if (!activeMenuMsg) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } alert("Publié dans le Salon."); };
-    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const box = document.getElementById("forwardTargets"); const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(getUserInfo(other).name)}</button>`; }).join(""); box.innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
+    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(getUserInfo(other).name)}</button>`; }).join(""); document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
     document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
-    window.confirmForwardToChat = async function(targetChatId) { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
+    window.confirmForwardToChat = async (targetChatId) => { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
 
-    function renderMessageBody(m) {
-      const isMe = canonicalPhone(m.sender) === currentPhoneKey, time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
-      if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
-      if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
-      if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
-      if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`;
-      return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`;
-    }
+    function renderMessageBody(m) { const isMe = canonicalPhone(m.sender) === currentPhoneKey, time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`; if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`; if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`; if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`; if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`; return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`; }
     function openChat(chatId, otherPhone) {
       activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader();
+      const chatObj = allChats.find(c => c.id === chatId);
+      markChatRead(chatId, chatObj?.lastTime || "");
       document.getElementById("chatScreen").style.display = "flex";
       if (unsubMsgs) unsubMsgs();
       unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
         currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const box = document.getElementById("chatMessages"); box.innerHTML = "";
-        currentMessages.forEach(m => {
-          const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div");
-          row.className = "msg-row " + (isMe ? "me" : "other");
-          const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`;
-          row.innerHTML = isMe ? `${menuBtn}<div class="msg me">${renderMessageBody(m)}</div>` : `<div class="msg other">${renderMessageBody(m)}</div>${menuBtn}`;
-          box.appendChild(row);
-        });
+        currentMessages.forEach(m => { const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div"); row.className = "msg-row " + (isMe ? "me" : "other"); const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`; row.innerHTML = isMe ? `${menuBtn}<div class="msg me">${renderMessageBody(m)}</div>` : `<div class="msg other">${renderMessageBody(m)}</div>${menuBtn}`; box.appendChild(row); });
         box.scrollTop = box.scrollHeight;
       }, () => {});
     }
-    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; await setPresence(true, ""); };
+    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; updateUnreadBadges(); await setPresence(true, ""); };
 
     const EMOJIS = ["😀","😃","😄","😁","😆","🥹","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😔","😪","🤤","😴","😎","🤓","🧐","😮","😯","😲","😳","🥺","😢","😭","😱","😤","😡","🤬","👍","👎","👏","🙌","🙏","❤️","🔥","✨","🎉","💯"];
     const emojiDrawer = document.getElementById("emojiDrawer");
     function getRecentEmojis() { try { return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["🙄","😍"]'); } catch (_) { return ["🙄","😍"]; } }
     function renderEmojiDrawer() { const rec = getRecentEmojis(); document.getElementById("emojiRecent").innerHTML = rec.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); document.getElementById("emojiMain").innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); }
-    window.insertEmoji = function(em) { const inp = document.getElementById("msgInput"); inp.value += em; inp.focus(); syncComposerButton(); const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8); try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {} renderEmojiDrawer(); };
+    window.insertEmoji = (em) => { const inp = document.getElementById("msgInput"); inp.value += em; inp.focus(); syncComposerButton(); const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8); try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {} renderEmojiDrawer(); };
     document.getElementById("emojiBtn").onclick = () => { emojiDrawer.classList.toggle("open"); document.getElementById("emojiBtn").classList.toggle("active", emojiDrawer.classList.contains("open")); renderEmojiDrawer(); };
 
     const msgInput = document.getElementById("msgInput"), micOrSendBtn = document.getElementById("micOrSendBtn"), micIcon = document.getElementById("micIcon"), sendIcon = document.getElementById("sendIcon");
     function syncComposerButton() { const hasText = Boolean(msgInput.value.trim()); micIcon.style.display = hasText ? "none" : "block"; sendIcon.style.display = hasText ? "block" : "none"; }
     msgInput.addEventListener("input", () => { syncComposerButton(); if (!activeChatId) return; setPresence(true, activeChatId); clearTimeout(typingTimeout); typingTimeout = setTimeout(() => setPresence(true, ""), 1800); });
-
-    async function pushChatMessage(payload, previewLabel) {
-      if (!activeChatId || !currentPhoneKey) return;
-      const meKey = canonicalPhone(currentPhoneKey), otherKey = canonicalPhone(activeOtherPhone);
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      clearTimeout(typingTimeout); await setPresence(true, "");
-      try {
-        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName: getProfileName(myProfile.displayName, meKey), time, createdAt: serverTimestamp(), ...payload });
-        await setDoc(doc(db, "dooz_chats", activeChatId), { participants: otherKey ? [meKey, otherKey].sort() : [meKey], lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
-      } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); }
-    }
+    async function pushChatMessage(payload, previewLabel) { if (!activeChatId || !currentPhoneKey) return; const meKey = canonicalPhone(currentPhoneKey), otherKey = canonicalPhone(activeOtherPhone), now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); clearTimeout(typingTimeout); await setPresence(true, ""); try { await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName: getProfileName(myProfile.displayName, meKey), time, createdAt: serverTimestamp(), ...payload }); await setDoc(doc(db, "dooz_chats", activeChatId), { participants: otherKey ? [meKey, otherKey].sort() : [meKey], lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); } }
     async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; syncComposerButton(); await pushChatMessage({ type: "text", text }, text); }
 
     const captionModal = document.getElementById("imageCaptionModal");
@@ -1944,10 +1346,7 @@
     document.getElementById("closeCameraBtn").onclick = () => { statusComposerMode = false; closeCameraModal(); };
     document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
     document.getElementById("toggleFlashBtn").onclick = () => { camFlashOn = !camFlashOn; document.getElementById("toggleFlashBtn").style.color = camFlashOn ? "#fde047" : "#fff"; };
-    shutterBtn.onclick = async () => {
-      if (camMode === "video" || camMode === "note") { if (!camRecorder || camRecorder.state === "inactive") { if (!camStream || !camStream.getAudioTracks().length) await startCameraStream(); camChunks = []; camRecSec = 0; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = async () => { const blob = new Blob(camChunks, { type: camRecorder.mimeType || "video/webm" }); const reader = new FileReader(); reader.onload = async () => { closeCameraModal(); if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, text: camMode === "note" ? "Note vidéo" : "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); shutterBtn.classList.add("recording"); camRecBadge.style.display = "inline-block"; clearInterval(camRecTimer); camRecTimer = setInterval(() => { camRecSec++; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000); } else camRecorder.stop(); return; }
-      if (!cameraVideo.videoWidth) return; const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth); canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale); canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL("image/jpeg", 0.75); camShots.unshift(dataUrl); closeCameraModal(); if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else openImageCaptionModal(dataUrl, "capture.jpg");
-    };
+    shutterBtn.onclick = async () => { if (camMode === "video" || camMode === "note") { if (!camRecorder || camRecorder.state === "inactive") { if (!camStream || !camStream.getAudioTracks().length) await startCameraStream(); camChunks = []; camRecSec = 0; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = async () => { const blob = new Blob(camChunks, { type: camRecorder.mimeType || "video/webm" }); const reader = new FileReader(); reader.onload = async () => { closeCameraModal(); if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, text: camMode === "note" ? "Note vidéo" : "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); shutterBtn.classList.add("recording"); camRecBadge.style.display = "inline-block"; clearInterval(camRecTimer); camRecTimer = setInterval(() => { camRecSec++; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000); } else camRecorder.stop(); return; } if (!cameraVideo.videoWidth) return; const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth); canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale); canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL("image/jpeg", 0.75); camShots.unshift(dataUrl); closeCameraModal(); if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else openImageCaptionModal(dataUrl, "capture.jpg"); };
 
     const voicePanel = document.getElementById("voicePanel"), chatInputBar = document.getElementById("chatInputBar"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
     function renderWaveBars() { const w = document.getElementById("voiceWave"); w.innerHTML = Array.from({ length: 28 }, (_, i) => `<div class="voice-bar ${mediaRecorder && mediaRecorder.state === "recording" ? "live" : ""}" style="height:${22 + ((i * 19) % 70)}%"></div>`).join(""); }
