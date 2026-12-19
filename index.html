@@ -79,7 +79,6 @@
     .chat-item:active { background: var(--surface); }
     .avatar-wrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
     .avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 600; font-size: 15px; color: var(--green-badge); object-fit: cover; }
-    .avatar-ring { padding: 2px; border: 2.5px solid var(--green-badge); background: transparent; }
     .presence-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); background: #4b5563; }
     .presence-dot.online { background: var(--green-badge); }
 
@@ -124,8 +123,6 @@
     .salon-post { padding: 16px 18px; border-top: 1px solid var(--border); }
     .salon-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .salon-author-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .follow-btn { background: transparent; color: var(--green-badge); border: 1px solid var(--green); border-radius: 6px; padding: 2px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
-    .follow-btn.following { color: var(--muted); border-color: var(--border); }
     .post-owner-actions { margin-left: auto; display: flex; gap: 6px; }
     .post-mini-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
     .post-mini-btn.danger { color: #f87171; }
@@ -136,8 +133,8 @@
     .salon-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 10px; }
     .salon-link { display: inline-block; color: var(--green-badge); font-size: 13px; margin-bottom: 10px; word-break: break-all; }
     .salon-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--surface-2); }
-    .salon-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid var(--border); gap: 6px; }
-    .salon-act-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 8px 4px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .salon-actions { display: flex; justify-content: space-around; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); gap: 8px; }
+    .salon-act-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 14px; font-weight: 600; padding: 8px 6px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .salon-act-btn:active { background: var(--surface); }
     .salon-act-btn.liked { color: var(--green-badge); }
     .salon-comments { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: none; }
@@ -151,7 +148,17 @@
     .lock-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .lock-btn.locked { border-color: var(--green); color: var(--green-badge); }
 
-    /* Onglet Profil (style Dooz) */
+    /* Onglet Profil (mode propre + mode visiteur) */
+    .visitor-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: rgba(16,185,129,.12); border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--green-badge);
+    }
+    .visitor-banner.open { display: flex; }
+    .visitor-back-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     .profile-hero { position: relative; background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 18px; }
     .profile-cover { height: 152px; width: 100%; background: linear-gradient(135deg, #0b3b2e, #12161a 55%, #1d2c3a); position: relative; overflow: hidden; }
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -189,73 +196,29 @@
     .profile-media-tile { aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
     .profile-media-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-post-card { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
-    .profile-post-foot-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); gap: 6px; }
+    .profile-post-foot-bar { display: flex; align-items: center; justify-content: space-around; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); gap: 8px; }
 
-    /* Écran Plein Écran : Créer une story (style 2ᵉ capture en mode Dooz) */
-    #storyCreatorScreen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 125;
-      display: none; flex-direction: column; overflow: hidden;
-    }
+    /* Écran Plein Écran : Créer une story */
+    #storyCreatorScreen { position: fixed; inset: 0; background: var(--bg); z-index: 125; display: none; flex-direction: column; overflow: hidden; }
     #storyCreatorScreen.open { display: flex; }
-    .sc-topbar {
-      padding: calc(var(--safe-t) + 12px) 16px 12px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); background: var(--surface);
-    }
+    .sc-topbar { padding: calc(var(--safe-t) + 12px) 16px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--surface); }
     .sc-title { font-size: 17px; font-weight: 700; color: var(--text); }
-    .sc-tools-row {
-      display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto;
-      scrollbar-width: none; background: var(--bg);
-    }
+    .sc-tools-row { display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; background: var(--bg); }
     .sc-tools-row::-webkit-scrollbar { display: none; }
-    .sc-tool-card {
-      min-width: 104px; height: 74px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
-    }
-    .sc-tool-card:active { border-color: var(--green); color: var(--green-badge); }
-    .sc-gallery-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 16px 10px; border-bottom: 1px solid var(--border);
-    }
+    .sc-tool-card { min-width: 104px; height: 74px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .sc-gallery-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; border-bottom: 1px solid var(--border); }
     .sc-gallery-label { font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
-    .sc-multi-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .sc-multi-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .sc-multi-btn.active { border-color: var(--green); background: rgba(16,185,129,.16); color: var(--green-badge); }
-    .sc-grid {
-      flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 3px; padding: 3px 3px calc(86px + var(--safe-b)); align-content: start;
-    }
-    .sc-tile {
-      position: relative; aspect-ratio: 1 / 1; background: var(--surface-2);
-      overflow: hidden; cursor: pointer;
-    }
+    .sc-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px 3px calc(86px + var(--safe-b)); align-content: start; }
+    .sc-tile { position: relative; aspect-ratio: 1 / 1; background: var(--surface-2); overflow: hidden; cursor: pointer; }
     .sc-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sc-tile.selected { outline: 3px solid var(--green); outline-offset: -3px; }
-    .sc-tile-badge {
-      position: absolute; top: 6px; right: 6px; width: 24px; height: 24px;
-      border-radius: 50%; background: var(--green); color: var(--on-accent);
-      font-size: 12px; font-weight: 700; display: grid; place-items: center;
-    }
-    .sc-bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      padding: 10px 16px calc(14px + var(--safe-b));
-      background: var(--surface); border-top: 1px solid var(--border);
-      display: none; align-items: center; gap: 10px; z-index: 126;
-    }
+    .sc-tile-badge { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: var(--on-accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+    .sc-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(14px + var(--safe-b)); background: var(--surface); border-top: 1px solid var(--border); display: none; align-items: center; gap: 10px; z-index: 126; }
     .sc-bottom-bar.open { display: flex; }
-    .sc-bottom-bar input {
-      flex: 1; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
-    }
-    .sc-publish-btn {
-      background: var(--green); color: var(--on-accent); border: none;
-      border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
+    .sc-bottom-bar input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+    .sc-publish-btn { background: var(--green); color: var(--on-accent); border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
     .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .status-thumb-wrap { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
@@ -382,76 +345,32 @@
     .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto; }
     .modal-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
-    .visit-stats { display: flex; gap: 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
-    .visit-stats strong { color: var(--text); }
     .media-caption-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: var(--bg); }
     .forward-target { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; text-align: left; font-size: 14px; cursor: pointer; }
 
     /* Plein écran d'appel type WhatsApp */
     #callModal { padding: 0; background: #090c0f; z-index: 140; }
     #callModal.open { display: flex; }
-    .call-fullscreen {
-      position: relative; width: 100%; height: 100dvh; display: flex;
-      flex-direction: column; justify-content: space-between; overflow: hidden;
-      background: radial-gradient(circle at top, #172229 0%, #090c0f 70%);
-    }
+    .call-fullscreen { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: radial-gradient(circle at top, #172229 0%, #090c0f 70%); }
     .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 1; }
-    .call-local-pip {
-      position: absolute; right: 16px; top: calc(var(--safe-t) + 84px);
-      width: 108px; height: 152px; border-radius: 14px; object-fit: cover;
-      border: 2px solid rgba(255,255,255,.25); z-index: 3; display: none; background: #12161a;
-    }
-    .call-top-bar {
-      position: relative; z-index: 4; padding: calc(var(--safe-t) + 16px) 18px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: linear-gradient(to bottom, rgba(0,0,0,.65), transparent);
-    }
+    .call-local-pip { position: absolute; right: 16px; top: calc(var(--safe-t) + 84px); width: 108px; height: 152px; border-radius: 14px; object-fit: cover; border: 2px solid rgba(255,255,255,.25); z-index: 3; display: none; background: #12161a; }
+    .call-top-bar { position: relative; z-index: 4; padding: calc(var(--safe-t) + 16px) 18px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(to bottom, rgba(0,0,0,.65), transparent); }
     .call-top-left { display: flex; align-items: center; gap: 12px; }
-    .call-minimize-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none;
-      background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer;
-    }
+    .call-minimize-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer; }
     .call-contact-name { font-size: 18px; font-weight: 600; color: #fff; }
     .call-contact-sub { font-size: 13px; color: rgba(255,255,255,.78); margin-top: 2px; }
     .call-right-tools { display: flex; flex-direction: column; gap: 10px; }
-    .call-tool-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none;
-      background: rgba(18,22,26,.72); color: #fff; font-size: 18px; cursor: pointer;
-    }
-    .call-center-stage {
-      position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center;
-    }
-    .call-center-avatar {
-      width: 156px; height: 156px; border-radius: 50%; object-fit: cover;
-      background: var(--surface-2); border: 3px solid rgba(255,255,255,.18);
-      display: grid; place-items: center; font-size: 46px; font-weight: 700; color: var(--green-badge);
-    }
-    .call-invite-strip {
-      position: relative; z-index: 4; margin: 0 16px 10px; padding: 8px 12px;
-      border-radius: 14px; background: rgba(18,22,26,.82); border: 1px solid var(--border);
-      display: flex; gap: 8px; align-items: center;
-    }
-    .call-invite-strip input {
-      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none;
-    }
-    .call-dock {
-      position: relative; z-index: 4; margin: 0 16px calc(18px + var(--safe-b));
-      padding: 12px 16px; border-radius: 28px; background: rgba(26,31,37,.92);
-      border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .call-dock-btn {
-      width: 50px; height: 50px; border-radius: 50%; border: none;
-      background: rgba(255,255,255,.12); color: #fff; font-size: 19px; cursor: pointer;
-      display: grid; place-items: center;
-    }
+    .call-tool-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(18,22,26,.72); color: #fff; font-size: 18px; cursor: pointer; }
+    .call-center-stage { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
+    .call-center-avatar { width: 156px; height: 156px; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 3px solid rgba(255,255,255,.18); display: grid; place-items: center; font-size: 46px; font-weight: 700; color: var(--green-badge); }
+    .call-invite-strip { position: relative; z-index: 4; margin: 0 16px 10px; padding: 8px 12px; border-radius: 14px; background: rgba(18,22,26,.82); border: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
+    .call-invite-strip input { flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none; }
+    .call-dock { position: relative; z-index: 4; margin: 0 16px calc(18px + var(--safe-b)); padding: 12px 16px; border-radius: 28px; background: rgba(26,31,37,.92); border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .call-dock-btn { width: 50px; height: 50px; border-radius: 50%; border: none; background: rgba(255,255,255,.12); color: #fff; font-size: 19px; cursor: pointer; display: grid; place-items: center; }
     .call-dock-btn.active { background: #fff; color: #0c0f12; }
     .call-dock-btn.hangup { background: #ef4444; color: #fff; }
     .incoming-actions { display: flex; gap: 28px; margin-top: 16px; }
-    .incoming-btn {
-      width: 68px; height: 68px; border-radius: 50%; border: none; color: #fff;
-      font-size: 26px; cursor: pointer; display: grid; place-items: center;
-    }
+    .incoming-btn { width: 68px; height: 68px; border-radius: 50%; border: none; color: #fff; font-size: 26px; cursor: pointer; display: grid; place-items: center; }
     .incoming-btn.accept { background: #10b981; }
     .incoming-btn.decline { background: #ef4444; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -564,6 +483,11 @@
       </section>
 
       <section id="tab-profile" class="tab-view">
+        <div id="visitorBanner" class="visitor-banner">
+          <span id="visitorBannerText">Mode visiteur</span>
+          <button type="button" class="visitor-back-btn" id="backToMyProfileBtn">Mon profil</button>
+        </div>
+
         <div class="profile-hero">
           <div class="profile-cover">
             <img id="profileCoverImg" src="" alt="Couverture" style="display:none;" />
@@ -589,9 +513,13 @@
               <span id="profilePageOrg">• Vandooz</span>
             </div>
           </div>
-          <div class="profile-cta-row">
+          <div class="profile-cta-row" id="profileOwnerCtas">
             <button type="button" class="profile-cta-primary" id="profileAddStoryBtn">+ Ajouter à la story</button>
             <button type="button" class="profile-cta-secondary" id="openProfileBtn">✎ Modifier le profil</button>
+          </div>
+          <div class="profile-cta-row" id="profileVisitorCtas" style="display:none;">
+            <button type="button" class="profile-cta-primary" id="visitorFollowBtn">Suivre</button>
+            <button type="button" class="profile-cta-secondary" id="visitorMessageBtn">Discuter</button>
           </div>
         </div>
 
@@ -715,7 +643,7 @@
     </nav>
   </div>
 
-  <!-- Écran plein écran : Créer une story (style 2ᵉ capture en mode Dooz) -->
+  <!-- Écran plein écran : Créer une story -->
   <div id="storyCreatorScreen">
     <div class="sc-topbar">
       <button class="icon-btn" id="closeStoryCreatorBtn" type="button" title="Fermer">✕</button>
@@ -789,7 +717,7 @@
     </div>
   </div>
 
-  <!-- Modal Compositeur Statut / Story Texte ou Multi-Images -->
+  <!-- Modal Compositeur Statut / Story -->
   <div id="statusComposerModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Nouvelle story</h3>
@@ -810,7 +738,7 @@
     </div>
   </div>
 
-  <!-- Modal Publication Salon (Quoi de neuf ?) -->
+  <!-- Modal Publication Salon -->
   <div id="salonComposerModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>Publier dans le Salon</h3>
@@ -974,30 +902,6 @@
         <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
         <span>Appel vidéo privé</span>
       </button>
-    </div>
-  </div>
-
-  <div id="userProfileModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div class="avatar-wrap" style="width:60px;height:60px;">
-          <img id="visitAvatarImg" class="avatar" style="display:none;" alt="" />
-          <div id="visitAvatarFallback" class="avatar">U</div>
-        </div>
-        <div style="flex:1;min-width:0;">
-          <h3 id="visitName" style="margin-bottom:4px;">Membre</h3>
-          <div id="visitStatus" style="font-size:12px;color:var(--muted);">Hors ligne</div>
-        </div>
-      </div>
-      <div class="visit-stats">
-        <div><strong id="visitFollowersCount">0</strong> abonnés</div>
-        <div><strong id="visitFollowingCount">0</strong> abonnements</div>
-      </div>
-      <div id="visitBio" style="font-size:13px;color:var(--text);line-height:1.45;margin-bottom:12px;">Membre de la communauté Dooz.</div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="closeVisitBtn" style="margin-top:0;">Fermer</button>
-        <button class="btn-primary" id="visitFollowBtn" style="margin-top:0;">Suivre</button>
-      </div>
     </div>
   </div>
 
@@ -1176,12 +1080,13 @@
     let usersMap = {};
     let activeChatId = null;
     let activeOtherPhone = "";
+    let viewingProfilePhone = ""; // "" = mon profil, sinon mode visiteur
     let unsubChats = null, unsubMsgs = null, unsubSalon = null, unsubUsers = null, unsubCalls = null, unsubStatuses = null, unsubIncomingCalls = null;
     let allChats = [], allCalls = [], allStatuses = [], currentMessages = [], salonPosts = [];
     let draftImageDataUrl = "", profileDraftPhoto = "", profileDraftCover = "";
     let useSalonLocalFallback = false, useStatusLocalFallback = false;
     let typingTimeout = null, localStream = null, currentCallRoom = "", callIsGroup = false;
-    let editingPostId = null, visitingPhone = "", viewingStatus = null, svIndex = 0, salonLocked = false, signupMode = false;
+    let editingPostId = null, viewingStatus = null, svIndex = 0, salonLocked = false, signupMode = false;
     let activeProfileFilter = "all";
 
     let pendingStatusImages = [];
@@ -1190,7 +1095,6 @@
     let scSelectedImages = [];
 
     let mediaRecorder = null, audioChunks = [], voiceTimerInterval = null, voiceSeconds = 0, pendingVoiceDataUrl = "";
-
     let camStream = null, camFacing = "environment", camFlashOn = false, camMode = "photo", camShots = [];
     let camRecorder = null, camChunks = [], camRecTimer = null, camRecSec = 0;
     let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null;
@@ -1200,9 +1104,7 @@
       const code = String(defaultCode || "225").replace(/\D/g, "");
       if (!digits) return "";
       if (digits.startsWith("00")) digits = digits.slice(2);
-      if (code && digits.startsWith(code) && digits.length >= code.length + 8) {
-        return digits;
-      }
+      if (code && digits.startsWith(code) && digits.length >= code.length + 8) return digits;
       return (code || "225") + digits;
     }
     function normalizePhone(code, num) { return canonicalPhone(num, code); }
@@ -1212,12 +1114,16 @@
       if (digits.startsWith("225") && digits.length >= 13) return `+225 ${digits.slice(3)}`;
       return `+${digits}`;
     }
-    function getLabelOrPhone(name, phoneKey) {
+    function getProfileName(name, phoneKey) {
+      const canon = canonicalPhone(phoneKey);
       const cleanName = String(name || "").trim();
-      if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz" && !/^\+?0\d{8,}$/.test(cleanName)) {
+      if (cleanName && cleanName.toLowerCase() !== "utilisateur dooz" && !/^\+?\d[\d\s]{7,}$/.test(cleanName)) {
         return cleanName;
       }
-      return formatPhoneDisplay(phoneKey) || phoneKey || "Membre";
+      if (canon === currentPhoneKey && myProfile.displayName && !/^\+?\d[\d\s]{7,}$/.test(myProfile.displayName.trim())) {
+        return myProfile.displayName.trim();
+      }
+      return formatPhoneDisplay(canon) || "Membre";
     }
     function phoneToEmail(phoneKey) { return `${canonicalPhone(phoneKey)}@dooz.app`; }
     function makeChatId(p1, p2) { return [canonicalPhone(p1), canonicalPhone(p2)].sort().join("_"); }
@@ -1228,11 +1134,19 @@
     function getUserInfo(phoneKey) {
       const canon = canonicalPhone(phoneKey);
       const u = usersMap[canon] || usersMap[phoneKey] || {};
-      const rawName = u.displayName || (canon === currentPhoneKey && myProfile.displayName) || "";
+      const isMe = canon === currentPhoneKey;
+      const rawName = (isMe && myProfile.displayName) || u.displayName || "";
       return {
-        name: getLabelOrPhone(rawName, canon || phoneKey),
-        photoUrl: u.photoUrl || (canon === currentPhoneKey && myProfile.photoUrl) || "",
-        bio: u.bio || (canon === currentPhoneKey && myProfile.bio) || "Membre de la communauté Dooz.",
+        name: getProfileName(rawName, canon),
+        photoUrl: (isMe && myProfile.photoUrl) || u.photoUrl || "",
+        coverUrl: (isMe && myProfile.coverUrl) || u.coverUrl || "",
+        bio: (isMe && myProfile.bio) || u.bio || "Membre de la communauté Dooz.",
+        city: (isMe && myProfile.city) || u.city || "Abidjan, Côte d'Ivoire",
+        birthday: (isMe && myProfile.birthday) || u.birthday || "Non spécifié",
+        languages: (isMe && myProfile.languages) || u.languages || "Français",
+        company: (isMe && myProfile.company) || u.company || "Vandooz",
+        role: (isMe && myProfile.role) || u.role || "Membre Dooz",
+        link: (isMe && myProfile.link) || u.link || "https://www.vandooz.online",
         online: Boolean(u.online),
         typingTo: u.typingTo || "",
         following: Array.isArray(u.following) ? u.following : []
@@ -1274,7 +1188,7 @@
         await setDoc(doc(db, "users", currentUser.uid), {
           uid: currentUser.uid,
           phoneKey: currentPhoneKey,
-          displayName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
+          displayName: getProfileName(myProfile.displayName, currentPhoneKey),
           photoUrl: myProfile.photoUrl || "",
           coverUrl: myProfile.coverUrl || "",
           bio: myProfile.bio || "",
@@ -1323,119 +1237,80 @@
     window.addEventListener("beforeunload", () => { setPresence(false, ""); });
     document.addEventListener("visibilitychange", () => { if (currentUser) setPresence(!document.hidden, document.hidden ? "" : (activeChatId || "")); });
 
-    /* ---------- ÉCRAN CRÉER UNE STORY (style 2ᵉ capture en mode Dooz) ---------- */
+    /* ---------- ÉCRAN CRÉER UNE STORY ---------- */
     const storyCreatorScreen = document.getElementById("storyCreatorScreen");
     const storyCreatorBottomBar = document.getElementById("storyCreatorBottomBar");
     const scMultiToggleBtn = document.getElementById("scMultiToggleBtn");
 
     function collectGalleryImages() {
-      const seen = new Set();
-      const list = [];
+      const seen = new Set(), list = [];
       const add = (src) => { if (src && !seen.has(src)) { seen.add(src); list.push(src); } };
       camShots.forEach(add);
       salonPosts.forEach(p => { if (p.imageUrl) add(p.imageUrl); });
-      allStatuses.forEach(s => {
-        if (Array.isArray(s.images)) s.images.forEach(add);
-        if (s.imageUrl) add(s.imageUrl);
-      });
+      allStatuses.forEach(s => { if (Array.isArray(s.images)) s.images.forEach(add); if (s.imageUrl) add(s.imageUrl); });
       if (myProfile.coverUrl) add(myProfile.coverUrl);
       if (myProfile.photoUrl) add(myProfile.photoUrl);
       return list;
     }
-
     function renderStoryCreatorGrid() {
-      const grid = document.getElementById("storyCreatorGrid");
-      const imgs = collectGalleryImages();
-      if (!imgs.length) {
-        grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;text-align:center;padding:32px 16px;">Aucune image en cache. Utilisez <strong>Importer</strong> ou <strong>Caméra</strong> pour ajouter une photo.</div>`;
-        storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0);
-        return;
-      }
-      grid.innerHTML = imgs.map((src, idx) => {
-        const selIdx = scSelectedImages.indexOf(src);
-        const isSel = selIdx !== -1;
-        return `<div class="sc-tile ${isSel ? "selected" : ""}" data-sc-idx="${idx}">${isSel ? `<span class="sc-tile-badge">${selIdx + 1}</span>` : ""}<img src="${src}" alt="Galerie" /></div>`;
-      }).join("");
-
+      const grid = document.getElementById("storyCreatorGrid"), imgs = collectGalleryImages();
+      if (!imgs.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;text-align:center;padding:32px 16px;">Aucune image en cache. Utilisez <strong>Importer</strong> ou <strong>Caméra</strong>.</div>`; storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0); return; }
+      grid.innerHTML = imgs.map((src, idx) => { const selIdx = scSelectedImages.indexOf(src), isSel = selIdx !== -1; return `<div class="sc-tile ${isSel ? "selected" : ""}" data-sc-idx="${idx}">${isSel ? `<span class="sc-tile-badge">${selIdx + 1}</span>` : ""}<img src="${src}" alt="Galerie" /></div>`; }).join("");
       grid.querySelectorAll(".sc-tile").forEach(tile => {
         const src = imgs[Number(tile.dataset.scIdx)];
-        let pressTimer = null;
-        let longPressed = false;
-        tile.addEventListener("pointerdown", () => {
-          longPressed = false;
-          pressTimer = setTimeout(async () => {
-            longPressed = true;
-            await publishStatus({ text: "", images: [src] });
-            closeStoryCreator();
-            alert("Story publiée.");
-          }, 550);
-        });
-        tile.addEventListener("pointerup", async () => {
-          clearTimeout(pressTimer);
-          if (longPressed) return;
-          if (scMultiMode) {
-            const pos = scSelectedImages.indexOf(src);
-            if (pos !== -1) scSelectedImages.splice(pos, 1);
-            else scSelectedImages.push(src);
-            renderStoryCreatorGrid();
-          } else {
-            pendingStatusImages = [src];
-            closeStoryCreator();
-            openStatusComposer("");
-          }
-        });
+        let pressTimer = null, longPressed = false;
+        tile.addEventListener("pointerdown", () => { longPressed = false; pressTimer = setTimeout(async () => { longPressed = true; await publishStatus({ text: "", images: [src] }); closeStoryCreator(); alert("Story publiée."); }, 550); });
+        tile.addEventListener("pointerup", () => { clearTimeout(pressTimer); if (longPressed) return; if (scMultiMode) { const pos = scSelectedImages.indexOf(src); if (pos !== -1) scSelectedImages.splice(pos, 1); else scSelectedImages.push(src); renderStoryCreatorGrid(); } else { pendingStatusImages = [src]; closeStoryCreator(); openStatusComposer(""); } });
         tile.addEventListener("pointercancel", () => clearTimeout(pressTimer));
         tile.addEventListener("pointerleave", () => clearTimeout(pressTimer));
       });
-
       storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0);
     }
-
-    function openStoryCreator() {
-      scMultiMode = false;
-      scSelectedImages = [];
-      scMultiToggleBtn.classList.remove("active");
-      document.getElementById("storyCreatorCaption").value = "";
-      renderStoryCreatorGrid();
-      storyCreatorScreen.classList.add("open");
-    }
-    function closeStoryCreator() {
-      storyCreatorScreen.classList.remove("open");
-    }
-
+    function openStoryCreator() { scMultiMode = false; scSelectedImages = []; scMultiToggleBtn.classList.remove("active"); document.getElementById("storyCreatorCaption").value = ""; renderStoryCreatorGrid(); storyCreatorScreen.classList.add("open"); }
+    function closeStoryCreator() { storyCreatorScreen.classList.remove("open"); }
     document.getElementById("closeStoryCreatorBtn").onclick = closeStoryCreator;
     document.getElementById("scTextBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); };
     document.getElementById("scMusicBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer("♫ "); };
     document.getElementById("scCollageBtn").onclick = () => { scMultiMode = true; scMultiToggleBtn.classList.add("active"); renderStoryCreatorGrid(); };
     document.getElementById("scUploadBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); statusFilesInput.click(); };
     document.getElementById("storyCreatorCamBtn").onclick = () => { closeStoryCreator(); statusComposerMode = true; pendingStatusImages = []; openCameraModal(); };
-    scMultiToggleBtn.onclick = () => {
-      scMultiMode = !scMultiMode;
-      scMultiToggleBtn.classList.toggle("active", scMultiMode);
-      if (!scMultiMode) scSelectedImages = [];
-      renderStoryCreatorGrid();
-    };
-    document.getElementById("storyCreatorPublishBtn").onclick = async () => {
-      if (!scSelectedImages.length) return;
-      const cap = document.getElementById("storyCreatorCaption").value.trim();
-      await publishStatus({ text: cap, images: [...scSelectedImages] });
-      closeStoryCreator();
-    };
+    scMultiToggleBtn.onclick = () => { scMultiMode = !scMultiMode; scMultiToggleBtn.classList.toggle("active", scMultiMode); if (!scMultiMode) scSelectedImages = []; renderStoryCreatorGrid(); };
+    document.getElementById("storyCreatorPublishBtn").onclick = async () => { if (!scSelectedImages.length) return; await publishStatus({ text: document.getElementById("storyCreatorCaption").value.trim(), images: [...scSelectedImages] }); closeStoryCreator(); };
 
-    /* ---------- PROFIL PAGE (style Dooz) ---------- */
+    /* ---------- PROFIL PAGE (MON PROFIL + MODE VISITEUR) ---------- */
     const profileModal = document.getElementById("profileModal"), profilePhotoFile = document.getElementById("profilePhotoFile"), profileCoverFile = document.getElementById("profileCoverFile");
+
+    window.openUserProfile = function(phoneKey) {
+      const canon = canonicalPhone(phoneKey);
+      if (!canon) return;
+      viewingProfilePhone = canon === currentPhoneKey ? "" : canon;
+      activeProfileFilter = "all";
+      document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all"));
+      document.querySelector('.nav-btn[data-tab="profile"]')?.click();
+      renderProfilePage();
+    };
+    document.getElementById("backToMyProfileBtn").onclick = () => {
+      viewingProfilePhone = "";
+      activeProfileFilter = "all";
+      document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all"));
+      renderProfilePage();
+    };
+    document.getElementById("visitorFollowBtn").onclick = async () => {
+      if (viewingProfilePhone) { await window.toggleFollow(viewingProfilePhone); renderProfilePage(); }
+    };
+    document.getElementById("visitorMessageBtn").onclick = () => {
+      if (viewingProfilePhone) window.startChatWith(viewingProfilePhone);
+    };
 
     function updateProfileModalPreview() {
       const img = document.getElementById("profilePreviewImg"), fb = document.getElementById("profilePreviewFallback");
-      const name = getLabelOrPhone(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
+      const name = getProfileName(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
       if (profileDraftPhoto) { img.src = profileDraftPhoto; img.style.display = "block"; fb.style.display = "none"; }
       else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
     }
-
     function openProfileEditor() {
-      profileDraftPhoto = myProfile.photoUrl || "";
-      profileDraftCover = myProfile.coverUrl || "";
-      document.getElementById("profileNameInput").value = getLabelOrPhone(myProfile.displayName, currentPhoneKey);
+      profileDraftPhoto = myProfile.photoUrl || ""; profileDraftCover = myProfile.coverUrl || "";
+      document.getElementById("profileNameInput").value = getProfileName(myProfile.displayName, currentPhoneKey);
       document.getElementById("profileBioInput").value = myProfile.bio || "";
       document.getElementById("profileCityInput").value = myProfile.city || "Abidjan, Côte d'Ivoire";
       document.getElementById("profileBirthdayInput").value = myProfile.birthday || "Non spécifié";
@@ -1443,45 +1318,29 @@
       document.getElementById("profileCompanyInput").value = myProfile.company || "Vandooz";
       document.getElementById("profileRoleInput").value = myProfile.role || "";
       document.getElementById("profileLinkInput").value = myProfile.link || "https://www.vandooz.online";
-      updateProfileModalPreview();
-      profileModal.classList.add("open");
+      updateProfileModalPreview(); profileModal.classList.add("open");
     }
-
     document.getElementById("openProfileBtn").onclick = openProfileEditor;
     document.getElementById("editInfosQuickBtn").onclick = openProfileEditor;
-    document.getElementById("quickAvatarBtn").onclick = () => { profileDraftPhoto = myProfile.photoUrl || ""; profilePhotoFile.click(); };
-    document.getElementById("pickCoverBtn").onclick = () => profileCoverFile.click();
+    document.getElementById("quickAvatarBtn").onclick = () => { if (viewingProfilePhone) return; profileDraftPhoto = myProfile.photoUrl || ""; profilePhotoFile.click(); };
+    document.getElementById("pickCoverBtn").onclick = () => { if (viewingProfilePhone) return; profileCoverFile.click(); };
     document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
     document.getElementById("pickProfilePhotoBtn").onclick = () => profilePhotoFile.click();
     document.getElementById("profileNewPostBtn").onclick = () => openSalonComposer(false);
 
     profilePhotoFile.onchange = () => {
-      const f = profilePhotoFile.files?.[0];
-      if (!f) return;
+      const f = profilePhotoFile.files?.[0]; if (!f) return;
       compressImageFile(f, 320, 0.72, async (d) => {
-        profileDraftPhoto = d;
-        updateProfileModalPreview();
-        if (!profileModal.classList.contains("open")) {
-          myProfile.photoUrl = d;
-          await setPresence(true, activeChatId || "");
-          renderProfilePage(); renderSalonFeed(); renderChats();
-        }
+        profileDraftPhoto = d; updateProfileModalPreview();
+        if (!profileModal.classList.contains("open")) { myProfile.photoUrl = d; await setPresence(true, activeChatId || ""); renderProfilePage(); renderSalonFeed(); renderChats(); }
       });
     };
-
     profileCoverFile.onchange = () => {
-      const f = profileCoverFile.files?.[0];
-      if (!f) return;
-      compressImageFile(f, 1000, 0.72, async (d) => {
-        myProfile.coverUrl = d;
-        profileDraftCover = d;
-        await setPresence(true, activeChatId || "");
-        renderProfilePage();
-      });
+      const f = profileCoverFile.files?.[0]; if (!f) return;
+      compressImageFile(f, 1000, 0.72, async (d) => { myProfile.coverUrl = d; profileDraftCover = d; await setPresence(true, activeChatId || ""); renderProfilePage(); });
     };
-
     document.getElementById("saveProfileBtn").onclick = async () => {
-      myProfile.displayName = getLabelOrPhone(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
+      myProfile.displayName = getProfileName(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
       myProfile.bio = document.getElementById("profileBioInput").value.trim();
       myProfile.city = document.getElementById("profileCityInput").value.trim() || "Abidjan, Côte d'Ivoire";
       myProfile.birthday = document.getElementById("profileBirthdayInput").value.trim() || "Non spécifié";
@@ -1489,41 +1348,36 @@
       myProfile.company = document.getElementById("profileCompanyInput").value.trim() || "Vandooz";
       myProfile.role = document.getElementById("profileRoleInput").value.trim();
       myProfile.link = document.getElementById("profileLinkInput").value.trim() || "https://www.vandooz.online";
-      myProfile.photoUrl = profileDraftPhoto;
-      myProfile.coverUrl = profileDraftCover || myProfile.coverUrl || "";
+      myProfile.photoUrl = profileDraftPhoto; myProfile.coverUrl = profileDraftCover || myProfile.coverUrl || "";
       await setPresence(true, activeChatId || "");
       profileModal.classList.remove("open");
       renderProfilePage(); renderSalonFeed(); renderChats(); updateActiveChatHeader();
     };
-
-    document.getElementById("profileAddStoryBtn").onclick = () => {
-      statusComposerMode = true;
-      openStoryCreator();
-    };
+    document.getElementById("profileAddStoryBtn").onclick = () => { statusComposerMode = true; openStoryCreator(); };
 
     document.querySelectorAll(".profile-filter-btn").forEach(btn => {
-      btn.onclick = () => {
-        activeProfileFilter = btn.dataset.pfilter;
-        document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn));
-        renderProfilePage();
-      };
+      btn.onclick = () => { activeProfileFilter = btn.dataset.pfilter; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn)); renderProfilePage(); };
     });
 
-    window.sharePost = function(postId) {
-      const p = salonPosts.find(x => x.id === postId);
-      if (!p) return;
-      const shareText = `${p.authorName || "Dooz"} : ${p.text || p.link || ""}`.trim();
+    window.sharePost = async function(postId) {
+      const p = salonPosts.find(x => x.id === postId); if (!p) return;
+      p.sharesCount = (Number(p.sharesCount) || 0) + 1;
+      renderSalonFeed(); renderProfilePage();
+      const shareText = `${getProfileName(p.authorName, p.authorPhone)} : ${p.text || p.link || ""}`.trim();
       if (navigator.share) navigator.share({ title: "Dooz", text: shareText, url: p.link || undefined }).catch(() => {});
-      else { navigator.clipboard?.writeText(shareText); alert("Publication copiée pour partage."); }
+      else navigator.clipboard?.writeText(shareText).catch(() => {});
+      if (!useSalonLocalFallback && !String(postId).startsWith("local_")) {
+        try { await updateDoc(doc(db, "dooz_salon_posts", postId), { sharesCount: p.sharesCount }); } catch (_) {}
+      } else saveSalonLocal();
     };
 
     function renderPostCardHtml(p, compactProfile = false) {
-      const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey), comments = Array.isArray(p.comments) ? p.comments : [];
+      const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey);
+      const comments = Array.isArray(p.comments) ? p.comments : [], shares = Number(p.sharesCount) || 0;
       const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone);
-      const authorName = getLabelOrPhone(p.authorName || authorInfo.name, authorPhone);
+      const authorName = getProfileName(authorInfo.name || p.authorName, authorPhone);
       const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
-      const following = Array.isArray(myProfile.following) ? myProfile.following : [];
-      const isFollowing = following.includes(authorPhone), isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
+      const isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
       const commentBoxId = compactProfile ? `pcomments-${p.id}` : `comments-${p.id}`;
       const inputBoxId = compactProfile ? `pcinput-${p.id}` : `cinput-${p.id}`;
       return `
@@ -1533,7 +1387,6 @@
             <div style="flex:1;min-width:0;">
               <div class="salon-author-row">
                 <span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>
-                ${!isOwner && !compactProfile ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}
                 ${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}
               </div>
               <div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div>
@@ -1543,14 +1396,12 @@
           ${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}
           ${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication" />` : ""}
           <div class="${compactProfile ? "profile-post-foot-bar" : "salon-actions"}">
-            <button class="salon-act-btn ${liked ? "liked" : ""}" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">👍 J'aime (${likes.length})</button>
-            <button class="salon-act-btn" onclick="window.toggleCommentsBox('${escapeHtml(commentBoxId)}')">💬 Commenter (${comments.length})</button>
-            ${compactProfile
-              ? `<button class="salon-act-btn" onclick="window.sharePost('${escapeHtml(p.id)}')">↪ Partager</button>`
-              : `<button class="salon-act-btn" onclick="window.startChatWith('${escapeHtml(authorPhone)}')">Discuter</button>`}
+            <button class="salon-act-btn ${liked ? "liked" : ""}" title="J'aime" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">👍 <span>${likes.length}</span></button>
+            <button class="salon-act-btn" title="Commentaires" onclick="window.toggleCommentsBox('${escapeHtml(commentBoxId)}')">💬 <span>${comments.length}</span></button>
+            <button class="salon-act-btn" title="Partager" onclick="window.sharePost('${escapeHtml(p.id)}')">↪ <span>${shares}</span></button>
           </div>
           <div class="salon-comments" id="${escapeHtml(commentBoxId)}">
-            ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getLabelOrPhone(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
+            ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getProfileName(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
             <div class="salon-comment-form">
               <input type="text" id="${escapeHtml(inputBoxId)}" placeholder="Écrire un commentaire" />
               <button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}', '${escapeHtml(inputBoxId)}', '${escapeHtml(commentBoxId)}')">Envoyer</button>
@@ -1561,297 +1412,172 @@
     }
 
     function renderProfilePage() {
-      const info = getUserInfo(currentPhoneKey);
-      const name = getLabelOrPhone(myProfile.displayName || info.name, currentPhoneKey);
+      const targetPhone = viewingProfilePhone || currentPhoneKey;
+      const isVisitor = Boolean(viewingProfilePhone && viewingProfilePhone !== currentPhoneKey);
+      const info = getUserInfo(targetPhone);
+      const name = info.name;
+
+      const banner = document.getElementById("visitorBanner");
+      banner.classList.toggle("open", isVisitor);
+      if (isVisitor) document.getElementById("visitorBannerText").textContent = `Profil de ${name} • Mode visiteur`;
+
+      document.getElementById("profileCoverBtn").style.display = isVisitor ? "none" : "grid";
+      document.getElementById("profileAvatarcam")?.remove;
+      document.getElementById("quickAvatarBtn").style.display = isVisitor ? "none" : "grid";
+      document.getElementById("editInfosQuickBtn").style.display = isVisitor ? "none" : "inline";
+      document.getElementById("profileNewPostBtn").style.display = isVisitor ? "none" : "inline";
+      document.getElementById("profileOwnerCtas").style.display = isVisitor ? "none" : "flex";
+      document.getElementById("profileVisitorCtas").style.display = isVisitor ? "flex" : "none";
+
+      if (isVisitor) {
+        const isFollowing = (myProfile.following || []).includes(targetPhone);
+        const fBtn = document.getElementById("visitorFollowBtn");
+        fBtn.textContent = isFollowing ? "Suivi ✓" : "Suivre";
+      }
+
       const coverImg = document.getElementById("profileCoverImg");
-      if (myProfile.coverUrl) { coverImg.src = myProfile.coverUrl; coverImg.style.display = "block"; }
+      if (info.coverUrl) { coverImg.src = info.coverUrl; coverImg.style.display = "block"; }
       else { coverImg.style.display = "none"; }
 
       const mainAv = document.getElementById("profileMainAvatar");
-      if (myProfile.photoUrl) mainAv.innerHTML = `<img src="${myProfile.photoUrl}" alt="" />`;
+      if (info.photoUrl) mainAv.innerHTML = `<img src="${info.photoUrl}" alt="" />`;
       else mainAv.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase() || "D";
 
       document.getElementById("profilePageName").textContent = name;
-      document.getElementById("profileFollowersNum").textContent = getFollowersCount(currentPhoneKey);
-      document.getElementById("profileFollowingNum").textContent = (myProfile.following || []).length;
-      document.getElementById("profilePageBio").textContent = myProfile.bio || "Membre de la communauté Dooz.";
-      document.getElementById("profilePageCity").textContent = `📍 ${myProfile.city || "Abidjan, Côte d'Ivoire"}`;
-      document.getElementById("profilePageOrg").textContent = `• ${myProfile.company || "Vandooz"}`;
+      document.getElementById("profileFollowersNum").textContent = getFollowersCount(targetPhone);
+      document.getElementById("profileFollowingNum").textContent = info.following.length;
+      document.getElementById("profilePageBio").textContent = info.bio || "Membre de la communauté Dooz.";
+      document.getElementById("profilePageCity").textContent = `📍 ${info.city || "Abidjan, Côte d'Ivoire"}`;
+      document.getElementById("profilePageOrg").textContent = `• ${info.company || "Vandooz"}`;
 
-      document.getElementById("infoCityText").textContent = myProfile.city || "Abidjan, Côte d'Ivoire";
-      document.getElementById("infoBirthdayText").textContent = myProfile.birthday || "Non spécifié";
-      document.getElementById("infoPhoneText").textContent = formatPhoneDisplay(currentPhoneKey) || "—";
-      document.getElementById("infoLangText").textContent = myProfile.languages || "Français";
-      document.getElementById("expCompanyText").textContent = myProfile.company || "Vandooz";
-      document.getElementById("expRoleText").textContent = myProfile.role || "Membre Dooz";
+      document.getElementById("infoCityText").textContent = info.city || "Abidjan, Côte d'Ivoire";
+      document.getElementById("infoBirthdayText").textContent = info.birthday || "Non spécifié";
+      document.getElementById("infoPhoneText").textContent = isVisitor ? "Masqué" : (formatPhoneDisplay(targetPhone) || "—");
+      document.getElementById("infoLangText").textContent = info.languages || "Français";
+      document.getElementById("expCompanyText").textContent = info.company || "Vandooz";
+      document.getElementById("expRoleText").textContent = info.role || "Membre Dooz";
 
       const linkEl = document.getElementById("infoLinkText");
-      const safeUrl = /^https?:\/\//i.test(myProfile.link || "") ? myProfile.link : "https://www.vandooz.online";
-      linkEl.href = safeUrl;
-      linkEl.textContent = safeUrl;
+      const safeUrl = /^https?:\/\//i.test(info.link || "") ? info.link : "https://www.vandooz.online";
+      linkEl.href = safeUrl; linkEl.textContent = safeUrl;
 
-      const contacts = [...getAllowedStoryPhones()];
+      const contacts = isVisitor ? [...info.following] : [...getAllowedStoryPhones()];
       document.getElementById("profileFriendsCount").textContent = contacts.length;
       const friendsGrid = document.getElementById("profileFriendsGrid");
-      if (!contacts.length) {
-        friendsGrid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:6px 0;">Aucun contact pour le moment.</div>`;
-      } else {
-        friendsGrid.innerHTML = contacts.slice(0, 8).map(p => {
-          const ci = getUserInfo(p);
-          return `<div class="profile-friend-card" onclick="window.openUserProfile('${escapeHtml(p)}')">${renderAvatarHtml(ci, p, "width:56px;height:56px;")}<span class="profile-friend-name">${escapeHtml(ci.name)}</span></div>`;
-        }).join("");
-      }
+      friendsGrid.innerHTML = contacts.length
+        ? contacts.slice(0, 8).map(p => { const ci = getUserInfo(p); return `<div class="profile-friend-card" onclick="window.openUserProfile('${escapeHtml(p)}')">${renderAvatarHtml(ci, p, "width:56px;height:56px;")}<span class="profile-friend-name">${escapeHtml(ci.name)}</span></div>`; }).join("")
+        : `<div class="empty-block" style="grid-column:1/-1;padding:6px 0;">Aucun contact pour le moment.</div>`;
 
-      const myPosts = salonPosts.filter(p => canonicalPhone(p.authorPhone) === currentPhoneKey);
+      const userPosts = salonPosts.filter(p => canonicalPhone(p.authorPhone) === targetPhone);
       const myPostsBox = document.getElementById("profileMyPostsList");
-      if (myPostsBox) {
-        myPostsBox.innerHTML = myPosts.length
-          ? myPosts.map(p => renderPostCardHtml(p, true)).join("")
-          : `<div class="empty-block">Aucune publication pour le moment.</div>`;
-      }
+      if (myPostsBox) myPostsBox.innerHTML = userPosts.length ? userPosts.map(p => renderPostCardHtml(p, true)).join("") : `<div class="empty-block">Aucune publication pour le moment.</div>`;
 
-      const tabAll = document.getElementById("profileTabAll");
-      const tabPhotos = document.getElementById("profileTabPhotos");
-      const tabStories = document.getElementById("profileTabStories");
+      const tabAll = document.getElementById("profileTabAll"), tabPhotos = document.getElementById("profileTabPhotos"), tabStories = document.getElementById("profileTabStories");
       tabAll.style.display = activeProfileFilter === "all" ? "block" : "none";
       tabPhotos.style.display = activeProfileFilter === "photos" ? "grid" : "none";
       tabStories.style.display = activeProfileFilter === "stories" ? "block" : "none";
 
       if (activeProfileFilter === "photos") {
-        const myPostsImgs = myPosts.filter(p => p.imageUrl).map(p => p.imageUrl);
-        tabPhotos.innerHTML = myPostsImgs.length
-          ? myPostsImgs.map(src => `<div class="profile-media-tile"><img src="${src}" alt="Photo" /></div>`).join("")
-          : `<div class="empty-block" style="grid-column:1/-1;">Aucune photo publiée.</div>`;
+        const imgs = userPosts.filter(p => p.imageUrl).map(p => p.imageUrl);
+        tabPhotos.innerHTML = imgs.length ? imgs.map(src => `<div class="profile-media-tile"><img src="${src}" alt="Photo" /></div>`).join("") : `<div class="empty-block" style="grid-column:1/-1;">Aucune photo publiée.</div>`;
       }
-
       if (activeProfileFilter === "stories") {
-        const mine = allStatuses.filter(s => canonicalPhone(s.authorPhone) === currentPhoneKey);
-        tabStories.innerHTML = mine.length
-          ? mine.map(s => `<div class="chat-item" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(info, currentPhoneKey)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="chat-name">${escapeHtml(s.text || "Story photo")}</div><div class="chat-time">${escapeHtml(s.time || "")}</div></div></div>`).join("")
-          : `<div class="empty-block">Aucune story active.</div>`;
+        const mine = allStatuses.filter(s => canonicalPhone(s.authorPhone) === targetPhone);
+        tabStories.innerHTML = mine.length ? mine.map(s => `<div class="chat-item" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(info, targetPhone)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="chat-name">${escapeHtml(s.text || "Story photo")}</div><div class="chat-time">${escapeHtml(s.time || "")}</div></div></div>`).join("") : `<div class="empty-block">Aucune story active.</div>`;
       }
     }
-
-    /* ---------- VISITER PROFIL ---------- */
-    const userProfileModal = document.getElementById("userProfileModal");
-    window.openUserProfile = function(phoneKey) {
-      if (!phoneKey) return; visitingPhone = canonicalPhone(phoneKey);
-      const info = getUserInfo(visitingPhone), img = document.getElementById("visitAvatarImg"), fb = document.getElementById("visitAvatarFallback");
-      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
-      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
-      document.getElementById("visitName").textContent = info.name;
-      document.getElementById("visitStatus").textContent = info.online ? "En ligne" : "Hors ligne";
-      document.getElementById("visitBio").textContent = info.bio;
-      document.getElementById("visitFollowersCount").textContent = getFollowersCount(visitingPhone);
-      document.getElementById("visitFollowingCount").textContent = info.following.length;
-      const btn = document.getElementById("visitFollowBtn");
-      btn.style.display = visitingPhone === currentPhoneKey ? "none" : "block";
-      btn.textContent = (myProfile.following || []).includes(visitingPhone) ? "Suivi" : "Suivre";
-      userProfileModal.classList.add("open");
-    };
-    document.getElementById("closeVisitBtn").onclick = () => userProfileModal.classList.remove("open");
-    document.getElementById("visitFollowBtn").onclick = async () => { await window.toggleFollow(visitingPhone); window.openUserProfile(visitingPhone); };
 
     /* ---------- STORIES / STATUTS ---------- */
-    const statusComposerModal = document.getElementById("statusComposerModal");
-    const statusFilesInput = document.getElementById("statusFilesInput");
-
+    const statusComposerModal = document.getElementById("statusComposerModal"), statusFilesInput = document.getElementById("statusFilesInput");
     function loadStatusLocal() { try { allStatuses = JSON.parse(localStorage.getItem(STATUS_LOCAL_KEY) || "[]"); } catch (_) { allStatuses = []; } renderSalonStories(); renderProfilePage(); }
     function saveStatusLocal() { try { localStorage.setItem(STATUS_LOCAL_KEY, JSON.stringify(allStatuses.slice(0, 40))); } catch (_) {} }
-    function listenStatuses() {
-      if (unsubStatuses) unsubStatuses();
-      unsubStatuses = onSnapshot(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
-        useStatusLocalFallback = false;
-        allStatuses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderSalonStories(); renderProfilePage();
-      }, () => { useStatusLocalFallback = true; loadStatusLocal(); });
-    }
-
-    function renderStatusComposerGrid() {
-      const grid = document.getElementById("statusThumbsGrid");
-      if (!pendingStatusImages.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (story texte possible).</div>`; return; }
-      grid.innerHTML = pendingStatusImages.map((src, i) => `<div class="status-thumb-wrap"><img src="${src}" alt="Photo ${i + 1}" /><button class="status-thumb-del" type="button" onclick="window.removeStatusPhoto(${i})">✕</button></div>`).join("");
-    }
+    function listenStatuses() { if (unsubStatuses) unsubStatuses(); unsubStatuses = onSnapshot(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(50)), (snap) => { useStatusLocalFallback = false; allStatuses = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonStories(); renderProfilePage(); }, () => { useStatusLocalFallback = true; loadStatusLocal(); }); }
+    function renderStatusComposerGrid() { const grid = document.getElementById("statusThumbsGrid"); if (!pendingStatusImages.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (story texte possible).</div>`; return; } grid.innerHTML = pendingStatusImages.map((src, i) => `<div class="status-thumb-wrap"><img src="${src}" alt="Photo ${i + 1}" /><button class="status-thumb-del" type="button" onclick="window.removeStatusPhoto(${i})">✕</button></div>`).join(""); }
     window.removeStatusPhoto = (index) => { pendingStatusImages.splice(index, 1); renderStatusComposerGrid(); };
     function openStatusComposer(initialText = "") { document.getElementById("statusCaptionInput").value = initialText; renderStatusComposerGrid(); statusComposerModal.classList.add("open"); }
     document.getElementById("statusAddMoreBtn").onclick = () => statusFilesInput.click();
     document.getElementById("statusClearAllBtn").onclick = () => { pendingStatusImages = []; renderStatusComposerGrid(); };
     document.getElementById("cancelStatusBtn").onclick = () => { statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open"); };
-    statusFilesInput.onchange = () => {
-      [...(statusFilesInput.files || [])].forEach(f => {
-        if (!f.type.startsWith("image/")) return;
-        compressImageFile(f, 900, 0.72, (dataUrl) => { pendingStatusImages.push(dataUrl); renderStatusComposerGrid(); });
-      });
-      statusFilesInput.value = "";
-    };
+    statusFilesInput.onchange = () => { [...(statusFilesInput.files || [])].forEach(f => { if (f.type.startsWith("image/")) compressImageFile(f, 900, 0.72, (d) => { pendingStatusImages.push(d); renderStatusComposerGrid(); }); }); statusFilesInput.value = ""; };
     async function publishStatus({ text = "", images = [] }) {
-      const cleanText = text.trim();
-      if (!cleanText && !images.length) return;
+      const cleanText = text.trim(); if (!cleanText && !images.length) return;
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const payload = {
-        authorPhone: currentPhoneKey,
-        authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
-        authorPhoto: myProfile.photoUrl || "",
-        text: cleanText, images, imageUrl: images[0] || "", time, createdAt: serverTimestamp()
-      };
-      try { await addDoc(collection(db, "dooz_statuses"), payload); }
-      catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
+      const payload = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: cleanText, images, imageUrl: images[0] || "", time, createdAt: serverTimestamp() };
+      try { await addDoc(collection(db, "dooz_statuses"), payload); } catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
     }
-    document.getElementById("publishStatusBtn").onclick = async () => {
-      const text = document.getElementById("statusCaptionInput").value.trim();
-      if (!text && !pendingStatusImages.length) return;
-      await publishStatus({ text, images: [...pendingStatusImages] });
-      statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open");
-    };
+    document.getElementById("publishStatusBtn").onclick = async () => { const text = document.getElementById("statusCaptionInput").value.trim(); if (!text && !pendingStatusImages.length) return; await publishStatus({ text, images: [...pendingStatusImages] }); statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open"); };
 
     const statusViewer = document.getElementById("statusViewer");
     function renderViewerSlide() {
       if (!viewingStatus) return;
       const imgs = Array.isArray(viewingStatus.images) && viewingStatus.images.length ? viewingStatus.images : (viewingStatus.imageUrl ? [viewingStatus.imageUrl] : []);
-      if (imgs.length) {
-        svIndex = Math.max(0, Math.min(svIndex, imgs.length - 1));
-        const nav = imgs.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${imgs.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : "";
-        document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Story" />${nav}</div>`;
-        document.getElementById("svCaption").textContent = viewingStatus.text || "";
-      } else {
-        document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`;
-        document.getElementById("svCaption").textContent = "";
-      }
+      if (imgs.length) { svIndex = Math.max(0, Math.min(svIndex, imgs.length - 1)); const nav = imgs.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${imgs.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : ""; document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Story" />${nav}</div>`; document.getElementById("svCaption").textContent = viewingStatus.text || ""; }
+      else { document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`; document.getElementById("svCaption").textContent = ""; }
     }
     window.stepStatusSlide = (d) => { svIndex += d; renderViewerSlide(); };
     window.openStatusViewer = function(statusId) {
       const s = allStatuses.find(x => x.id === statusId); if (!s) return;
-      viewingStatus = s; svIndex = 0;
-      const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen);
+      viewingStatus = s; svIndex = 0; const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen);
       renderSalonStories(); renderProfilePage();
-      const canon = canonicalPhone(s.authorPhone);
-      const info = getUserInfo(canon);
-      const authorLabel = getLabelOrPhone(s.authorName || info.name, canon);
+      const canon = canonicalPhone(s.authorPhone), info = getUserInfo(canon), authorLabel = getProfileName(info.name || s.authorName, canon);
       document.getElementById("svAvatar").innerHTML = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, canon);
-      document.getElementById("svName").textContent = authorLabel;
-      document.getElementById("svTime").textContent = s.time || "";
+      document.getElementById("svName").textContent = authorLabel; document.getElementById("svTime").textContent = s.time || "";
       document.getElementById("svDeleteBtn").style.display = canon === currentPhoneKey ? "grid" : "none";
       renderViewerSlide(); statusViewer.classList.add("open");
     };
     document.getElementById("svCloseBtn").onclick = () => { viewingStatus = null; statusViewer.classList.remove("open"); };
-    document.getElementById("svDeleteBtn").onclick = async () => {
-      if (!viewingStatus || !confirm("Supprimer cette story ?")) return;
-      const id = viewingStatus.id; allStatuses = allStatuses.filter(x => x.id !== id);
-      renderSalonStories(); renderProfilePage();
-      if (useStatusLocalFallback || id.startsWith("st_")) saveStatusLocal(); else { try { await deleteDoc(doc(db, "dooz_statuses", id)); } catch (_) {} }
-      viewingStatus = null; statusViewer.classList.remove("open");
-    };
+    document.getElementById("svDeleteBtn").onclick = async () => { if (!viewingStatus || !confirm("Supprimer cette story ?")) return; const id = viewingStatus.id; allStatuses = allStatuses.filter(x => x.id !== id); renderSalonStories(); renderProfilePage(); if (useStatusLocalFallback || id.startsWith("st_")) saveStatusLocal(); else { try { await deleteDoc(doc(db, "dooz_statuses", id)); } catch (_) {} } viewingStatus = null; statusViewer.classList.remove("open"); };
 
     /* ---------- SALON ---------- */
-    const salonComposerModal = document.getElementById("salonComposerModal");
-    const salonFile = document.getElementById("salonFile"), salonPreview = document.getElementById("salonPreview"), salonClearImgBtn = document.getElementById("salonClearImgBtn");
-
-    function openSalonComposer(pickImage = false) {
-      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      salonComposerModal.classList.add("open");
-      if (pickImage) salonFile.click();
-    }
+    const salonComposerModal = document.getElementById("salonComposerModal"), salonFile = document.getElementById("salonFile"), salonPreview = document.getElementById("salonPreview"), salonClearImgBtn = document.getElementById("salonClearImgBtn");
+    function openSalonComposer(pickImage = false) { if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; } salonComposerModal.classList.add("open"); if (pickImage) salonFile.click(); }
     document.getElementById("openSalonComposerBtn").onclick = () => openSalonComposer(false);
     document.getElementById("salonTopImgBtn").onclick = () => openSalonComposer(true);
-    document.getElementById("salonTopAvatar").onclick = () => {
-      document.querySelector('.nav-btn[data-tab="profile"]')?.click();
-    };
+    document.getElementById("salonTopAvatar").onclick = () => window.openUserProfile(currentPhoneKey);
     document.getElementById("cancelSalonModalBtn").onclick = () => salonComposerModal.classList.remove("open");
     salonComposerModal.onclick = (e) => { if (e.target === salonComposerModal) salonComposerModal.classList.remove("open"); };
-
     document.getElementById("salonPickImgBtn").onclick = () => salonFile.click();
     salonClearImgBtn.onclick = () => { draftImageDataUrl = ""; salonFile.value = ""; salonPreview.style.display = "none"; salonClearImgBtn.style.display = "none"; };
     salonFile.onchange = () => { const f = salonFile.files?.[0]; if (f) compressImageFile(f, 900, 0.72, (d) => { draftImageDataUrl = d; salonPreview.src = d; salonPreview.style.display = "block"; salonClearImgBtn.style.display = "inline-block"; }); };
 
     function getAllowedStoryPhones() {
       const allowed = new Set();
-      (Array.isArray(myProfile.following) ? myProfile.following : []).forEach(p => {
-        const c = canonicalPhone(p); if (c) allowed.add(c);
-      });
-      allChats.forEach(c => {
-        (c.participants || []).forEach(p => {
-          const cp = canonicalPhone(p);
-          if (cp && cp !== currentPhoneKey) allowed.add(cp);
-        });
-      });
+      (Array.isArray(myProfile.following) ? myProfile.following : []).forEach(p => { const c = canonicalPhone(p); if (c) allowed.add(c); });
+      allChats.forEach(c => { (c.participants || []).forEach(p => { const cp = canonicalPhone(p); if (cp && cp !== currentPhoneKey) allowed.add(cp); }); });
       return allowed;
     }
-
     function renderSalonStories() {
-      const row = document.getElementById("salonStoriesRow");
-      const topAv = document.getElementById("salonTopAvatar");
+      const row = document.getElementById("salonStoriesRow"), topAv = document.getElementById("salonTopAvatar");
       if (topAv) topAv.innerHTML = renderAvatarHtml(getUserInfo(currentPhoneKey), currentPhoneKey);
       if (!row) return;
-
-      const myInfo = getUserInfo(currentPhoneKey);
-      const allowed = getAllowedStoryPhones();
-      const seen = getSet(SEEN_STATUS_KEY);
-
-      const createTopHtml = myInfo.photoUrl
-        ? `<img src="${myInfo.photoUrl}" alt="" />`
-        : renderAvatarHtml(myInfo, currentPhoneKey, "width:56px;height:56px;font-size:20px;");
-
-      let html = `
-        <div class="story-card story-create-card" id="createStoryCardBtn">
-          <div class="story-create-top">${createTopHtml}</div>
-          <div class="story-create-bottom">
-            <span class="story-create-plus">+</span>
-            <span class="story-create-label">Créer une story</span>
-          </div>
-        </div>
-      `;
-
+      const myInfo = getUserInfo(currentPhoneKey), allowed = getAllowedStoryPhones(), seen = getSet(SEEN_STATUS_KEY);
+      const createTopHtml = myInfo.photoUrl ? `<img src="${myInfo.photoUrl}" alt="" />` : renderAvatarHtml(myInfo, currentPhoneKey, "width:56px;height:56px;font-size:20px;");
+      let html = `<div class="story-card story-create-card" id="createStoryCardBtn"><div class="story-create-top">${createTopHtml}</div><div class="story-create-bottom"><span class="story-create-plus">+</span><span class="story-create-label">Créer une story</span></div></div>`;
       const byAuthor = new Map();
-      allStatuses.forEach(s => {
-        const canon = canonicalPhone(s.authorPhone);
-        if (!canon) return;
-        if (canon !== currentPhoneKey && !allowed.has(canon)) return;
-        if (!byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon });
-      });
-
+      allStatuses.forEach(s => { const canon = canonicalPhone(s.authorPhone); if (!canon) return; if (canon !== currentPhoneKey && !allowed.has(canon)) return; if (!byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon }); });
       [...byAuthor.values()].forEach(s => {
-        const info = getUserInfo(s.authorPhone);
-        const authorLabel = s.authorPhone === currentPhoneKey ? "Votre story" : getLabelOrPhone(s.authorName || info.name, s.authorPhone);
-        const imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []);
-        const isSeen = seen.has(s.id);
-        const bgHtml = imgs.length
-          ? `<img class="story-card-bg" src="${imgs[0]}" alt="" />`
-          : `<div class="story-card-text-bg">${escapeHtml(s.text || "")}</div>`;
+        const info = getUserInfo(s.authorPhone), authorLabel = s.authorPhone === currentPhoneKey ? "Votre story" : info.name;
+        const imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []), isSeen = seen.has(s.id);
+        const bgHtml = imgs.length ? `<img class="story-card-bg" src="${imgs[0]}" alt="" />` : `<div class="story-card-text-bg">${escapeHtml(s.text || "")}</div>`;
         const miniAv = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, s.authorPhone, "width:100%;height:100%;font-size:11px;");
-        html += `
-          <div class="story-card" onclick="window.openStatusViewer('${escapeHtml(s.id)}')">
-            ${bgHtml}
-            <div class="story-card-shade"></div>
-            <div class="story-card-avatar ${isSeen ? "seen" : ""}">${miniAv}</div>
-            <div class="story-card-name">${escapeHtml(authorLabel)}</div>
-          </div>
-        `;
+        html += `<div class="story-card" onclick="window.openStatusViewer('${escapeHtml(s.id)}')">${bgHtml}<div class="story-card-shade"></div><div class="story-card-avatar ${isSeen ? "seen" : ""}">${miniAv}</div><div class="story-card-name">${escapeHtml(authorLabel)}</div></div>`;
       });
-
       row.innerHTML = html;
       const createBtn = document.getElementById("createStoryCardBtn");
-      if (createBtn) createBtn.onclick = () => {
-        statusComposerMode = true;
-        openStoryCreator();
-      };
+      if (createBtn) createBtn.onclick = () => { statusComposerMode = true; openStoryCreator(); };
     }
 
     function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); renderProfilePage(); }
     function saveSalonLocal() { try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {} }
     function listenSalon() { if (unsubSalon) unsubSalon(); unsubSalon = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); renderProfilePage(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); }); }
     window.toggleFollow = async function(targetPhone) {
-      const canon = canonicalPhone(targetPhone);
-      if (!canon || canon === currentPhoneKey) return;
+      const canon = canonicalPhone(targetPhone); if (!canon || canon === currentPhoneKey) return;
       const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(canon);
       myProfile.following = exists ? list.filter(x => x !== canon) : [...list, canon];
       renderSalonFeed(); renderSalonStories(); renderProfilePage();
       if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(canon) : arrayUnion(canon) }); } catch (_) {} }
     };
-    function renderSalonFeed() {
-      const feed = document.getElementById("salonFeed"); if (!feed) return;
-      if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; }
-      feed.innerHTML = salonPosts.map(p => renderPostCardHtml(p, false)).join("");
-    }
+    function renderSalonFeed() { const feed = document.getElementById("salonFeed"); if (!feed) return; if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; } feed.innerHTML = salonPosts.map(p => renderPostCardHtml(p, false)).join(""); }
     window.openEditPost = function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; editingPostId = postId; document.getElementById("editPostText").value = p.text || ""; document.getElementById("editPostLink").value = p.link || ""; document.getElementById("editPostModal").classList.add("open"); };
     document.getElementById("cancelEditPostBtn").onclick = () => { editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
     document.getElementById("saveEditPostBtn").onclick = async () => { if (!editingPostId) return; const text = document.getElementById("editPostText").value.trim(), link = document.getElementById("editPostLink").value.trim(), p = salonPosts.find(x => x.id === editingPostId); if (p) { p.text = text; p.link = link; p.edited = true; renderSalonFeed(); renderProfilePage(); } if (useSalonLocalFallback || editingPostId.startsWith("local_")) saveSalonLocal(); else { try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {} } editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
@@ -1863,245 +1589,108 @@
       const text = document.getElementById("salonText").value.trim(), link = document.getElementById("salonLink").value.trim();
       if (!text && !draftImageDataUrl && !link) return;
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const postData = { authorPhone: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], time, createdAt: serverTimestamp() };
+      const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() };
       try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
-      document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click();
-      salonComposerModal.classList.remove("open");
+      document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click(); salonComposerModal.classList.remove("open");
     };
     window.toggleSalonLike = async function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; const likes = Array.isArray(p.likes) ? [...p.likes] : [], exists = likes.includes(currentPhoneKey); p.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {} };
     window.toggleCommentsBox = (boxId) => document.getElementById(boxId)?.classList.toggle("open");
     window.addSalonComment = async function(postId, inputId, boxId) {
       if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
       const inp = document.getElementById(inputId), text = (inp?.value || "").trim(); if (!text) return;
-      const c = { author: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), text }, p = salonPosts.find(x => x.id === postId);
+      const c = { author: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), text }, p = salonPosts.find(x => x.id === postId);
       if (p) { p.comments = [...(p.comments || []), c]; renderSalonFeed(); renderProfilePage(); document.getElementById(boxId)?.classList.add("open"); }
       if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; }
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(c) }); } catch (_) {}
     };
 
-    /* ---------- APPELS AUDIO / VIDÉO WEBRTC + SONNERIE ENTRANTE ---------- */
-    const callTypeSheet = document.getElementById("callTypeSheet");
-    const callModal = document.getElementById("callModal");
+    /* ---------- APPELS AUDIO / VIDÉO WEBRTC ---------- */
+    const callTypeSheet = document.getElementById("callTypeSheet"), callModal = document.getElementById("callModal");
     const ICE_SERVERS = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
-
-    let pc = null, currentCallDocId = null, unsubCallDoc = null;
-    let callMode = "audio", callFacing = "environment", micMuted = false, camOff = false, speakerOn = true;
-    let pendingIncomingCall = null, remoteIceQueue = [];
-
+    let pc = null, currentCallDocId = null, unsubCallDoc = null, callMode = "audio", callFacing = "environment", micMuted = false, camOff = false, speakerOn = true, pendingIncomingCall = null, remoteIceQueue = [];
     document.getElementById("openCallSheetBtn").onclick = () => callTypeSheet.classList.add("open");
     callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
     document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
     document.getElementById("sheetVideoBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("video"); };
-
     function renderCallHeader(phoneKey, mode, statusText) {
-      const canon = canonicalPhone(phoneKey);
-      const info = getUserInfo(canon);
-      document.getElementById("callModalTitle").textContent = info.name || formatPhoneDisplay(canon) || "Appel";
+      const canon = canonicalPhone(phoneKey), info = getUserInfo(canon);
+      document.getElementById("callModalTitle").textContent = info.name;
       document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel");
       const av = document.getElementById("callCenterAvatar");
       if (info.photoUrl) av.innerHTML = `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
       else av.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D";
       document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none";
     }
-
     function setupPeerConnection(docId, isCaller) {
       pc = new RTCPeerConnection(ICE_SERVERS);
       const remoteVideo = document.getElementById("remoteVideo"), remoteAudio = document.getElementById("remoteAudio");
       if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      pc.ontrack = (event) => {
-        const stream = event.streams[0] || new MediaStream([event.track]);
-        remoteAudio.srcObject = stream;
-        if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; }
-      };
+      pc.ontrack = (event) => { const stream = event.streams[0] || new MediaStream([event.track]); remoteAudio.srcObject = stream; if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; } };
       const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates");
       pc.onicecandidate = async (event) => { if (event.candidate) { try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {} } };
       const remoteIceCol = collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates");
-      onSnapshot(remoteIceCol, (snap) => {
-        snap.docChanges().forEach(async (change) => {
-          if (change.type === "added") {
-            const cand = new RTCIceCandidate(change.doc.data());
-            if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} }
-            else remoteIceQueue.push(cand);
-          }
-        });
-      });
+      onSnapshot(remoteIceCol, (snap) => { snap.docChanges().forEach(async (change) => { if (change.type === "added") { const cand = new RTCIceCandidate(change.doc.data()); if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} } else remoteIceQueue.push(cand); } }); });
     }
-
     async function startCall(mode) {
-      const target = canonicalPhone(activeOtherPhone);
-      if (!target) { alert("Ouvrez une discussion avec un contact pour appeler."); return; }
+      const target = canonicalPhone(activeOtherPhone); if (!target) { alert("Ouvrez une discussion pour appeler."); return; }
       callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = [];
       currentCallRoom = "priv_" + makeChatId(currentPhoneKey, target) + "_" + Date.now().toString(36);
-
       renderCallHeader(target, mode, "Appel…");
-      document.getElementById("incomingCallControls").style.display = "none";
-      document.getElementById("activeCallDock").style.display = "flex";
-      document.getElementById("callInviteRow").style.display = "flex";
+      document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex";
       document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid";
       document.getElementById("callPlaceholder").textContent = mode === "video" ? "Connexion vidéo…" : "Sonnerie en cours…";
       callModal.classList.add("open");
-
       const localVideo = document.getElementById("localVideo");
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false });
-        if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; }
-        else localVideo.style.display = "none";
-      } catch (_) { alert("Autorisez le micro / la caméra."); }
-
-      const callRef = await addDoc(collection(db, "dooz_calls"), {
-        roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false,
-        caller: currentPhoneKey, callee: target,
-        callerName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
-        participants: [currentPhoneKey, target].sort(), createdAt: serverTimestamp()
-      });
-      currentCallDocId = callRef.id;
-      setupPeerConnection(currentCallDocId, true);
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
-
+      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false }); if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } else localVideo.style.display = "none"; } catch (_) {}
+      const callRef = await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false, caller: currentPhoneKey, callee: target, callerName: getProfileName(myProfile.displayName, currentPhoneKey), participants: [currentPhoneKey, target].sort(), createdAt: serverTimestamp() });
+      currentCallDocId = callRef.id; setupPeerConnection(currentCallDocId, true);
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
       if (unsubCallDoc) unsubCallDoc();
-      unsubCallDoc = onSnapshot(callRef, async (snap) => {
-        const data = snap.data(); if (!data) return;
-        if (data.answer && pc && !pc.currentRemoteDescription) {
-          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-          while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} }
-          document.getElementById("callRoomLabel").textContent = "En ligne";
-          document.getElementById("callPlaceholder").textContent = "";
-        }
-        if (data.status === "ended" || data.status === "declined") cleanupCallUI();
-      });
+      unsubCallDoc = onSnapshot(callRef, async (snap) => { const data = snap.data(); if (!data) return; if (data.answer && pc && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } document.getElementById("callRoomLabel").textContent = "En ligne"; document.getElementById("callPlaceholder").textContent = ""; } if (data.status === "ended" || data.status === "declined") cleanupCallUI(); });
     }
-
     function listenIncomingCalls() {
       if (unsubIncomingCalls) unsubIncomingCalls();
-      const qCalls = query(collection(db, "dooz_calls"), where("callee", "==", currentPhoneKey), where("status", "==", "ringing"));
-      unsubIncomingCalls = onSnapshot(qCalls, (snap) => {
+      unsubIncomingCalls = onSnapshot(query(collection(db, "dooz_calls"), where("callee", "==", currentPhoneKey), where("status", "==", "ringing")), (snap) => {
         snap.docChanges().forEach((change) => {
           if (change.type === "added" && !currentCallDocId) {
-            const data = change.doc.data();
-            pendingIncomingCall = { id: change.doc.id, ...data };
-            callMode = data.type || "audio";
+            const data = change.doc.data(); pendingIncomingCall = { id: change.doc.id, ...data }; callMode = data.type || "audio";
             renderCallHeader(data.caller, callMode, callMode === "video" ? "Appel vidéo entrant…" : "Appel entrant…");
-            document.getElementById("incomingCallControls").style.display = "flex";
-            document.getElementById("activeCallDock").style.display = "none";
-            document.getElementById("callInviteRow").style.display = "none";
-            document.getElementById("callCenterAvatar").style.display = "grid";
-            document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre";
+            document.getElementById("incomingCallControls").style.display = "flex"; document.getElementById("activeCallDock").style.display = "none"; document.getElementById("callInviteRow").style.display = "none";
+            document.getElementById("callCenterAvatar").style.display = "grid"; document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre";
             callModal.classList.add("open");
           }
         });
       });
     }
-
     document.getElementById("acceptCallBtn").onclick = async () => {
-      if (!pendingIncomingCall) return;
-      const callData = pendingIncomingCall;
-      currentCallDocId = callData.id; callMode = callData.type || "audio"; remoteIceQueue = [];
-      document.getElementById("incomingCallControls").style.display = "none";
-      document.getElementById("activeCallDock").style.display = "flex";
-      document.getElementById("callInviteRow").style.display = "flex";
-      document.getElementById("callRoomLabel").textContent = "Connexion…";
-
+      if (!pendingIncomingCall) return; const callData = pendingIncomingCall; currentCallDocId = callData.id; callMode = callData.type || "audio"; remoteIceQueue = [];
+      document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex"; document.getElementById("callRoomLabel").textContent = "Connexion…";
       const localVideo = document.getElementById("localVideo");
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" ? { facingMode: callFacing } : false });
-        if (callMode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; }
-      } catch (_) {}
-
-      const callRef = doc(db, "dooz_calls", currentCallDocId);
-      setupPeerConnection(currentCallDocId, false);
-      if (callData.offer) {
-        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
-        while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} }
-      }
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await updateDoc(callRef, { status: "active", answer: { type: answer.type, sdp: answer.sdp } });
-
-      if (unsubCallDoc) unsubCallDoc();
-      unsubCallDoc = onSnapshot(callRef, (snap) => {
-        const d = snap.data();
-        if (!d || d.status === "ended" || d.status === "declined") cleanupCallUI();
-        else if (d.status === "active") document.getElementById("callRoomLabel").textContent = "En ligne";
-      });
+      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" ? { facingMode: callFacing } : false }); if (callMode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } } catch (_) {}
+      const callRef = doc(db, "dooz_calls", currentCallDocId); setupPeerConnection(currentCallDocId, false);
+      if (callData.offer) { await pc.setRemoteDescription(new RTCSessionDescription(callData.offer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } }
+      const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await updateDoc(callRef, { status: "active", answer: { type: answer.type, sdp: answer.sdp } });
+      if (unsubCallDoc) unsubCallDoc(); unsubCallDoc = onSnapshot(callRef, (snap) => { const d = snap.data(); if (!d || d.status === "ended" || d.status === "declined") cleanupCallUI(); else if (d.status === "active") document.getElementById("callRoomLabel").textContent = "En ligne"; });
       pendingIncomingCall = null;
     };
-
-    document.getElementById("declineCallBtn").onclick = async () => {
-      if (pendingIncomingCall) { try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {} }
-      pendingIncomingCall = null; cleanupCallUI();
-    };
-
+    document.getElementById("declineCallBtn").onclick = async () => { if (pendingIncomingCall) { try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {} } pendingIncomingCall = null; cleanupCallUI(); };
     document.getElementById("toggleMicBtn").onclick = () => { micMuted = !micMuted; localStream?.getAudioTracks().forEach(t => t.enabled = !micMuted); document.getElementById("toggleMicBtn").classList.toggle("active", micMuted); };
     document.getElementById("toggleCamBtn").onclick = () => { camOff = !camOff; localStream?.getVideoTracks().forEach(t => t.enabled = !camOff); document.getElementById("localVideo").style.display = camOff ? "none" : "block"; document.getElementById("toggleCamBtn").classList.toggle("active", camOff); };
     document.getElementById("speakerBtn").onclick = () => { speakerOn = !speakerOn; document.getElementById("remoteAudio").muted = !speakerOn; document.getElementById("speakerBtn").classList.toggle("active", speakerOn); };
-    document.getElementById("flipCallCamBtn").onclick = async () => {
-      callFacing = callFacing === "environment" ? "user" : "environment";
-      if (!localStream) return;
-      const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacing }, audio: false });
-      const newTrack = next.getVideoTracks()[0];
-      const sender = pc?.getSenders().find(s => s.track && s.track.kind === "video");
-      if (sender && newTrack) sender.replaceTrack(newTrack);
-      localStream.getVideoTracks().forEach(t => t.stop());
-      localStream.removeTrack(localStream.getVideoTracks()[0]);
-      localStream.addTrack(newTrack);
-      document.getElementById("localVideo").srcObject = localStream;
-    };
+    document.getElementById("flipCallCamBtn").onclick = async () => { callFacing = callFacing === "environment" ? "user" : "environment"; if (!localStream) return; const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacing }, audio: false }); const newTrack = next.getVideoTracks()[0]; const sender = pc?.getSenders().find(s => s.track && s.track.kind === "video"); if (sender && newTrack) sender.replaceTrack(newTrack); localStream.getVideoTracks().forEach(t => t.stop()); localStream.removeTrack(localStream.getVideoTracks()[0]); localStream.addTrack(newTrack); document.getElementById("localVideo").srcObject = localStream; };
     document.getElementById("minimizeCallBtn").onclick = () => callModal.classList.remove("open");
     document.getElementById("moreCallOptsBtn").onclick = () => alert(`Salle : ${currentCallRoom || "privée"}`);
+    document.getElementById("sendInviteBtn").onclick = async () => { const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return; const code = document.getElementById("countryCode")?.value || "225"; const list = raw.split(",").map(s => normalizePhone(code, s)).filter(x => x.length >= 10); if (!list.length) return; callIsGroup = true; document.getElementById("callRoomLabel").textContent = "Groupe • " + list.map(p => getUserInfo(p).name).join(", "); if (activeChatId) await pushChatMessage({ type: "text", text: `Invitation appel de groupe (${currentCallRoom})` }, "Appel de groupe"); document.getElementById("invitePhonesInput").value = ""; };
+    function cleanupCallUI() { if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; } if (pc) { pc.close(); pc = null; } localStream?.getTracks().forEach(t => t.stop()); localStream = null; currentCallDocId = null; pendingIncomingCall = null; remoteIceQueue = []; document.getElementById("localVideo").style.display = "none"; document.getElementById("remoteVideo").style.display = "none"; callModal.classList.remove("open"); }
+    document.getElementById("hangupCallBtn").onclick = async () => { if (currentCallDocId) { try { await updateDoc(doc(db, "dooz_calls", currentCallDocId), { status: "ended" }); } catch (_) {} } cleanupCallUI(); };
 
-    document.getElementById("sendInviteBtn").onclick = async () => {
-      const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return;
-      const code = document.getElementById("countryCode")?.value || "225";
-      const list = raw.split(",").map(s => normalizePhone(code, s)).filter(x => x.length >= 10); if (!list.length) return;
-      callIsGroup = true;
-      document.getElementById("callRoomLabel").textContent = "Groupe • " + list.map(p => getUserInfo(p).name).join(", ");
-      if (activeChatId) await pushChatMessage({ type: "text", text: `Invitation appel de groupe (${currentCallRoom})` }, "Appel de groupe");
-      document.getElementById("invitePhonesInput").value = "";
-    };
-
-    function cleanupCallUI() {
-      if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
-      if (pc) { pc.close(); pc = null; }
-      localStream?.getTracks().forEach(t => t.stop());
-      localStream = null; currentCallDocId = null; pendingIncomingCall = null; remoteIceQueue = [];
-      document.getElementById("localVideo").style.display = "none";
-      document.getElementById("remoteVideo").style.display = "none";
-      callModal.classList.remove("open");
-    }
-    document.getElementById("hangupCallBtn").onclick = async () => {
-      if (currentCallDocId) { try { await updateDoc(doc(db, "dooz_calls", currentCallDocId), { status: "ended" }); } catch (_) {} }
-      cleanupCallUI();
-    };
-
-    window.deleteCallLog = async function(id, ev) {
-      if (ev) ev.stopPropagation();
-      if (!confirm("Supprimer cet appel ?")) return;
-      const hidden = getSet(HIDDEN_CALLS_KEY); hidden.add(id); saveSet(HIDDEN_CALLS_KEY, hidden);
-      allCalls = allCalls.filter(c => c.id !== id); renderCallsList();
-      try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {}
-    };
-    function renderCallsList() {
-      const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id));
-      if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; }
-      box.innerHTML = visible.map(c => {
-        const canon = canonicalPhone(c.caller);
-        const label = getLabelOrPhone(c.callerName, canon);
-        return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(canon)}')">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`;
-      }).join("");
-    }
+    window.deleteCallLog = async function(id, ev) { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cet appel ?")) return; const hidden = getSet(HIDDEN_CALLS_KEY); hidden.add(id); saveSet(HIDDEN_CALLS_KEY, hidden); allCalls = allCalls.filter(c => c.id !== id); renderCallsList(); try { await deleteDoc(doc(db, "dooz_calls", id)); } catch (_) {} };
+    function renderCallsList() { const box = document.getElementById("callsList"), hidden = getSet(HIDDEN_CALLS_KEY), visible = allCalls.filter(c => !hidden.has(c.id)); if (!visible.length) { box.innerHTML = `<div class="empty-block">Aucun appel récent.</div>`; return; } box.innerHTML = visible.map(c => { const canon = canonicalPhone(c.caller), label = getUserInfo(canon).name; return `<div class="chat-item" onclick="window.startChatWith('${escapeHtml(canon)}')">${renderAvatarHtml(getUserInfo(canon), canon, "width:48px;height:48px;")}<div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(label)}</span><span class="chat-time">${c.type === "video" ? "Vidéo" : "Audio"}</span></div><div class="chat-bottom"><span class="chat-last">${c.isGroup ? "Groupe" : "Privé"} • ${escapeHtml(c.roomId || "")}</span><button class="mini-del-btn" onclick="window.deleteCallLog('${escapeHtml(c.id)}', event)">Supprimer</button></div></div></div>`; }).join(""); }
     function listenCalls() { if (unsubCalls) unsubCalls(); unsubCalls = onSnapshot(query(collection(db, "dooz_calls"), orderBy("createdAt", "desc"), limit(20)), (snap) => { allCalls = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCallsList(); }, () => {}); }
 
     /* ---------- VITRINE ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
-    function renderVitrineItems(items) {
-      const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus");
-      if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; }
-      status.textContent = `${items.length} article(s) synchronisé(s)`;
-      grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`; return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join("");
-    }
+    function renderVitrineItems(items) { const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"); if (!items.length) { status.textContent = "Accès direct :"; grid.innerHTML = `<div class="product-card" style="grid-column:1/-1;padding:14px;text-align:center;"><a class="btn-small" style="display:block;background:var(--v-violet);color:#fff;font-weight:600;border:none;" href="${VANDOOR_URL}" target="_blank" rel="noopener">Visiter www.vandooz.online</a></div>`; return; } status.textContent = `${items.length} article(s) synchronisé(s)`; grid.innerHTML = items.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250768485172"), url = p.url || p.link || VANDOOR_URL, imgSrc = p.imageUrl || p.image || p.photo || ""; const imgHtml = imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`; return `<div class="product-card"><div class="product-img">${imgHtml}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join(""); }
     async function loadVandoozVitrine() { for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(20))); if (!snap.empty) { renderVitrineItems(snap.docs.map(d => ({ id: d.id, ...d.data() }))); return; } } catch (_) {} } renderVitrineItems([]); }
 
     /* ---------- AUTH ---------- */
@@ -2116,11 +1705,9 @@
       try {
         if (isSignup) {
           const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
-          myProfile.displayName = getLabelOrPhone(displayName, phoneKey);
+          myProfile.displayName = getProfileName(displayName, phoneKey);
           await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", createdAt: serverTimestamp() });
-        } else {
-          await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
-        }
+        } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
       } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); }
     }
     document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
@@ -2129,43 +1716,26 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        currentUser = user;
-        currentPhoneKey = canonicalPhone((user.email || "").split("@")[0]);
+        currentUser = user; currentPhoneKey = canonicalPhone((user.email || "").split("@")[0]);
         myProfile.displayName = formatPhoneDisplay(currentPhoneKey);
         document.getElementById("authScreen").style.display = "none"; document.getElementById("app").style.display = "flex";
         await setPresence(true, "");
         listenUsers(); listenChats(); listenSalon(); listenCalls(); listenIncomingCalls(); listenStatuses(); loadVandoozVitrine();
       } else {
         currentUser = null; [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls, unsubIncomingCalls, unsubStatuses].forEach(u => u && u());
-        cleanupCallUI();
-        setSignupMode(false); document.getElementById("app").style.display = "none"; document.getElementById("authScreen").style.display = "flex";
+        cleanupCallUI(); setSignupMode(false); document.getElementById("app").style.display = "none"; document.getElementById("authScreen").style.display = "flex";
       }
     });
 
     /* ---------- CHATS + ENVOI FIABILISÉ ---------- */
-    function listenChats() {
-      if (unsubChats) unsubChats();
-      unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => {
-        allChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderChats(); renderSalonStories(); renderProfilePage();
-      }, (err) => { console.error("listenChats error:", err); });
-    }
-    window.deleteChat = async function(chatId, ev) {
-      if (ev) ev.stopPropagation();
-      if (!confirm("Supprimer cette discussion ?")) return;
-      const hidden = getSet(HIDDEN_CHATS_KEY); hidden.add(chatId); saveSet(HIDDEN_CHATS_KEY, hidden);
-      allChats = allChats.filter(c => c.id !== chatId);
-      if (activeChatId === chatId) { activeChatId = null; document.getElementById("chatScreen").style.display = "none"; }
-      renderChats();
-      try { await deleteDoc(doc(db, "dooz_chats", chatId)); } catch (_) {}
-    };
+    function listenChats() { if (unsubChats) unsubChats(); unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => { allChats = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChats(); renderSalonStories(); renderProfilePage(); }, () => {}); }
+    window.deleteChat = async function(chatId, ev) { if (ev) ev.stopPropagation(); if (!confirm("Supprimer cette discussion ?")) return; const hidden = getSet(HIDDEN_CHATS_KEY); hidden.add(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); allChats = allChats.filter(c => c.id !== chatId); if (activeChatId === chatId) { activeChatId = null; document.getElementById("chatScreen").style.display = "none"; } renderChats(); try { await deleteDoc(doc(db, "dooz_chats", chatId)); } catch (_) {} };
     function renderChats() {
       const search = document.getElementById("searchInput").value.toLowerCase(), list = document.getElementById("chatList"); if (!list) return; list.innerHTML = "";
       const hidden = getSet(HIDDEN_CHATS_KEY), visible = allChats.filter(c => !hidden.has(c.id));
       if (!visible.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; }
       visible.forEach(c => {
-        const canonParticipants = (c.participants || []).map(p => canonicalPhone(p));
-        const otherPhone = canonParticipants.find(p => p !== currentPhoneKey) || currentPhoneKey;
+        const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey;
         const info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion");
         if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return;
         const el = document.createElement("div"); el.className = "chat-item"; el.onclick = () => openChat(c.id, otherPhone);
@@ -2176,33 +1746,19 @@
     document.getElementById("searchInput").oninput = renderChats;
 
     window.startChatWith = async function(targetRaw) {
-      const code = document.getElementById("countryCode")?.value || "225";
-      const targetPhone = canonicalPhone(targetRaw, code);
-      if (targetPhone.length < 10) return;
+      const code = document.getElementById("countryCode")?.value || "225", targetPhone = canonicalPhone(targetRaw, code); if (targetPhone.length < 10) return;
       const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden);
       const ref = doc(db, "dooz_chats", chatId);
-      try {
-        if (!(await getDoc(ref)).exists()) {
-          await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() });
-        }
-      } catch (err) { console.error("startChatWith error:", err); }
+      try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() }); } catch (_) {}
       openChat(chatId, targetPhone);
     };
 
     const newChatModal = document.getElementById("newChatModal"), newChatPhoneInput = document.getElementById("newChatPhoneInput"), newChatError = document.getElementById("newChatError");
     function closeNewChatModal() { newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.remove("open"); }
-    document.getElementById("newChatBtn").onclick = () => {
-      document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225";
-      newChatError.textContent = ""; newChatPhoneInput.value = "";
-      newChatModal.classList.add("open"); newChatPhoneInput.focus();
-    };
+    document.getElementById("newChatBtn").onclick = () => { document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225"; newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.add("open"); newChatPhoneInput.focus(); };
     document.getElementById("cancelNewChatBtn").onclick = closeNewChatModal;
     newChatModal.onclick = (e) => { if (e.target === newChatModal) closeNewChatModal(); };
-    document.getElementById("confirmNewChatBtn").onclick = async () => {
-      const code = document.getElementById("newChatCountryCode").value, raw = newChatPhoneInput.value.trim(), targetPhone = normalizePhone(code, raw);
-      if (targetPhone.length < 10) { newChatError.textContent = "Numéro de téléphone invalide."; return; }
-      closeNewChatModal(); await window.startChatWith(targetPhone);
-    };
+    document.getElementById("confirmNewChatBtn").onclick = async () => { const code = document.getElementById("newChatCountryCode").value, raw = newChatPhoneInput.value.trim(), targetPhone = normalizePhone(code, raw); if (targetPhone.length < 10) { newChatError.textContent = "Numéro invalide."; return; } closeNewChatModal(); await window.startChatWith(targetPhone); };
     newChatPhoneInput.onkeypress = (e) => { if (e.key === "Enter") document.getElementById("confirmNewChatBtn").click(); };
 
     function updateActiveChatHeader() {
@@ -2220,41 +1776,14 @@
     document.getElementById("activeAvatarWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
 
     const msgDropdown = document.getElementById("msgDropdown"), forwardModal = document.getElementById("forwardModal");
-    window.openMsgMenu = function(msgId, ev) {
-      ev.stopPropagation();
-      const m = currentMessages.find(x => x.id === msgId); if (!m) return;
-      activeMenuMsg = m;
-      const rect = ev.currentTarget.getBoundingClientRect();
-      msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px";
-      msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px";
-      document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none";
-      msgDropdown.classList.add("open");
-    };
+    window.openMsgMenu = function(msgId, ev) { ev.stopPropagation(); const m = currentMessages.find(x => x.id === msgId); if (!m) return; activeMenuMsg = m; const rect = ev.currentTarget.getBoundingClientRect(); msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px"; msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px"; document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none"; msgDropdown.classList.add("open"); };
     document.addEventListener("click", () => msgDropdown.classList.remove("open"));
     document.getElementById("ddCopyMsg").onclick = () => { if (activeMenuMsg?.text) navigator.clipboard?.writeText(activeMenuMsg.text); };
     document.getElementById("ddDeleteMsg").onclick = async () => { if (!activeMenuMsg || !activeChatId || !confirm("Supprimer ce message ?")) return; try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", activeMenuMsg.id)); } catch (_) {} };
-    document.getElementById("ddForwardSalon").onclick = async () => {
-      if (!activeMenuMsg) return;
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const postData = { authorPhone: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
-      alert("Publié dans le Salon.");
-    };
-    document.getElementById("ddForwardChat").onclick = () => {
-      if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg;
-      const box = document.getElementById("forwardTargets");
-      const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; const name = getUserInfo(other).name; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(name)}</button>`; }).join("");
-      box.innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`;
-      forwardModal.classList.add("open");
-    };
+    document.getElementById("ddForwardSalon").onclick = async () => { if (!activeMenuMsg) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } alert("Publié dans le Salon."); };
+    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const box = document.getElementById("forwardTargets"); const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(getUserInfo(other).name)}</button>`; }).join(""); box.innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
     document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
-    window.confirmForwardToChat = async function(targetChatId) {
-      if (!forwardingMsg || !targetChatId) return;
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() });
-      await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
-      forwardModal.classList.remove("open"); alert("Message transféré.");
-    };
+    window.confirmForwardToChat = async function(targetChatId) { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
 
     function renderMessageBody(m) {
       const isMe = canonicalPhone(m.sender) === currentPhoneKey, time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
@@ -2264,7 +1793,6 @@
       if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`;
       return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`;
     }
-
     function openChat(chatId, otherPhone) {
       activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader();
       document.getElementById("chatScreen").style.display = "flex";
@@ -2280,7 +1808,7 @@
           box.appendChild(row);
         });
         box.scrollTop = box.scrollHeight;
-      }, (err) => { console.error("unsubMsgs error:", err); });
+      }, () => {});
     }
     document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; await setPresence(true, ""); };
 
@@ -2301,9 +1829,9 @@
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       clearTimeout(typingTimeout); await setPresence(true, "");
       try {
-        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName: getLabelOrPhone(myProfile.displayName, meKey), time, createdAt: serverTimestamp(), ...payload });
+        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName: getProfileName(myProfile.displayName, meKey), time, createdAt: serverTimestamp(), ...payload });
         await setDoc(doc(db, "dooz_chats", activeChatId), { participants: otherKey ? [meKey, otherKey].sort() : [meKey], lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
-      } catch (err) { console.error("pushChatMessage error:", err); alert("Envoi impossible : " + (err?.code || err?.message || "vérifiez les règles Firestore.")); }
+      } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); }
     }
     async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; syncComposerButton(); await pushChatMessage({ type: "text", text }, text); }
 
@@ -2316,76 +1844,29 @@
     document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
     document.getElementById("cameraBtn").onclick = () => { statusComposerMode = false; openCameraModal(); };
     document.getElementById("camGalleryBtn").onclick = () => chatGalleryInput.click();
-    async function handleAttachment(file) {
-      if (!file) return;
-      if (file.type.startsWith("image/")) {
-        compressImageFile(file, 900, 0.72, async (dataUrl) => {
-          if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); }
-          else if (activeChatId) { openImageCaptionModal(dataUrl, file.name); }
-        });
-      } else if (activeChatId) {
-        if (file.size > 900 * 1024) { alert("Fichier trop volumineux (max ~900 Ko)."); return; }
-        const reader = new FileReader();
-        reader.onload = async () => await pushChatMessage({ type: file.type.startsWith("video/") ? "video" : "file", mediaData: reader.result, fileName: file.name }, file.type.startsWith("video/") ? "🎥 Vidéo" : `📎 ${file.name}`);
-        reader.readAsDataURL(file);
-      }
-    }
+    async function handleAttachment(file) { if (!file) return; if (file.type.startsWith("image/")) compressImageFile(file, 900, 0.72, async (dataUrl) => { if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, file.name); }); else if (activeChatId) { if (file.size > 900 * 1024) { alert("Fichier trop volumineux."); return; } const reader = new FileReader(); reader.onload = async () => await pushChatMessage({ type: file.type.startsWith("video/") ? "video" : "file", mediaData: reader.result, fileName: file.name }, file.type.startsWith("video/") ? "🎥 Vidéo" : `📎 ${file.name}`); reader.readAsDataURL(file); } }
     chatFileInput.onchange = () => { const f = chatFileInput.files?.[0]; if (f) handleAttachment(f); chatFileInput.value = ""; };
     chatGalleryInput.onchange = () => { const f = chatGalleryInput.files?.[0]; if (f) { closeCameraModal(); handleAttachment(f); } chatGalleryInput.value = ""; };
 
     const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo"), shutterBtn = document.getElementById("shutterBtn"), camRecBadge = document.getElementById("camRecBadge");
-    document.querySelectorAll(".cam-mode-btn").forEach(btn => {
-      btn.onclick = () => { if (camRecorder && camRecorder.state === "recording") return; camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); };
-    });
-    async function startCameraStream() { camStream?.getTracks().forEach(t => t.stop()); const wantAudio = camMode === "video" || camMode === "note"; try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: wantAudio }); cameraVideo.srcObject = camStream; } catch (_) { alert("Autorisez l'accès à la caméra."); } }
+    document.querySelectorAll(".cam-mode-btn").forEach(btn => { btn.onclick = () => { if (camRecorder && camRecorder.state === "recording") return; camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); }; });
+    async function startCameraStream() { camStream?.getTracks().forEach(t => t.stop()); try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: camMode === "video" || camMode === "note" }); cameraVideo.srcObject = camStream; } catch (_) {} }
     async function openCameraModal() { cameraScreen.classList.add("open"); await startCameraStream(); }
     function closeCameraModal() { clearInterval(camRecTimer); if (camRecorder && camRecorder.state !== "inactive") { try { camRecorder.stop(); } catch (_) {} } camStream?.getTracks().forEach(t => t.stop()); camStream = null; shutterBtn.classList.remove("recording"); camRecBadge.style.display = "none"; cameraScreen.classList.remove("open"); }
     document.getElementById("closeCameraBtn").onclick = () => { statusComposerMode = false; closeCameraModal(); };
     document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
     document.getElementById("toggleFlashBtn").onclick = () => { camFlashOn = !camFlashOn; document.getElementById("toggleFlashBtn").style.color = camFlashOn ? "#fde047" : "#fff"; };
     shutterBtn.onclick = async () => {
-      if (camMode === "video" || camMode === "note") {
-        if (!camRecorder || camRecorder.state === "inactive") {
-          if (!camStream || !camStream.getAudioTracks().length) await startCameraStream();
-          camChunks = []; camRecSec = 0; camRecorder = new MediaRecorder(camStream);
-          camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); };
-          camRecorder.onstop = async () => { const blob = new Blob(camChunks, { type: camRecorder.mimeType || "video/webm" }); const reader = new FileReader(); reader.onload = async () => { closeCameraModal(); if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, text: camMode === "note" ? "Note vidéo" : "" }, camMode === "note" ? "🎥 Note vidéo" : "🎥 Vidéo"); }; reader.readAsDataURL(blob); };
-          camRecorder.start(); shutterBtn.classList.add("recording"); camRecBadge.style.display = "inline-block"; camRecBadge.textContent = "REC 0:00";
-          clearInterval(camRecTimer); camRecTimer = setInterval(() => { camRecSec++; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000);
-        } else camRecorder.stop();
-        return;
-      }
-      if (!cameraVideo.videoWidth) return;
-      const flash = document.getElementById("camFlash"); if (camFlashOn) { flash.style.opacity = "0.9"; setTimeout(() => flash.style.opacity = "0", 140); }
-      const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth);
-      canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale);
-      canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-      camShots.unshift(dataUrl);
-      document.getElementById("camStrip").innerHTML = camShots.slice(0, 6).map(s => `<img class="cam-thumb" src="${s}" onclick="window.pickCamShot('${s}')" />`).join("");
-      closeCameraModal();
-      if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); }
-      else openImageCaptionModal(dataUrl, "capture.jpg");
+      if (camMode === "video" || camMode === "note") { if (!camRecorder || camRecorder.state === "inactive") { if (!camStream || !camStream.getAudioTracks().length) await startCameraStream(); camChunks = []; camRecSec = 0; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = async () => { const blob = new Blob(camChunks, { type: camRecorder.mimeType || "video/webm" }); const reader = new FileReader(); reader.onload = async () => { closeCameraModal(); if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, text: camMode === "note" ? "Note vidéo" : "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); shutterBtn.classList.add("recording"); camRecBadge.style.display = "inline-block"; clearInterval(camRecTimer); camRecTimer = setInterval(() => { camRecSec++; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000); } else camRecorder.stop(); return; }
+      if (!cameraVideo.videoWidth) return; const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth); canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale); canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL("image/jpeg", 0.75); camShots.unshift(dataUrl); closeCameraModal(); if (statusComposerMode) { pendingStatusImages.push(dataUrl); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else openImageCaptionModal(dataUrl, "capture.jpg");
     };
-    window.pickCamShot = (src) => { closeCameraModal(); openImageCaptionModal(src, "capture.jpg"); };
 
     const voicePanel = document.getElementById("voicePanel"), chatInputBar = document.getElementById("chatInputBar"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
     function renderWaveBars() { const w = document.getElementById("voiceWave"); w.innerHTML = Array.from({ length: 28 }, (_, i) => `<div class="voice-bar ${mediaRecorder && mediaRecorder.state === "recording" ? "live" : ""}" style="height:${22 + ((i * 19) % 70)}%"></div>`).join(""); }
     function formatVoiceTime(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
-    async function openVoiceRecorder() {
-      if (!activeChatId) return;
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = "";
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; reader.readAsDataURL(blob); renderWaveBars(); };
-        mediaRecorder.start(); chatInputBar.style.display = "none"; voicePanel.classList.add("open"); voicePauseBtn.textContent = "⏸ Pause"; document.getElementById("voiceTimer").textContent = "0:00"; renderWaveBars();
-        clearInterval(voiceTimerInterval); voiceTimerInterval = setInterval(() => { if (mediaRecorder && mediaRecorder.state === "recording") { voiceSeconds++; document.getElementById("voiceTimer").textContent = formatVoiceTime(voiceSeconds); renderWaveBars(); } }, 1000);
-      } catch (_) { alert("Autorisez l'accès au microphone."); }
-    }
-    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Écouter / Reprendre"; renderWaveBars(); } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; renderWaveBars(); } };
-    function resetVoicePanel() { clearInterval(voiceTimerInterval); if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch (_) {} } mediaRecorder = null; audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.pause(); voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = ""; voicePanel.classList.remove("open"); chatInputBar.style.display = "flex"; }
+    async function openVoiceRecorder() { if (!activeChatId) return; try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.style.display = "none"; mediaRecorder = new MediaRecorder(stream); mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); }; mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; reader.readAsDataURL(blob); renderWaveBars(); }; mediaRecorder.start(); chatInputBar.style.display = "none"; voicePanel.classList.add("open"); voicePauseBtn.textContent = "⏸ Pause"; document.getElementById("voiceTimer").textContent = "0:00"; renderWaveBars(); clearInterval(voiceTimerInterval); voiceTimerInterval = setInterval(() => { if (mediaRecorder && mediaRecorder.state === "recording") { voiceSeconds++; document.getElementById("voiceTimer").textContent = formatVoiceTime(voiceSeconds); renderWaveBars(); } }, 1000); } catch (_) {} }
+    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Écouter / Reprendre"; } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; } renderWaveBars(); };
+    function resetVoicePanel() { clearInterval(voiceTimerInterval); if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch (_) {} } mediaRecorder = null; audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.pause(); voicePreviewAudio.style.display = "none"; voicePanel.classList.remove("open"); chatInputBar.style.display = "flex"; }
     document.getElementById("voiceCancelBtn").onclick = resetVoicePanel;
     document.getElementById("voiceSendBtn").onclick = async () => { if (mediaRecorder && mediaRecorder.state !== "inactive") { const tracks = mediaRecorder.stream?.getTracks() || []; mediaRecorder.onstop = async () => { tracks.forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = async () => { await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal"); resetVoicePanel(); }; reader.readAsDataURL(blob); }; mediaRecorder.stop(); } else if (pendingVoiceDataUrl) { await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl }, "🎤 Message vocal"); resetVoicePanel(); } };
 
@@ -2395,6 +1876,7 @@
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
+        if (tab === "profile") viewingProfilePhone = "";
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         document.getElementById("tab-" + tab).classList.add("active"); btn.classList.add("active");
@@ -2408,11 +1890,7 @@
       };
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-      });
-    }
+    if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}); }); }
   </script>
 </body>
 </html>
