@@ -1,4 +1,4 @@
-const CACHE = "dooz-v4";
+const CACHE = "dooz-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -65,6 +65,19 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "./";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
+      }
+      return clients.openWindow(targetUrl);
     })
   );
 });
