@@ -82,7 +82,6 @@
     .avatar-ring { padding: 2px; border: 2.5px solid var(--green-badge); background: transparent; }
     .presence-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); background: #4b5563; }
     .presence-dot.online { background: var(--green-badge); }
-    .plus-badge { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: var(--on-accent); border: 2px solid var(--bg); font-size: 14px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
 
     .chat-info { flex: 1; min-width: 0; border-bottom: 1px solid var(--border); padding-bottom: 11px; }
     .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 8px; }
@@ -95,11 +94,32 @@
     .mini-del-btn { background: transparent; border: 1px solid var(--border); color: #f87171; border-radius: 7px; padding: 4px 8px; font-size: 11px; cursor: pointer; flex-shrink: 0; }
 
     /* Salon */
-    .salon-composer { margin: 8px 16px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .salon-composer textarea { resize: none; min-height: 72px; margin-bottom: 8px; background: transparent; border: none; padding: 4px 2px; }
+    .salon-top-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .salon-top-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden; cursor: pointer; }
+    .salon-what-pill { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 10px 16px; font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .salon-what-pill:active { background: var(--surface-2); }
+    .salon-top-img-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent; color: var(--green-badge); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .salon-top-img-btn:active { background: var(--surface-2); }
+
+    .stories-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px 14px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .stories-row::-webkit-scrollbar { display: none; }
+    .story-card { position: relative; width: 106px; height: 172px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
+    .story-card:active { opacity: .9; }
+    .story-card-bg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-card-text-bg { width: 100%; height: 100%; background: linear-gradient(135deg, #0f4a3b, #1a1f25); display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-size: 11px; line-height: 1.3; color: #fff; word-break: break-word; }
+    .story-card-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.05) 45%, rgba(0,0,0,.25) 100%); pointer-events: none; }
+    .story-card-avatar { position: absolute; top: 8px; left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--green); overflow: hidden; background: var(--surface); }
+    .story-card-avatar.seen { border-color: var(--muted); }
+    .story-card-name { position: absolute; left: 8px; right: 8px; bottom: 8px; font-size: 12px; font-weight: 600; color: #fff; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .story-create-card { display: flex; flex-direction: column; background: var(--surface); }
+    .story-create-top { flex: 1; position: relative; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+    .story-create-top img { width: 100%; height: 100%; object-fit: cover; }
+    .story-create-bottom { height: 48px; background: var(--surface); position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+    .story-create-plus { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: var(--on-accent); border: 3px solid var(--surface); display: grid; place-items: center; font-size: 20px; font-weight: 700; line-height: 1; }
+    .story-create-label { font-size: 11px; font-weight: 600; color: var(--text); text-align: center; }
+
     .salon-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .salon-pill { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-    .salon-publish { margin-left: auto; background: var(--green); color: var(--on-accent); border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .salon-preview { margin-top: 8px; border-radius: 10px; max-height: 180px; width: 100%; object-fit: cover; display: none; }
     .salon-post { padding: 16px 18px; border-top: 1px solid var(--border); }
     .salon-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -116,8 +136,8 @@
     .salon-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 10px; }
     .salon-link { display: inline-block; color: var(--green-badge); font-size: 13px; margin-bottom: 10px; word-break: break-all; }
     .salon-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--surface-2); }
-    .salon-actions { display: flex; justify-content: space-between; padding-top: 4px; gap: 6px; }
-    .salon-act-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 500; padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+    .salon-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid var(--border); gap: 6px; }
+    .salon-act-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 8px 4px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .salon-act-btn:active { background: var(--surface); }
     .salon-act-btn.liked { color: var(--green-badge); }
     .salon-comments { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: none; }
@@ -131,19 +151,111 @@
     .lock-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .lock-btn.locked { border-color: var(--green); color: var(--green-badge); }
 
-    /* Actus */
-    .actus-section-head { padding: 12px 18px 8px; display: flex; align-items: center; justify-content: space-between; }
-    .actus-section-head h3 { font-size: 16px; font-weight: 600; }
-    .actus-privacy-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; cursor: pointer; }
-    .actus-my-row { display: flex; align-items: center; gap: 14px; padding: 10px 18px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
-    .actus-my-row:active { background: var(--surface); }
-    .actus-row { display: flex; align-items: center; gap: 14px; padding: 10px 18px; cursor: pointer; }
-    .actus-row:active { background: var(--surface); }
-    .actus-name { font-size: 15px; font-weight: 600; }
-    .actus-time { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .actus-fabs { position: fixed; right: 18px; bottom: calc(82px + var(--safe-b)); display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 20; }
-    .actus-fab-mini { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.45); cursor: pointer; }
-    .actus-fab-cam { width: 56px; height: 56px; border-radius: 18px; background: var(--green); color: var(--on-accent); border: none; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0,0,0,.45); cursor: pointer; }
+    /* Onglet Profil (style Dooz) */
+    .profile-hero { position: relative; background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+    .profile-cover { height: 152px; width: 100%; background: linear-gradient(135deg, #0b3b2e, #12161a 55%, #1d2c3a); position: relative; overflow: hidden; }
+    .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-cover-btn { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(12,15,18,.78); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+    .profile-avatar-block { position: relative; width: 112px; height: 112px; margin: -56px auto 10px; }
+    .profile-avatar-main { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--bg); background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-size: 32px; font-weight: 700; color: var(--green-badge); }
+    .profile-avatar-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-avatar-cam { position: absolute; right: 2px; bottom: 2px; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--bg); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+    .profile-identity { text-align: center; padding: 0 18px; }
+    .profile-name-big { font-size: 22px; font-weight: 700; color: var(--text); }
+    .profile-stats-line { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .profile-stats-line strong { color: var(--text); }
+    .profile-bio-line { font-size: 14px; color: var(--text); margin-top: 8px; line-height: 1.4; }
+    .profile-submeta { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .profile-cta-row { display: flex; gap: 10px; padding: 14px 16px 0; }
+    .profile-cta-primary { flex: 1; background: var(--green); color: var(--on-accent); border: none; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .profile-cta-secondary { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+    .profile-filter-tabs { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .profile-filter-btn { background: transparent; color: var(--muted); border: none; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .profile-filter-btn.active { background: rgba(16,185,129,.16); color: var(--green-badge); }
+
+    .profile-card-section { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    .profile-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .profile-section-header h3 { font-size: 16px; font-weight: 700; }
+    .profile-link-action { background: none; border: none; color: var(--green-badge); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .profile-info-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--text); }
+    .profile-info-row .i { width: 19px; height: 19px; color: var(--muted); }
+    .profile-exp-item { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+    .profile-exp-badge { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--v-violet-2), var(--v-violet)); color: #fff; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .profile-friends-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .profile-friend-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; cursor: pointer; }
+    .profile-friend-name { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .profile-media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 16px 24px; }
+    .profile-media-tile { aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
+    .profile-media-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-post-card { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .profile-post-foot-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); gap: 6px; }
+
+    /* Écran Plein Écran : Créer une story (style 2ᵉ capture en mode Dooz) */
+    #storyCreatorScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 125;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    #storyCreatorScreen.open { display: flex; }
+    .sc-topbar {
+      padding: calc(var(--safe-t) + 12px) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .sc-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .sc-tools-row {
+      display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto;
+      scrollbar-width: none; background: var(--bg);
+    }
+    .sc-tools-row::-webkit-scrollbar { display: none; }
+    .sc-tool-card {
+      min-width: 104px; height: 74px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .sc-tool-card:active { border-color: var(--green); color: var(--green-badge); }
+    .sc-gallery-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px 10px; border-bottom: 1px solid var(--border);
+    }
+    .sc-gallery-label { font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .sc-multi-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sc-multi-btn.active { border-color: var(--green); background: rgba(16,185,129,.16); color: var(--green-badge); }
+    .sc-grid {
+      flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 3px; padding: 3px 3px calc(86px + var(--safe-b)); align-content: start;
+    }
+    .sc-tile {
+      position: relative; aspect-ratio: 1 / 1; background: var(--surface-2);
+      overflow: hidden; cursor: pointer;
+    }
+    .sc-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sc-tile.selected { outline: 3px solid var(--green); outline-offset: -3px; }
+    .sc-tile-badge {
+      position: absolute; top: 6px; right: 6px; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--green); color: var(--on-accent);
+      font-size: 12px; font-weight: 700; display: grid; place-items: center;
+    }
+    .sc-bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 10px 16px calc(14px + var(--safe-b));
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: none; align-items: center; gap: 10px; z-index: 126;
+    }
+    .sc-bottom-bar.open { display: flex; }
+    .sc-bottom-bar input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    .sc-publish-btn {
+      background: var(--green); color: var(--on-accent); border: none;
+      border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
 
     .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .status-thumb-wrap { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
@@ -176,7 +288,6 @@
     .nav-icon-wrap { width: 52px; height: 30px; border-radius: 15px; display: grid; place-items: center; position: relative; }
     .nav-btn.active { color: var(--text); }
     .nav-btn.active .nav-icon-wrap { background: rgba(16,185,129,.16); color: var(--green-badge); }
-    .nav-dot { position: absolute; top: 3px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--green-badge); }
 
     /* Discussion */
     #chatScreen { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; }
@@ -233,7 +344,7 @@
     .emoji-btn { background: none; border: none; font-size: 23px; padding: 6px; border-radius: 8px; cursor: pointer; }
     .emoji-btn:active { background: var(--surface-2); }
 
-    #cameraScreen { position: fixed; inset: 0; background: #000; z-index: 110; display: none; flex-direction: column; justify-content: space-between; }
+    #cameraScreen { position: fixed; inset: 0; background: #000; z-index: 135; display: none; flex-direction: column; justify-content: space-between; }
     #cameraScreen.open { display: flex; }
     #cameraVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; }
@@ -413,7 +524,6 @@
     <header>
       <h2 id="headerTitle">Dooz</h2>
       <div class="header-actions">
-        <button class="icon-btn" title="Mon profil" id="openProfileBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
         <button class="icon-btn" title="Déconnexion" id="logoutBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button>
       </div>
     </header>
@@ -431,18 +541,16 @@
       </section>
 
       <section id="tab-salon" class="tab-view">
-        <div class="salon-composer">
-          <textarea id="salonText" placeholder="Partagez une actu, un texte, une annonce ou un lien"></textarea>
-          <input id="salonLink" class="input" type="url" placeholder="Lien (optionnel)" style="margin-bottom:8px;padding:9px 12px;font-size:13px;" />
-          <input id="salonFile" type="file" accept="image/*" style="display:none;" />
-          <img id="salonPreview" class="salon-preview" alt="Aperçu" />
-          <div class="salon-row">
-            <button class="salon-pill" id="salonPickImgBtn" type="button">Ajouter une image</button>
-            <button class="salon-pill" id="salonClearImgBtn" type="button" style="display:none;">Retirer</button>
-            <button class="salon-publish" id="salonPublishBtn" type="button">Publier</button>
-          </div>
-          <div id="salonStatus" class="empty-block" style="padding:6px 2px 0;"></div>
+        <div class="salon-top-bar">
+          <div id="salonTopAvatar" class="salon-top-avatar" title="Mon profil"></div>
+          <button type="button" id="openSalonComposerBtn" class="salon-what-pill">Quoi de neuf ?</button>
+          <button type="button" id="salonTopImgBtn" class="salon-top-img-btn" title="Publier une image">
+            <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+          </button>
         </div>
+
+        <div id="salonStoriesRow" class="stories-row"></div>
+
         <div id="salonFeed"></div>
         <div class="salon-lock-bar">
           <span id="salonLockLabel">Discussion du Salon déverrouillée</span>
@@ -455,30 +563,110 @@
         <div id="callsList"><div class="empty-block">Aucun appel récent.</div></div>
       </section>
 
-      <section id="tab-updates" class="tab-view">
-        <div class="actus-section-head">
-          <h3>Statut</h3>
-          <button class="actus-privacy-btn" id="actusPrivacyBtn" title="Confidentialité des statuts">
-            <svg class="i" style="width:16px;height:16px;" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-          </button>
-        </div>
-        <div class="actus-my-row" id="myStatusRow">
-          <div class="avatar-wrap" id="myStatusAvatarWrap"></div>
-          <div style="flex:1;min-width:0;">
-            <div class="actus-name">Ajouter un statut</div>
-            <div class="actus-time" id="myStatusSub">Dernière photo que vous avez prise ?</div>
+      <section id="tab-profile" class="tab-view">
+        <div class="profile-hero">
+          <div class="profile-cover">
+            <img id="profileCoverImg" src="" alt="Couverture" style="display:none;" />
+            <input id="profileCoverFile" type="file" accept="image/*" style="display:none;" />
+            <button type="button" class="profile-cover-btn" id="pickCoverBtn" title="Changer la couverture">
+              <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+            </button>
+          </div>
+          <div class="profile-avatar-block">
+            <div class="profile-avatar-main" id="profileMainAvatar"></div>
+            <button type="button" class="profile-avatar-cam" id="quickAvatarBtn" title="Changer la photo">
+              <svg class="i" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+            </button>
+          </div>
+          <div class="profile-identity">
+            <div class="profile-name-big" id="profilePageName">Dooz</div>
+            <div class="profile-stats-line">
+              <strong id="profileFollowersNum">0</strong> abonnés • <strong id="profileFollowingNum">0</strong> abonnements
+            </div>
+            <div class="profile-bio-line" id="profilePageBio">Membre de la communauté Dooz.</div>
+            <div class="profile-submeta">
+              <span id="profilePageCity">📍 Abidjan, Côte d'Ivoire</span>
+              <span id="profilePageOrg">• Vandooz</span>
+            </div>
+          </div>
+          <div class="profile-cta-row">
+            <button type="button" class="profile-cta-primary" id="profileAddStoryBtn">+ Ajouter à la story</button>
+            <button type="button" class="profile-cta-secondary" id="openProfileBtn">✎ Modifier le profil</button>
           </div>
         </div>
-        <div class="section-title">Mises à jour récentes</div>
-        <div id="actusList"><div class="empty-block">Aucun statut pour le moment.</div></div>
-        <div class="actus-fabs">
-          <button class="actus-fab-mini" id="actusTextFab" title="Statut texte" type="button">
-            <svg class="i" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
-          </button>
-          <button class="actus-fab-cam" id="actusPhotoFab" title="Statut photo" type="button">
-            <svg class="i" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
-          </button>
+
+        <div class="profile-filter-tabs">
+          <button type="button" class="profile-filter-btn active" data-pfilter="all">Tous</button>
+          <button type="button" class="profile-filter-btn" data-pfilter="photos">Photos</button>
+          <button type="button" class="profile-filter-btn" data-pfilter="stories">Stories</button>
         </div>
+
+        <div id="profileTabAll">
+          <div class="profile-card-section">
+            <div class="profile-section-header">
+              <h3>Informations personnelles</h3>
+              <button type="button" class="profile-link-action" id="editInfosQuickBtn">Modifier</button>
+            </div>
+            <div class="profile-info-row">
+              <svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 00-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span id="infoCityText">Abidjan, Côte d'Ivoire</span>
+            </div>
+            <div class="profile-info-row">
+              <svg class="i" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a2 2 0 014 0v3M13 10V7a2 2 0 014 0v3"/></svg>
+              <span id="infoBirthdayText">Non spécifié</span>
+            </div>
+            <div class="profile-info-row">
+              <svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
+              <span id="infoPhoneText">—</span>
+            </div>
+            <div class="profile-info-row">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+              <span id="infoLangText">Français</span>
+            </div>
+          </div>
+
+          <div class="profile-card-section">
+            <div class="profile-section-header">
+              <h3>Expériences professionnelles</h3>
+            </div>
+            <div class="profile-exp-item">
+              <div class="profile-exp-badge">V</div>
+              <div>
+                <div style="font-weight:600;font-size:14px;" id="expCompanyText">Vandooz</div>
+                <div style="font-size:12px;color:var(--muted);" id="expRoleText">Fondateur & Développeur • Gentils Services</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-card-section">
+            <div class="profile-section-header">
+              <h3>Liens</h3>
+            </div>
+            <div class="profile-info-row" style="padding:2px 0;">
+              <svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              <a id="infoLinkText" href="https://www.vandooz.online" target="_blank" rel="noopener" style="color:var(--green-badge);text-decoration:none;word-break:break-all;">https://www.vandooz.online</a>
+            </div>
+          </div>
+
+          <div class="profile-card-section">
+            <div class="profile-section-header">
+              <h3>Contacts / Amis</h3>
+              <span style="font-size:12px;color:var(--muted);" id="profileFriendsCount">0</span>
+            </div>
+            <div class="profile-friends-grid" id="profileFriendsGrid"></div>
+          </div>
+
+          <div class="profile-card-section" style="padding:0;border-bottom:none;">
+            <div class="profile-section-header" style="padding:16px 18px 8px;">
+              <h3>Publications</h3>
+              <button type="button" class="profile-link-action" id="profileNewPostBtn">+ Publier</button>
+            </div>
+            <div id="profileMyPostsList"></div>
+          </div>
+        </div>
+
+        <div id="profileTabPhotos" class="profile-media-grid" style="display:none;"></div>
+        <div id="profileTabStories" style="display:none;"></div>
       </section>
 
       <section id="tab-vitrine" class="tab-view">
@@ -516,15 +704,55 @@
         <div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></div>
         <span>Appels</span>
       </button>
-      <button class="nav-btn" data-tab="updates">
-        <div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="nav-dot"></span></div>
-        <span>Actus</span>
+      <button class="nav-btn" data-tab="profile">
+        <div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <span>Profil</span>
       </button>
       <button class="nav-btn" data-tab="vitrine">
         <div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0"/></svg></div>
         <span>Vitrine</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Écran plein écran : Créer une story (style 2ᵉ capture en mode Dooz) -->
+  <div id="storyCreatorScreen">
+    <div class="sc-topbar">
+      <button class="icon-btn" id="closeStoryCreatorBtn" type="button" title="Fermer">✕</button>
+      <div class="sc-title">Créer une story</div>
+      <button class="icon-btn" id="storyCreatorCamBtn" type="button" title="Caméra">📷</button>
+    </div>
+
+    <div class="sc-tools-row">
+      <button type="button" class="sc-tool-card" id="scTextBtn">
+        <span style="font-size:20px;color:var(--green-badge);">Aa</span>
+        <span>Texte</span>
+      </button>
+      <button type="button" class="sc-tool-card" id="scMusicBtn">
+        <span style="font-size:18px;color:var(--green-badge);">♫</span>
+        <span>Musique</span>
+      </button>
+      <button type="button" class="sc-tool-card" id="scCollageBtn">
+        <span style="font-size:18px;color:var(--green-badge);">⊞</span>
+        <span>Collage</span>
+      </button>
+      <button type="button" class="sc-tool-card" id="scUploadBtn">
+        <span style="font-size:18px;color:var(--green-badge);">⬆</span>
+        <span>Importer</span>
+      </button>
+    </div>
+
+    <div class="sc-gallery-bar">
+      <div class="sc-gallery-label">Galerie ▾</div>
+      <button type="button" class="sc-multi-btn" id="scMultiToggleBtn">🖼 Sélection multiple</button>
+    </div>
+
+    <div class="sc-grid" id="storyCreatorGrid"></div>
+
+    <div class="sc-bottom-bar" id="storyCreatorBottomBar">
+      <input type="text" id="storyCreatorCaption" placeholder="Ajouter une légende… (appui long = sans modifier)" />
+      <button type="button" class="sc-publish-btn" id="storyCreatorPublishBtn">Publier</button>
+    </div>
   </div>
 
   <!-- Modal Nouvelle discussion -->
@@ -561,10 +789,10 @@
     </div>
   </div>
 
-  <!-- Modal Compositeur Statut Multi-Images -->
+  <!-- Modal Compositeur Statut / Story Texte ou Multi-Images -->
   <div id="statusComposerModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>Nouveau statut</h3>
+      <h3>Nouvelle story</h3>
       <input id="statusFilesInput" type="file" accept="image/*" multiple style="display:none;" />
       <div id="statusThumbsGrid" class="status-grid"></div>
       <div class="salon-row" style="margin-bottom:12px;">
@@ -578,6 +806,30 @@
       <div class="modal-actions">
         <button class="btn-secondary" id="cancelStatusBtn" style="margin-top:0;">Annuler</button>
         <button class="btn-primary" id="publishStatusBtn" style="margin-top:0;">Publier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Publication Salon (Quoi de neuf ?) -->
+  <div id="salonComposerModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Publier dans le Salon</h3>
+      <div class="field">
+        <textarea id="salonText" rows="4" placeholder="Partagez une actu, un texte, une annonce ou un lien…"></textarea>
+      </div>
+      <div class="field">
+        <input id="salonLink" class="input" type="url" placeholder="Lien (optionnel)" />
+      </div>
+      <input id="salonFile" type="file" accept="image/*" style="display:none;" />
+      <img id="salonPreview" class="salon-preview" alt="Aperçu" />
+      <div class="salon-row" style="margin-top:8px;">
+        <button class="salon-pill" id="salonPickImgBtn" type="button">Ajouter une image</button>
+        <button class="salon-pill" id="salonClearImgBtn" type="button" style="display:none;">Retirer</button>
+      </div>
+      <div id="salonStatus" class="empty-block" style="padding:6px 2px 0;"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelSalonModalBtn" style="margin-top:0;">Annuler</button>
+        <button class="btn-primary" id="salonPublishBtn" type="button" style="margin-top:0;">Publier</button>
       </div>
     </div>
   </div>
@@ -769,7 +1021,7 @@
 
   <div id="profileModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>Mon profil</h3>
+      <h3>Modifier le profil</h3>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
         <div class="avatar-wrap" style="width:60px;height:60px;">
           <img id="profilePreviewImg" class="avatar" style="display:none;" alt="Photo profil" />
@@ -787,6 +1039,30 @@
       <div class="field">
         <label>Bio / Statut</label>
         <input id="profileBioInput" class="input" type="text" placeholder="Ex : Fondateur Gentils Services" />
+      </div>
+      <div class="field">
+        <label>Ville</label>
+        <input id="profileCityInput" class="input" type="text" placeholder="Ex : Abidjan, Côte d'Ivoire" />
+      </div>
+      <div class="field">
+        <label>Anniversaire</label>
+        <input id="profileBirthdayInput" class="input" type="text" placeholder="Ex : 11 juillet" />
+      </div>
+      <div class="field">
+        <label>Langues</label>
+        <input id="profileLangInput" class="input" type="text" placeholder="Ex : Français • Anglais" />
+      </div>
+      <div class="field">
+        <label>Expérience / Structure</label>
+        <input id="profileCompanyInput" class="input" type="text" placeholder="Ex : Vandooz" />
+      </div>
+      <div class="field">
+        <label>Rôle</label>
+        <input id="profileRoleInput" class="input" type="text" placeholder="Ex : Fondateur & Développeur" />
+      </div>
+      <div class="field">
+        <label>Lien</label>
+        <input id="profileLinkInput" class="input" type="url" placeholder="https://www.vandooz.online" />
       </div>
       <div class="modal-actions">
         <button class="btn-secondary" id="closeProfileBtn" style="margin-top:0;">Fermer</button>
@@ -890,19 +1166,28 @@
 
     let currentUser = null;
     let currentPhoneKey = "";
-    let myProfile = { displayName: "", photoUrl: "", bio: "", following: [] };
+    let myProfile = {
+      displayName: "", photoUrl: "", coverUrl: "", bio: "",
+      city: "Abidjan, Côte d'Ivoire", birthday: "Non spécifié",
+      languages: "Français", company: "Vandooz",
+      role: "Fondateur & Développeur • Gentils Services",
+      link: "https://www.vandooz.online", following: []
+    };
     let usersMap = {};
     let activeChatId = null;
     let activeOtherPhone = "";
     let unsubChats = null, unsubMsgs = null, unsubSalon = null, unsubUsers = null, unsubCalls = null, unsubStatuses = null, unsubIncomingCalls = null;
     let allChats = [], allCalls = [], allStatuses = [], currentMessages = [], salonPosts = [];
-    let draftImageDataUrl = "", profileDraftPhoto = "";
+    let draftImageDataUrl = "", profileDraftPhoto = "", profileDraftCover = "";
     let useSalonLocalFallback = false, useStatusLocalFallback = false;
     let typingTimeout = null, localStream = null, currentCallRoom = "", callIsGroup = false;
     let editingPostId = null, visitingPhone = "", viewingStatus = null, svIndex = 0, salonLocked = false, signupMode = false;
+    let activeProfileFilter = "all";
 
     let pendingStatusImages = [];
     let statusComposerMode = false;
+    let scMultiMode = false;
+    let scSelectedImages = [];
 
     let mediaRecorder = null, audioChunks = [], voiceTimerInterval = null, voiceSeconds = 0, pendingVoiceDataUrl = "";
 
@@ -920,9 +1205,7 @@
       }
       return (code || "225") + digits;
     }
-    function normalizePhone(code, num) {
-      return canonicalPhone(num, code);
-    }
+    function normalizePhone(code, num) { return canonicalPhone(num, code); }
     function formatPhoneDisplay(phoneKey) {
       const digits = canonicalPhone(phoneKey);
       if (!digits) return "";
@@ -993,7 +1276,14 @@
           phoneKey: currentPhoneKey,
           displayName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
           photoUrl: myProfile.photoUrl || "",
+          coverUrl: myProfile.coverUrl || "",
           bio: myProfile.bio || "",
+          city: myProfile.city || "Abidjan, Côte d'Ivoire",
+          birthday: myProfile.birthday || "Non spécifié",
+          languages: myProfile.languages || "Français",
+          company: myProfile.company || "Vandooz",
+          role: myProfile.role || "",
+          link: myProfile.link || "https://www.vandooz.online",
           following: myProfile.following || [],
           online,
           typingTo,
@@ -1014,42 +1304,333 @@
             myProfile = {
               displayName: data.displayName || myProfile.displayName || formatPhoneDisplay(currentPhoneKey),
               photoUrl: data.photoUrl || "",
+              coverUrl: data.coverUrl || "",
               bio: data.bio || "",
+              city: data.city || "Abidjan, Côte d'Ivoire",
+              birthday: data.birthday || "Non spécifié",
+              languages: data.languages || "Français",
+              company: data.company || "Vandooz",
+              role: data.role || "Fondateur & Développeur • Gentils Services",
+              link: data.link || "https://www.vandooz.online",
               following: Array.isArray(data.following) ? data.following : []
             };
           }
         });
-        usersMap = nextMap; renderChats(); renderSalonFeed(); renderActus(); updateActiveChatHeader();
+        usersMap = nextMap;
+        renderChats(); renderSalonFeed(); renderProfilePage(); updateActiveChatHeader();
       });
     }
     window.addEventListener("beforeunload", () => { setPresence(false, ""); });
     document.addEventListener("visibilitychange", () => { if (currentUser) setPresence(!document.hidden, document.hidden ? "" : (activeChatId || "")); });
 
-    /* ---------- PROFIL ---------- */
-    const profileModal = document.getElementById("profileModal"), profilePhotoFile = document.getElementById("profilePhotoFile");
+    /* ---------- ÉCRAN CRÉER UNE STORY (style 2ᵉ capture en mode Dooz) ---------- */
+    const storyCreatorScreen = document.getElementById("storyCreatorScreen");
+    const storyCreatorBottomBar = document.getElementById("storyCreatorBottomBar");
+    const scMultiToggleBtn = document.getElementById("scMultiToggleBtn");
+
+    function collectGalleryImages() {
+      const seen = new Set();
+      const list = [];
+      const add = (src) => { if (src && !seen.has(src)) { seen.add(src); list.push(src); } };
+      camShots.forEach(add);
+      salonPosts.forEach(p => { if (p.imageUrl) add(p.imageUrl); });
+      allStatuses.forEach(s => {
+        if (Array.isArray(s.images)) s.images.forEach(add);
+        if (s.imageUrl) add(s.imageUrl);
+      });
+      if (myProfile.coverUrl) add(myProfile.coverUrl);
+      if (myProfile.photoUrl) add(myProfile.photoUrl);
+      return list;
+    }
+
+    function renderStoryCreatorGrid() {
+      const grid = document.getElementById("storyCreatorGrid");
+      const imgs = collectGalleryImages();
+      if (!imgs.length) {
+        grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;text-align:center;padding:32px 16px;">Aucune image en cache. Utilisez <strong>Importer</strong> ou <strong>Caméra</strong> pour ajouter une photo.</div>`;
+        storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0);
+        return;
+      }
+      grid.innerHTML = imgs.map((src, idx) => {
+        const selIdx = scSelectedImages.indexOf(src);
+        const isSel = selIdx !== -1;
+        return `<div class="sc-tile ${isSel ? "selected" : ""}" data-sc-idx="${idx}">${isSel ? `<span class="sc-tile-badge">${selIdx + 1}</span>` : ""}<img src="${src}" alt="Galerie" /></div>`;
+      }).join("");
+
+      grid.querySelectorAll(".sc-tile").forEach(tile => {
+        const src = imgs[Number(tile.dataset.scIdx)];
+        let pressTimer = null;
+        let longPressed = false;
+        tile.addEventListener("pointerdown", () => {
+          longPressed = false;
+          pressTimer = setTimeout(async () => {
+            longPressed = true;
+            await publishStatus({ text: "", images: [src] });
+            closeStoryCreator();
+            alert("Story publiée.");
+          }, 550);
+        });
+        tile.addEventListener("pointerup", async () => {
+          clearTimeout(pressTimer);
+          if (longPressed) return;
+          if (scMultiMode) {
+            const pos = scSelectedImages.indexOf(src);
+            if (pos !== -1) scSelectedImages.splice(pos, 1);
+            else scSelectedImages.push(src);
+            renderStoryCreatorGrid();
+          } else {
+            pendingStatusImages = [src];
+            closeStoryCreator();
+            openStatusComposer("");
+          }
+        });
+        tile.addEventListener("pointercancel", () => clearTimeout(pressTimer));
+        tile.addEventListener("pointerleave", () => clearTimeout(pressTimer));
+      });
+
+      storyCreatorBottomBar.classList.toggle("open", scMultiMode && scSelectedImages.length > 0);
+    }
+
+    function openStoryCreator() {
+      scMultiMode = false;
+      scSelectedImages = [];
+      scMultiToggleBtn.classList.remove("active");
+      document.getElementById("storyCreatorCaption").value = "";
+      renderStoryCreatorGrid();
+      storyCreatorScreen.classList.add("open");
+    }
+    function closeStoryCreator() {
+      storyCreatorScreen.classList.remove("open");
+    }
+
+    document.getElementById("closeStoryCreatorBtn").onclick = closeStoryCreator;
+    document.getElementById("scTextBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); };
+    document.getElementById("scMusicBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer("♫ "); };
+    document.getElementById("scCollageBtn").onclick = () => { scMultiMode = true; scMultiToggleBtn.classList.add("active"); renderStoryCreatorGrid(); };
+    document.getElementById("scUploadBtn").onclick = () => { closeStoryCreator(); pendingStatusImages = []; openStatusComposer(""); statusFilesInput.click(); };
+    document.getElementById("storyCreatorCamBtn").onclick = () => { closeStoryCreator(); statusComposerMode = true; pendingStatusImages = []; openCameraModal(); };
+    scMultiToggleBtn.onclick = () => {
+      scMultiMode = !scMultiMode;
+      scMultiToggleBtn.classList.toggle("active", scMultiMode);
+      if (!scMultiMode) scSelectedImages = [];
+      renderStoryCreatorGrid();
+    };
+    document.getElementById("storyCreatorPublishBtn").onclick = async () => {
+      if (!scSelectedImages.length) return;
+      const cap = document.getElementById("storyCreatorCaption").value.trim();
+      await publishStatus({ text: cap, images: [...scSelectedImages] });
+      closeStoryCreator();
+    };
+
+    /* ---------- PROFIL PAGE (style Dooz) ---------- */
+    const profileModal = document.getElementById("profileModal"), profilePhotoFile = document.getElementById("profilePhotoFile"), profileCoverFile = document.getElementById("profileCoverFile");
+
     function updateProfileModalPreview() {
       const img = document.getElementById("profilePreviewImg"), fb = document.getElementById("profilePreviewFallback");
       const name = getLabelOrPhone(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
       if (profileDraftPhoto) { img.src = profileDraftPhoto; img.style.display = "block"; fb.style.display = "none"; }
       else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
     }
-    document.getElementById("openProfileBtn").onclick = () => {
+
+    function openProfileEditor() {
       profileDraftPhoto = myProfile.photoUrl || "";
+      profileDraftCover = myProfile.coverUrl || "";
       document.getElementById("profileNameInput").value = getLabelOrPhone(myProfile.displayName, currentPhoneKey);
       document.getElementById("profileBioInput").value = myProfile.bio || "";
-      updateProfileModalPreview(); profileModal.classList.add("open");
-    };
+      document.getElementById("profileCityInput").value = myProfile.city || "Abidjan, Côte d'Ivoire";
+      document.getElementById("profileBirthdayInput").value = myProfile.birthday || "Non spécifié";
+      document.getElementById("profileLangInput").value = myProfile.languages || "Français";
+      document.getElementById("profileCompanyInput").value = myProfile.company || "Vandooz";
+      document.getElementById("profileRoleInput").value = myProfile.role || "";
+      document.getElementById("profileLinkInput").value = myProfile.link || "https://www.vandooz.online";
+      updateProfileModalPreview();
+      profileModal.classList.add("open");
+    }
+
+    document.getElementById("openProfileBtn").onclick = openProfileEditor;
+    document.getElementById("editInfosQuickBtn").onclick = openProfileEditor;
+    document.getElementById("quickAvatarBtn").onclick = () => { profileDraftPhoto = myProfile.photoUrl || ""; profilePhotoFile.click(); };
+    document.getElementById("pickCoverBtn").onclick = () => profileCoverFile.click();
     document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
     document.getElementById("pickProfilePhotoBtn").onclick = () => profilePhotoFile.click();
-    profilePhotoFile.onchange = () => { const f = profilePhotoFile.files?.[0]; if (f) compressImageFile(f, 320, 0.72, (d) => { profileDraftPhoto = d; updateProfileModalPreview(); }); };
+    document.getElementById("profileNewPostBtn").onclick = () => openSalonComposer(false);
+
+    profilePhotoFile.onchange = () => {
+      const f = profilePhotoFile.files?.[0];
+      if (!f) return;
+      compressImageFile(f, 320, 0.72, async (d) => {
+        profileDraftPhoto = d;
+        updateProfileModalPreview();
+        if (!profileModal.classList.contains("open")) {
+          myProfile.photoUrl = d;
+          await setPresence(true, activeChatId || "");
+          renderProfilePage(); renderSalonFeed(); renderChats();
+        }
+      });
+    };
+
+    profileCoverFile.onchange = () => {
+      const f = profileCoverFile.files?.[0];
+      if (!f) return;
+      compressImageFile(f, 1000, 0.72, async (d) => {
+        myProfile.coverUrl = d;
+        profileDraftCover = d;
+        await setPresence(true, activeChatId || "");
+        renderProfilePage();
+      });
+    };
+
     document.getElementById("saveProfileBtn").onclick = async () => {
       myProfile.displayName = getLabelOrPhone(document.getElementById("profileNameInput").value.trim(), currentPhoneKey);
       myProfile.bio = document.getElementById("profileBioInput").value.trim();
+      myProfile.city = document.getElementById("profileCityInput").value.trim() || "Abidjan, Côte d'Ivoire";
+      myProfile.birthday = document.getElementById("profileBirthdayInput").value.trim() || "Non spécifié";
+      myProfile.languages = document.getElementById("profileLangInput").value.trim() || "Français";
+      myProfile.company = document.getElementById("profileCompanyInput").value.trim() || "Vandooz";
+      myProfile.role = document.getElementById("profileRoleInput").value.trim();
+      myProfile.link = document.getElementById("profileLinkInput").value.trim() || "https://www.vandooz.online";
       myProfile.photoUrl = profileDraftPhoto;
+      myProfile.coverUrl = profileDraftCover || myProfile.coverUrl || "";
       await setPresence(true, activeChatId || "");
       profileModal.classList.remove("open");
-      renderSalonFeed(); renderChats(); renderActus(); updateActiveChatHeader();
+      renderProfilePage(); renderSalonFeed(); renderChats(); updateActiveChatHeader();
     };
+
+    document.getElementById("profileAddStoryBtn").onclick = () => {
+      statusComposerMode = true;
+      openStoryCreator();
+    };
+
+    document.querySelectorAll(".profile-filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeProfileFilter = btn.dataset.pfilter;
+        document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderProfilePage();
+      };
+    });
+
+    window.sharePost = function(postId) {
+      const p = salonPosts.find(x => x.id === postId);
+      if (!p) return;
+      const shareText = `${p.authorName || "Dooz"} : ${p.text || p.link || ""}`.trim();
+      if (navigator.share) navigator.share({ title: "Dooz", text: shareText, url: p.link || undefined }).catch(() => {});
+      else { navigator.clipboard?.writeText(shareText); alert("Publication copiée pour partage."); }
+    };
+
+    function renderPostCardHtml(p, compactProfile = false) {
+      const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey), comments = Array.isArray(p.comments) ? p.comments : [];
+      const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone);
+      const authorName = getLabelOrPhone(p.authorName || authorInfo.name, authorPhone);
+      const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
+      const following = Array.isArray(myProfile.following) ? myProfile.following : [];
+      const isFollowing = following.includes(authorPhone), isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
+      const commentBoxId = compactProfile ? `pcomments-${p.id}` : `comments-${p.id}`;
+      const inputBoxId = compactProfile ? `pcinput-${p.id}` : `cinput-${p.id}`;
+      return `
+        <article class="${compactProfile ? "profile-post-card" : "salon-post"}">
+          <div class="salon-head">
+            <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div>
+            <div style="flex:1;min-width:0;">
+              <div class="salon-author-row">
+                <span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>
+                ${!isOwner && !compactProfile ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}
+                ${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}
+              </div>
+              <div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div>
+            </div>
+          </div>
+          ${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}
+          ${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}
+          ${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication" />` : ""}
+          <div class="${compactProfile ? "profile-post-foot-bar" : "salon-actions"}">
+            <button class="salon-act-btn ${liked ? "liked" : ""}" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">👍 J'aime (${likes.length})</button>
+            <button class="salon-act-btn" onclick="window.toggleCommentsBox('${escapeHtml(commentBoxId)}')">💬 Commenter (${comments.length})</button>
+            ${compactProfile
+              ? `<button class="salon-act-btn" onclick="window.sharePost('${escapeHtml(p.id)}')">↪ Partager</button>`
+              : `<button class="salon-act-btn" onclick="window.startChatWith('${escapeHtml(authorPhone)}')">Discuter</button>`}
+          </div>
+          <div class="salon-comments" id="${escapeHtml(commentBoxId)}">
+            ${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getLabelOrPhone(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}
+            <div class="salon-comment-form">
+              <input type="text" id="${escapeHtml(inputBoxId)}" placeholder="Écrire un commentaire" />
+              <button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}', '${escapeHtml(inputBoxId)}', '${escapeHtml(commentBoxId)}')">Envoyer</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProfilePage() {
+      const info = getUserInfo(currentPhoneKey);
+      const name = getLabelOrPhone(myProfile.displayName || info.name, currentPhoneKey);
+      const coverImg = document.getElementById("profileCoverImg");
+      if (myProfile.coverUrl) { coverImg.src = myProfile.coverUrl; coverImg.style.display = "block"; }
+      else { coverImg.style.display = "none"; }
+
+      const mainAv = document.getElementById("profileMainAvatar");
+      if (myProfile.photoUrl) mainAv.innerHTML = `<img src="${myProfile.photoUrl}" alt="" />`;
+      else mainAv.textContent = name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase() || "D";
+
+      document.getElementById("profilePageName").textContent = name;
+      document.getElementById("profileFollowersNum").textContent = getFollowersCount(currentPhoneKey);
+      document.getElementById("profileFollowingNum").textContent = (myProfile.following || []).length;
+      document.getElementById("profilePageBio").textContent = myProfile.bio || "Membre de la communauté Dooz.";
+      document.getElementById("profilePageCity").textContent = `📍 ${myProfile.city || "Abidjan, Côte d'Ivoire"}`;
+      document.getElementById("profilePageOrg").textContent = `• ${myProfile.company || "Vandooz"}`;
+
+      document.getElementById("infoCityText").textContent = myProfile.city || "Abidjan, Côte d'Ivoire";
+      document.getElementById("infoBirthdayText").textContent = myProfile.birthday || "Non spécifié";
+      document.getElementById("infoPhoneText").textContent = formatPhoneDisplay(currentPhoneKey) || "—";
+      document.getElementById("infoLangText").textContent = myProfile.languages || "Français";
+      document.getElementById("expCompanyText").textContent = myProfile.company || "Vandooz";
+      document.getElementById("expRoleText").textContent = myProfile.role || "Membre Dooz";
+
+      const linkEl = document.getElementById("infoLinkText");
+      const safeUrl = /^https?:\/\//i.test(myProfile.link || "") ? myProfile.link : "https://www.vandooz.online";
+      linkEl.href = safeUrl;
+      linkEl.textContent = safeUrl;
+
+      const contacts = [...getAllowedStoryPhones()];
+      document.getElementById("profileFriendsCount").textContent = contacts.length;
+      const friendsGrid = document.getElementById("profileFriendsGrid");
+      if (!contacts.length) {
+        friendsGrid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:6px 0;">Aucun contact pour le moment.</div>`;
+      } else {
+        friendsGrid.innerHTML = contacts.slice(0, 8).map(p => {
+          const ci = getUserInfo(p);
+          return `<div class="profile-friend-card" onclick="window.openUserProfile('${escapeHtml(p)}')">${renderAvatarHtml(ci, p, "width:56px;height:56px;")}<span class="profile-friend-name">${escapeHtml(ci.name)}</span></div>`;
+        }).join("");
+      }
+
+      const myPosts = salonPosts.filter(p => canonicalPhone(p.authorPhone) === currentPhoneKey);
+      const myPostsBox = document.getElementById("profileMyPostsList");
+      if (myPostsBox) {
+        myPostsBox.innerHTML = myPosts.length
+          ? myPosts.map(p => renderPostCardHtml(p, true)).join("")
+          : `<div class="empty-block">Aucune publication pour le moment.</div>`;
+      }
+
+      const tabAll = document.getElementById("profileTabAll");
+      const tabPhotos = document.getElementById("profileTabPhotos");
+      const tabStories = document.getElementById("profileTabStories");
+      tabAll.style.display = activeProfileFilter === "all" ? "block" : "none";
+      tabPhotos.style.display = activeProfileFilter === "photos" ? "grid" : "none";
+      tabStories.style.display = activeProfileFilter === "stories" ? "block" : "none";
+
+      if (activeProfileFilter === "photos") {
+        const myPostsImgs = myPosts.filter(p => p.imageUrl).map(p => p.imageUrl);
+        tabPhotos.innerHTML = myPostsImgs.length
+          ? myPostsImgs.map(src => `<div class="profile-media-tile"><img src="${src}" alt="Photo" /></div>`).join("")
+          : `<div class="empty-block" style="grid-column:1/-1;">Aucune photo publiée.</div>`;
+      }
+
+      if (activeProfileFilter === "stories") {
+        const mine = allStatuses.filter(s => canonicalPhone(s.authorPhone) === currentPhoneKey);
+        tabStories.innerHTML = mine.length
+          ? mine.map(s => `<div class="chat-item" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(info, currentPhoneKey)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="chat-name">${escapeHtml(s.text || "Story photo")}</div><div class="chat-time">${escapeHtml(s.time || "")}</div></div></div>`).join("")
+          : `<div class="empty-block">Aucune story active.</div>`;
+      }
+    }
 
     /* ---------- VISITER PROFIL ---------- */
     const userProfileModal = document.getElementById("userProfileModal");
@@ -1071,24 +1652,24 @@
     document.getElementById("closeVisitBtn").onclick = () => userProfileModal.classList.remove("open");
     document.getElementById("visitFollowBtn").onclick = async () => { await window.toggleFollow(visitingPhone); window.openUserProfile(visitingPhone); };
 
-    /* ---------- ACTUS ---------- */
+    /* ---------- STORIES / STATUTS ---------- */
     const statusComposerModal = document.getElementById("statusComposerModal");
     const statusFilesInput = document.getElementById("statusFilesInput");
 
-    function loadStatusLocal() { try { allStatuses = JSON.parse(localStorage.getItem(STATUS_LOCAL_KEY) || "[]"); } catch (_) { allStatuses = []; } renderActus(); }
+    function loadStatusLocal() { try { allStatuses = JSON.parse(localStorage.getItem(STATUS_LOCAL_KEY) || "[]"); } catch (_) { allStatuses = []; } renderSalonStories(); renderProfilePage(); }
     function saveStatusLocal() { try { localStorage.setItem(STATUS_LOCAL_KEY, JSON.stringify(allStatuses.slice(0, 40))); } catch (_) {} }
     function listenStatuses() {
       if (unsubStatuses) unsubStatuses();
       unsubStatuses = onSnapshot(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
         useStatusLocalFallback = false;
         allStatuses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderActus();
+        renderSalonStories(); renderProfilePage();
       }, () => { useStatusLocalFallback = true; loadStatusLocal(); });
     }
 
     function renderStatusComposerGrid() {
       const grid = document.getElementById("statusThumbsGrid");
-      if (!pendingStatusImages.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (statut texte possible).</div>`; return; }
+      if (!pendingStatusImages.length) { grid.innerHTML = `<div class="empty-block" style="grid-column:1/-1;padding:8px 0;">Aucune photo (story texte possible).</div>`; return; }
       grid.innerHTML = pendingStatusImages.map((src, i) => `<div class="status-thumb-wrap"><img src="${src}" alt="Photo ${i + 1}" /><button class="status-thumb-del" type="button" onclick="window.removeStatusPhoto(${i})">✕</button></div>`).join("");
     }
     window.removeStatusPhoto = (index) => { pendingStatusImages.splice(index, 1); renderStatusComposerGrid(); };
@@ -1114,7 +1695,7 @@
         text: cleanText, images, imageUrl: images[0] || "", time, createdAt: serverTimestamp()
       };
       try { await addDoc(collection(db, "dooz_statuses"), payload); }
-      catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderActus(); }
+      catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
     }
     document.getElementById("publishStatusBtn").onclick = async () => {
       const text = document.getElementById("statusCaptionInput").value.trim();
@@ -1122,33 +1703,6 @@
       await publishStatus({ text, images: [...pendingStatusImages] });
       statusComposerMode = false; pendingStatusImages = []; statusComposerModal.classList.remove("open");
     };
-    function renderActus() {
-      const myInfo = getUserInfo(currentPhoneKey);
-      const myStatuses = allStatuses.filter(s => canonicalPhone(s.authorPhone) === currentPhoneKey);
-      document.getElementById("myStatusAvatarWrap").innerHTML = `${renderAvatarHtml(myInfo, currentPhoneKey)}<span class="plus-badge">+</span>`;
-      document.getElementById("myStatusSub").textContent = myStatuses.length ? `${myStatuses.length} statut(s) actif(s) • Appuyer pour voir` : "Dernière photo que vous avez prise ?";
-      const seen = getSet(SEEN_STATUS_KEY), byAuthor = new Map();
-      allStatuses.forEach(s => {
-        const canon = canonicalPhone(s.authorPhone);
-        if (canon && canon !== currentPhoneKey && !byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon });
-      });
-      const list = document.getElementById("actusList");
-      if (!list) return;
-      if (!byAuthor.size) { list.innerHTML = `<div class="empty-block">Aucun statut pour le moment.</div>`; return; }
-      list.innerHTML = [...byAuthor.values()].map(s => {
-        const info = getUserInfo(s.authorPhone);
-        const authorLabel = getLabelOrPhone(s.authorName || info.name, s.authorPhone);
-        const merged = { ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl };
-        const isUnseen = !seen.has(s.id);
-        const imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []);
-        const preview = s.text ? ` • ${s.text}` : (imgs.length > 1 ? ` • ${imgs.length} photos` : "");
-        return `<div class="actus-row" onclick="window.openStatusViewer('${escapeHtml(s.id)}')"><div class="avatar-wrap">${renderAvatarHtml(merged, s.authorPhone, "", isUnseen)}</div><div class="chat-info" style="border-bottom:none;padding-bottom:0;"><div class="actus-name">${escapeHtml(authorLabel)}</div><div class="actus-time">${escapeHtml(s.time || "À l'instant")}${escapeHtml(preview)}</div></div></div>`;
-      }).join("");
-    }
-    document.getElementById("myStatusRow").onclick = () => { const mine = allStatuses.find(s => canonicalPhone(s.authorPhone) === currentPhoneKey); if (mine) window.openStatusViewer(mine.id); else document.getElementById("actusPhotoFab").click(); };
-    document.getElementById("actusTextFab").onclick = () => { statusComposerMode = true; pendingStatusImages = []; openStatusComposer(""); };
-    document.getElementById("actusPhotoFab").onclick = () => { statusComposerMode = true; pendingStatusImages = []; openStatusComposer(""); statusFilesInput.click(); };
-    document.getElementById("actusPrivacyBtn").onclick = () => alert("Tous les statuts publiés sur Dooz sont visibles dans le fil des membres.");
 
     const statusViewer = document.getElementById("statusViewer");
     function renderViewerSlide() {
@@ -1157,7 +1711,7 @@
       if (imgs.length) {
         svIndex = Math.max(0, Math.min(svIndex, imgs.length - 1));
         const nav = imgs.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${imgs.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : "";
-        document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Statut" />${nav}</div>`;
+        document.getElementById("svBody").innerHTML = `<div style="width:100%;"><img class="sv-img" src="${imgs[svIndex]}" alt="Story" />${nav}</div>`;
         document.getElementById("svCaption").textContent = viewingStatus.text || "";
       } else {
         document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`;
@@ -1168,7 +1722,8 @@
     window.openStatusViewer = function(statusId) {
       const s = allStatuses.find(x => x.id === statusId); if (!s) return;
       viewingStatus = s; svIndex = 0;
-      const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen); renderActus();
+      const seen = getSet(SEEN_STATUS_KEY); seen.add(s.id); saveSet(SEEN_STATUS_KEY, seen);
+      renderSalonStories(); renderProfilePage();
       const canon = canonicalPhone(s.authorPhone);
       const info = getUserInfo(canon);
       const authorLabel = getLabelOrPhone(s.authorName || info.name, canon);
@@ -1180,45 +1735,127 @@
     };
     document.getElementById("svCloseBtn").onclick = () => { viewingStatus = null; statusViewer.classList.remove("open"); };
     document.getElementById("svDeleteBtn").onclick = async () => {
-      if (!viewingStatus || !confirm("Supprimer ce statut ?")) return;
-      const id = viewingStatus.id; allStatuses = allStatuses.filter(x => x.id !== id); renderActus();
+      if (!viewingStatus || !confirm("Supprimer cette story ?")) return;
+      const id = viewingStatus.id; allStatuses = allStatuses.filter(x => x.id !== id);
+      renderSalonStories(); renderProfilePage();
       if (useStatusLocalFallback || id.startsWith("st_")) saveStatusLocal(); else { try { await deleteDoc(doc(db, "dooz_statuses", id)); } catch (_) {} }
       viewingStatus = null; statusViewer.classList.remove("open");
     };
 
     /* ---------- SALON ---------- */
+    const salonComposerModal = document.getElementById("salonComposerModal");
     const salonFile = document.getElementById("salonFile"), salonPreview = document.getElementById("salonPreview"), salonClearImgBtn = document.getElementById("salonClearImgBtn");
+
+    function openSalonComposer(pickImage = false) {
+      if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
+      salonComposerModal.classList.add("open");
+      if (pickImage) salonFile.click();
+    }
+    document.getElementById("openSalonComposerBtn").onclick = () => openSalonComposer(false);
+    document.getElementById("salonTopImgBtn").onclick = () => openSalonComposer(true);
+    document.getElementById("salonTopAvatar").onclick = () => {
+      document.querySelector('.nav-btn[data-tab="profile"]')?.click();
+    };
+    document.getElementById("cancelSalonModalBtn").onclick = () => salonComposerModal.classList.remove("open");
+    salonComposerModal.onclick = (e) => { if (e.target === salonComposerModal) salonComposerModal.classList.remove("open"); };
+
     document.getElementById("salonPickImgBtn").onclick = () => salonFile.click();
     salonClearImgBtn.onclick = () => { draftImageDataUrl = ""; salonFile.value = ""; salonPreview.style.display = "none"; salonClearImgBtn.style.display = "none"; };
     salonFile.onchange = () => { const f = salonFile.files?.[0]; if (f) compressImageFile(f, 900, 0.72, (d) => { draftImageDataUrl = d; salonPreview.src = d; salonPreview.style.display = "block"; salonClearImgBtn.style.display = "inline-block"; }); };
-    function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); }
+
+    function getAllowedStoryPhones() {
+      const allowed = new Set();
+      (Array.isArray(myProfile.following) ? myProfile.following : []).forEach(p => {
+        const c = canonicalPhone(p); if (c) allowed.add(c);
+      });
+      allChats.forEach(c => {
+        (c.participants || []).forEach(p => {
+          const cp = canonicalPhone(p);
+          if (cp && cp !== currentPhoneKey) allowed.add(cp);
+        });
+      });
+      return allowed;
+    }
+
+    function renderSalonStories() {
+      const row = document.getElementById("salonStoriesRow");
+      const topAv = document.getElementById("salonTopAvatar");
+      if (topAv) topAv.innerHTML = renderAvatarHtml(getUserInfo(currentPhoneKey), currentPhoneKey);
+      if (!row) return;
+
+      const myInfo = getUserInfo(currentPhoneKey);
+      const allowed = getAllowedStoryPhones();
+      const seen = getSet(SEEN_STATUS_KEY);
+
+      const createTopHtml = myInfo.photoUrl
+        ? `<img src="${myInfo.photoUrl}" alt="" />`
+        : renderAvatarHtml(myInfo, currentPhoneKey, "width:56px;height:56px;font-size:20px;");
+
+      let html = `
+        <div class="story-card story-create-card" id="createStoryCardBtn">
+          <div class="story-create-top">${createTopHtml}</div>
+          <div class="story-create-bottom">
+            <span class="story-create-plus">+</span>
+            <span class="story-create-label">Créer une story</span>
+          </div>
+        </div>
+      `;
+
+      const byAuthor = new Map();
+      allStatuses.forEach(s => {
+        const canon = canonicalPhone(s.authorPhone);
+        if (!canon) return;
+        if (canon !== currentPhoneKey && !allowed.has(canon)) return;
+        if (!byAuthor.has(canon)) byAuthor.set(canon, { ...s, authorPhone: canon });
+      });
+
+      [...byAuthor.values()].forEach(s => {
+        const info = getUserInfo(s.authorPhone);
+        const authorLabel = s.authorPhone === currentPhoneKey ? "Votre story" : getLabelOrPhone(s.authorName || info.name, s.authorPhone);
+        const imgs = Array.isArray(s.images) && s.images.length ? s.images : (s.imageUrl ? [s.imageUrl] : []);
+        const isSeen = seen.has(s.id);
+        const bgHtml = imgs.length
+          ? `<img class="story-card-bg" src="${imgs[0]}" alt="" />`
+          : `<div class="story-card-text-bg">${escapeHtml(s.text || "")}</div>`;
+        const miniAv = renderAvatarHtml({ ...info, name: authorLabel, photoUrl: s.authorPhoto || info.photoUrl }, s.authorPhone, "width:100%;height:100%;font-size:11px;");
+        html += `
+          <div class="story-card" onclick="window.openStatusViewer('${escapeHtml(s.id)}')">
+            ${bgHtml}
+            <div class="story-card-shade"></div>
+            <div class="story-card-avatar ${isSeen ? "seen" : ""}">${miniAv}</div>
+            <div class="story-card-name">${escapeHtml(authorLabel)}</div>
+          </div>
+        `;
+      });
+
+      row.innerHTML = html;
+      const createBtn = document.getElementById("createStoryCardBtn");
+      if (createBtn) createBtn.onclick = () => {
+        statusComposerMode = true;
+        openStoryCreator();
+      };
+    }
+
+    function loadSalonLocal() { try { salonPosts = JSON.parse(localStorage.getItem(SALON_LOCAL_KEY) || "[]"); } catch (_) { salonPosts = []; } renderSalonFeed(); renderProfilePage(); }
     function saveSalonLocal() { try { localStorage.setItem(SALON_LOCAL_KEY, JSON.stringify(salonPosts.slice(0, 40))); } catch (_) {} }
-    function listenSalon() { if (unsubSalon) unsubSalon(); unsubSalon = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); }); }
+    function listenSalon() { if (unsubSalon) unsubSalon(); unsubSalon = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), (snap) => { useSalonLocalFallback = false; salonPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSalonFeed(); renderProfilePage(); }, () => { useSalonLocalFallback = true; loadSalonLocal(); }); }
     window.toggleFollow = async function(targetPhone) {
       const canon = canonicalPhone(targetPhone);
       if (!canon || canon === currentPhoneKey) return;
       const list = Array.isArray(myProfile.following) ? [...myProfile.following] : [], exists = list.includes(canon);
       myProfile.following = exists ? list.filter(x => x !== canon) : [...list, canon];
-      renderSalonFeed(); renderActus();
+      renderSalonFeed(); renderSalonStories(); renderProfilePage();
       if (currentUser) { try { await updateDoc(doc(db, "users", currentUser.uid), { following: exists ? arrayRemove(canon) : arrayUnion(canon) }); } catch (_) {} }
     };
     function renderSalonFeed() {
       const feed = document.getElementById("salonFeed"); if (!feed) return;
       if (!salonPosts.length) { feed.innerHTML = `<div class="empty-block">Aucune publication pour l'instant.</div>`; return; }
-      const following = Array.isArray(myProfile.following) ? myProfile.following : [];
-      feed.innerHTML = salonPosts.map(p => {
-        const likes = Array.isArray(p.likes) ? p.likes : [], liked = likes.includes(currentPhoneKey), comments = Array.isArray(p.comments) ? p.comments : [];
-        const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone);
-        const authorName = getLabelOrPhone(p.authorName || authorInfo.name, authorPhone);
-        const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" };
-        const isFollowing = following.includes(authorPhone), isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
-        return `<article class="salon-post"><div class="salon-head"><div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div><div style="flex:1;min-width:0;"><div class="salon-author-row"><span class="chat-name" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${escapeHtml(authorName)}</span>${!isOwner ? `<button class="follow-btn ${isFollowing ? "following" : ""}" onclick="window.toggleFollow('${escapeHtml(authorPhone)}')">${isFollowing ? "Suivi" : "Suivre"}</button>` : ""}${isOwner ? `<div class="post-owner-actions"><button class="post-mini-btn" onclick="window.openEditPost('${escapeHtml(p.id)}')">Modifier</button><button class="post-mini-btn danger" onclick="window.deleteSalonPost('${escapeHtml(p.id)}')">Supprimer</button></div>` : ""}</div><div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div></div></div>${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication Salon" />` : ""}<div class="salon-actions"><button class="salon-act-btn ${liked ? "liked" : ""}" onclick="window.toggleSalonLike('${escapeHtml(p.id)}')">J'aime (${likes.length})</button><button class="salon-act-btn" onclick="window.toggleSalonComments('${escapeHtml(p.id)}')">Commenter (${comments.length})</button><button class="salon-act-btn" onclick="window.startChatWith('${escapeHtml(authorPhone)}')">Discuter</button></div><div class="salon-comments" id="comments-${escapeHtml(p.id)}">${comments.map(c => `<div class="salon-comment-item"><strong>${escapeHtml(getLabelOrPhone(c.authorName, c.author))} :</strong> ${escapeHtml(c.text || "")}</div>`).join("")}<div class="salon-comment-form"><input type="text" id="cinput-${escapeHtml(p.id)}" placeholder="Écrire un commentaire" /><button class="salon-pill" onclick="window.addSalonComment('${escapeHtml(p.id)}')">Envoyer</button></div></div></article>`;
-      }).join("");
+      feed.innerHTML = salonPosts.map(p => renderPostCardHtml(p, false)).join("");
     }
     window.openEditPost = function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; editingPostId = postId; document.getElementById("editPostText").value = p.text || ""; document.getElementById("editPostLink").value = p.link || ""; document.getElementById("editPostModal").classList.add("open"); };
     document.getElementById("cancelEditPostBtn").onclick = () => { editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
-    document.getElementById("saveEditPostBtn").onclick = async () => { if (!editingPostId) return; const text = document.getElementById("editPostText").value.trim(), link = document.getElementById("editPostLink").value.trim(), p = salonPosts.find(x => x.id === editingPostId); if (p) { p.text = text; p.link = link; p.edited = true; renderSalonFeed(); } if (useSalonLocalFallback || editingPostId.startsWith("local_")) saveSalonLocal(); else { try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {} } editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
-    window.deleteSalonPost = async function(postId) { if (!confirm("Supprimer cette publication ?")) return; salonPosts = salonPosts.filter(x => x.id !== postId); renderSalonFeed(); if (useSalonLocalFallback || postId.startsWith("local_")) saveSalonLocal(); else { try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {} } };
+    document.getElementById("saveEditPostBtn").onclick = async () => { if (!editingPostId) return; const text = document.getElementById("editPostText").value.trim(), link = document.getElementById("editPostLink").value.trim(), p = salonPosts.find(x => x.id === editingPostId); if (p) { p.text = text; p.link = link; p.edited = true; renderSalonFeed(); renderProfilePage(); } if (useSalonLocalFallback || editingPostId.startsWith("local_")) saveSalonLocal(); else { try { await updateDoc(doc(db, "dooz_salon_posts", editingPostId), { text, link, edited: true }); } catch (_) {} } editingPostId = null; document.getElementById("editPostModal").classList.remove("open"); };
+    window.deleteSalonPost = async function(postId) { if (!confirm("Supprimer cette publication ?")) return; salonPosts = salonPosts.filter(x => x.id !== postId); renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) saveSalonLocal(); else { try { await deleteDoc(doc(db, "dooz_salon_posts", postId)); } catch (_) {} } };
     function updateSalonLockUI() { const l = document.getElementById("salonLockLabel"), b = document.getElementById("toggleLockSalonBtn"); l.textContent = salonLocked ? "Discussion du Salon verrouillée" : "Discussion du Salon déverrouillée"; b.textContent = salonLocked ? "Déverrouiller" : "Verrouiller"; b.classList.toggle("locked", salonLocked); }
     document.getElementById("toggleLockSalonBtn").onclick = () => { const saved = localStorage.getItem(SALON_LOCK_KEY); if (!salonLocked) { const code = prompt("Code PIN :", saved || ""); if (!code) return; localStorage.setItem(SALON_LOCK_KEY, code.trim()); salonLocked = true; updateSalonLockUI(); } else { const code = prompt("Code PIN :"); if (code && code.trim() === saved) { salonLocked = false; updateSalonLockUI(); } else alert("Code PIN incorrect."); } };
     document.getElementById("salonPublishBtn").onclick = async () => {
@@ -1227,16 +1864,17 @@
       if (!text && !draftImageDataUrl && !link) return;
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       const postData = { authorPhone: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link, imageUrl: draftImageDataUrl, likes: [], comments: [], time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); }
+      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
       document.getElementById("salonText").value = ""; document.getElementById("salonLink").value = ""; salonClearImgBtn.click();
+      salonComposerModal.classList.remove("open");
     };
-    window.toggleSalonLike = async function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; const likes = Array.isArray(p.likes) ? [...p.likes] : [], exists = likes.includes(currentPhoneKey); p.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed(); if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {} };
-    window.toggleSalonComments = (id) => document.getElementById("comments-"+id)?.classList.toggle("open");
-    window.addSalonComment = async function(postId) {
+    window.toggleSalonLike = async function(postId) { const p = salonPosts.find(x => x.id === postId); if (!p) return; const likes = Array.isArray(p.likes) ? [...p.likes] : [], exists = likes.includes(currentPhoneKey); p.likes = exists ? likes.filter(x => x !== currentPhoneKey) : [...likes, currentPhoneKey]; renderSalonFeed(); renderProfilePage(); if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; } try { await updateDoc(doc(db, "dooz_salon_posts", postId), { likes: exists ? arrayRemove(currentPhoneKey) : arrayUnion(currentPhoneKey) }); } catch (_) {} };
+    window.toggleCommentsBox = (boxId) => document.getElementById(boxId)?.classList.toggle("open");
+    window.addSalonComment = async function(postId, inputId, boxId) {
       if (salonLocked) { alert("Déverrouillez d'abord le Salon."); return; }
-      const inp = document.getElementById("cinput-"+postId), text = (inp?.value || "").trim(); if (!text) return;
+      const inp = document.getElementById(inputId), text = (inp?.value || "").trim(); if (!text) return;
       const c = { author: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), text }, p = salonPosts.find(x => x.id === postId);
-      if (p) { p.comments = [...(p.comments || []), c]; renderSalonFeed(); document.getElementById("comments-"+postId)?.classList.add("open"); }
+      if (p) { p.comments = [...(p.comments || []), c]; renderSalonFeed(); renderProfilePage(); document.getElementById(boxId)?.classList.add("open"); }
       if (useSalonLocalFallback || postId.startsWith("local_")) { saveSalonLocal(); return; }
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(c) }); } catch (_) {}
     };
@@ -1261,40 +1899,22 @@
       document.getElementById("callModalTitle").textContent = info.name || formatPhoneDisplay(canon) || "Appel";
       document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel");
       const av = document.getElementById("callCenterAvatar");
-      if (info.photoUrl) {
-        av.innerHTML = `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
-      } else {
-        av.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D";
-      }
+      if (info.photoUrl) av.innerHTML = `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      else av.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D";
       document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none";
     }
 
     function setupPeerConnection(docId, isCaller) {
       pc = new RTCPeerConnection(ICE_SERVERS);
-      const remoteVideo = document.getElementById("remoteVideo");
-      const remoteAudio = document.getElementById("remoteAudio");
-
-      if (localStream) {
-        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      }
-
+      const remoteVideo = document.getElementById("remoteVideo"), remoteAudio = document.getElementById("remoteAudio");
+      if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
       pc.ontrack = (event) => {
         const stream = event.streams[0] || new MediaStream([event.track]);
         remoteAudio.srcObject = stream;
-        if (callMode === "video") {
-          remoteVideo.srcObject = stream;
-          remoteVideo.style.display = "block";
-          document.getElementById("callCenterAvatar").style.display = "none";
-        }
+        if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; }
       };
-
       const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates");
-      pc.onicecandidate = async (event) => {
-        if (event.candidate) {
-          try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {}
-        }
-      };
-
+      pc.onicecandidate = async (event) => { if (event.candidate) { try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {} } };
       const remoteIceCol = collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates");
       onSnapshot(remoteIceCol, (snap) => {
         snap.docChanges().forEach(async (change) => {
@@ -1325,10 +1945,8 @@
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false });
         if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; }
-        else { localVideo.style.display = "none"; }
-      } catch (_) {
-        alert("Autorisez le micro / la caméra.");
-      }
+        else localVideo.style.display = "none";
+      } catch (_) { alert("Autorisez le micro / la caméra."); }
 
       const callRef = await addDoc(collection(db, "dooz_calls"), {
         roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false,
@@ -1380,9 +1998,7 @@
     document.getElementById("acceptCallBtn").onclick = async () => {
       if (!pendingIncomingCall) return;
       const callData = pendingIncomingCall;
-      currentCallDocId = callData.id;
-      callMode = callData.type || "audio";
-      remoteIceQueue = [];
+      currentCallDocId = callData.id; callMode = callData.type || "audio"; remoteIceQueue = [];
       document.getElementById("incomingCallControls").style.display = "none";
       document.getElementById("activeCallDock").style.display = "flex";
       document.getElementById("callInviteRow").style.display = "flex";
@@ -1414,29 +2030,13 @@
     };
 
     document.getElementById("declineCallBtn").onclick = async () => {
-      if (pendingIncomingCall) {
-        try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {}
-      }
-      pendingIncomingCall = null;
-      cleanupCallUI();
+      if (pendingIncomingCall) { try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {} }
+      pendingIncomingCall = null; cleanupCallUI();
     };
 
-    document.getElementById("toggleMicBtn").onclick = () => {
-      micMuted = !micMuted;
-      localStream?.getAudioTracks().forEach(t => t.enabled = !micMuted);
-      document.getElementById("toggleMicBtn").classList.toggle("active", micMuted);
-    };
-    document.getElementById("toggleCamBtn").onclick = () => {
-      camOff = !camOff;
-      localStream?.getVideoTracks().forEach(t => t.enabled = !camOff);
-      document.getElementById("localVideo").style.display = camOff ? "none" : "block";
-      document.getElementById("toggleCamBtn").classList.toggle("active", camOff);
-    };
-    document.getElementById("speakerBtn").onclick = () => {
-      speakerOn = !speakerOn;
-      document.getElementById("remoteAudio").muted = !speakerOn;
-      document.getElementById("speakerBtn").classList.toggle("active", speakerOn);
-    };
+    document.getElementById("toggleMicBtn").onclick = () => { micMuted = !micMuted; localStream?.getAudioTracks().forEach(t => t.enabled = !micMuted); document.getElementById("toggleMicBtn").classList.toggle("active", micMuted); };
+    document.getElementById("toggleCamBtn").onclick = () => { camOff = !camOff; localStream?.getVideoTracks().forEach(t => t.enabled = !camOff); document.getElementById("localVideo").style.display = camOff ? "none" : "block"; document.getElementById("toggleCamBtn").classList.toggle("active", camOff); };
+    document.getElementById("speakerBtn").onclick = () => { speakerOn = !speakerOn; document.getElementById("remoteAudio").muted = !speakerOn; document.getElementById("speakerBtn").classList.toggle("active", speakerOn); };
     document.getElementById("flipCallCamBtn").onclick = async () => {
       callFacing = callFacing === "environment" ? "user" : "environment";
       if (!localStream) return;
@@ -1517,7 +2117,7 @@
         if (isSignup) {
           const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
           myProfile.displayName = getLabelOrPhone(displayName, phoneKey);
-          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", bio: "", following: [], online: true, typingTo: "", createdAt: serverTimestamp() });
+          await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", createdAt: serverTimestamp() });
         } else {
           await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass);
         }
@@ -1547,10 +2147,8 @@
       if (unsubChats) unsubChats();
       unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => {
         allChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderChats(); renderActus();
-      }, (err) => {
-        console.error("listenChats error:", err);
-      });
+        renderChats(); renderSalonStories(); renderProfilePage();
+      }, (err) => { console.error("listenChats error:", err); });
     }
     window.deleteChat = async function(chatId, ev) {
       if (ev) ev.stopPropagation();
@@ -1587,15 +2185,11 @@
         if (!(await getDoc(ref)).exists()) {
           await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() });
         }
-      } catch (err) {
-        console.error("startChatWith error:", err);
-      }
+      } catch (err) { console.error("startChatWith error:", err); }
       openChat(chatId, targetPhone);
     };
 
-    const newChatModal = document.getElementById("newChatModal");
-    const newChatPhoneInput = document.getElementById("newChatPhoneInput");
-    const newChatError = document.getElementById("newChatError");
+    const newChatModal = document.getElementById("newChatModal"), newChatPhoneInput = document.getElementById("newChatPhoneInput"), newChatError = document.getElementById("newChatError");
     function closeNewChatModal() { newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.remove("open"); }
     document.getElementById("newChatBtn").onclick = () => {
       document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225";
@@ -1605,19 +2199,15 @@
     document.getElementById("cancelNewChatBtn").onclick = closeNewChatModal;
     newChatModal.onclick = (e) => { if (e.target === newChatModal) closeNewChatModal(); };
     document.getElementById("confirmNewChatBtn").onclick = async () => {
-      const code = document.getElementById("newChatCountryCode").value;
-      const raw = newChatPhoneInput.value.trim();
-      const targetPhone = normalizePhone(code, raw);
+      const code = document.getElementById("newChatCountryCode").value, raw = newChatPhoneInput.value.trim(), targetPhone = normalizePhone(code, raw);
       if (targetPhone.length < 10) { newChatError.textContent = "Numéro de téléphone invalide."; return; }
-      closeNewChatModal();
-      await window.startChatWith(targetPhone);
+      closeNewChatModal(); await window.startChatWith(targetPhone);
     };
     newChatPhoneInput.onkeypress = (e) => { if (e.key === "Enter") document.getElementById("confirmNewChatBtn").click(); };
 
     function updateActiveChatHeader() {
       if (!activeChatId || !activeOtherPhone) return;
-      const canonOther = canonicalPhone(activeOtherPhone);
-      const info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
       if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
       else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
       document.getElementById("activeName").textContent = info.name;
@@ -1647,7 +2237,7 @@
       if (!activeMenuMsg) return;
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       const postData = { authorPhone: currentPhoneKey, authorName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); }
+      try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
       alert("Publié dans le Salon.");
     };
     document.getElementById("ddForwardChat").onclick = () => {
@@ -1667,8 +2257,7 @@
     };
 
     function renderMessageBody(m) {
-      const isMe = canonicalPhone(m.sender) === currentPhoneKey;
-      const time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
+      const isMe = canonicalPhone(m.sender) === currentPhoneKey, time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
       if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`;
       if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
       if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="Image" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`;
@@ -1691,9 +2280,7 @@
           box.appendChild(row);
         });
         box.scrollTop = box.scrollHeight;
-      }, (err) => {
-        console.error("unsubMsgs error:", err);
-      });
+      }, (err) => { console.error("unsubMsgs error:", err); });
     }
     document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; await setPresence(true, ""); };
 
@@ -1710,30 +2297,13 @@
 
     async function pushChatMessage(payload, previewLabel) {
       if (!activeChatId || !currentPhoneKey) return;
-      const meKey = canonicalPhone(currentPhoneKey);
-      const otherKey = canonicalPhone(activeOtherPhone);
+      const meKey = canonicalPhone(currentPhoneKey), otherKey = canonicalPhone(activeOtherPhone);
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      clearTimeout(typingTimeout);
-      await setPresence(true, "");
+      clearTimeout(typingTimeout); await setPresence(true, "");
       try {
-        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), {
-          sender: meKey,
-          senderName: getLabelOrPhone(myProfile.displayName, meKey),
-          time,
-          createdAt: serverTimestamp(),
-          ...payload
-        });
-        await setDoc(doc(db, "dooz_chats", activeChatId), {
-          participants: otherKey ? [meKey, otherKey].sort() : [meKey],
-          lastMessage: previewLabel,
-          lastSender: meKey,
-          lastTime: time,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      } catch (err) {
-        console.error("pushChatMessage error:", err);
-        alert("Envoi impossible : " + (err?.code || err?.message || "vérifiez les règles Firestore."));
-      }
+        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName: getLabelOrPhone(myProfile.displayName, meKey), time, createdAt: serverTimestamp(), ...payload });
+        await setDoc(doc(db, "dooz_chats", activeChatId), { participants: otherKey ? [meKey, otherKey].sort() : [meKey], lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      } catch (err) { console.error("pushChatMessage error:", err); alert("Envoi impossible : " + (err?.code || err?.message || "vérifiez les règles Firestore.")); }
     }
     async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; syncComposerButton(); await pushChatMessage({ type: "text", text }, text); }
 
@@ -1828,12 +2398,13 @@
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         document.getElementById("tab-" + tab).classList.add("active"); btn.classList.add("active");
-        const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", updates: "Actus", vitrine: "Vitrine" };
+        const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine" };
         document.getElementById("headerTitle").textContent = titles[tab];
         document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none";
         document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
+        if (tab === "salon") renderSalonStories();
         if (tab === "vitrine") loadVandoozVitrine();
-        if (tab === "updates") renderActus();
+        if (tab === "profile") renderProfilePage();
       };
     });
 
