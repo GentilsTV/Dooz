@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Dooz" />
-  <link rel="manifest" href="manifest.json" />
-  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d8a5a'/%3E%3Cstop offset='100%25' stop-color='%2323c483'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='118' fill='url(%23g)'/%3E%3Cpath d='M156 122h116c84 0 144 58 144 134 0 76-60 134-144 134h-74l-74 44V122zm58 58v156h58c52 0 86-34 86-78s-34-78-86-78h-58z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
       --bg: #0c0f12;
@@ -271,12 +271,78 @@
     .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto; }
     .modal-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
-    .call-video-box { height: 190px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; color: var(--muted); font-size: 13px; margin: 10px 0; overflow: hidden; text-align: center; padding: 0 12px; }
-    .privacy-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green-badge); background: rgba(16,185,129,.12); padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
     .visit-stats { display: flex; gap: 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
     .visit-stats strong { color: var(--text); }
     .media-caption-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: var(--bg); }
     .forward-target { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; text-align: left; font-size: 14px; cursor: pointer; }
+
+    /* Plein écran d'appel type WhatsApp */
+    #callModal { padding: 0; background: #090c0f; z-index: 140; }
+    #callModal.open { display: flex; }
+    .call-fullscreen {
+      position: relative; width: 100%; height: 100dvh; display: flex;
+      flex-direction: column; justify-content: space-between; overflow: hidden;
+      background: radial-gradient(circle at top, #172229 0%, #090c0f 70%);
+    }
+    .call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 1; }
+    .call-local-pip {
+      position: absolute; right: 16px; top: calc(var(--safe-t) + 84px);
+      width: 108px; height: 152px; border-radius: 14px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,.25); z-index: 3; display: none; background: #12161a;
+    }
+    .call-top-bar {
+      position: relative; z-index: 4; padding: calc(var(--safe-t) + 16px) 18px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(to bottom, rgba(0,0,0,.65), transparent);
+    }
+    .call-top-left { display: flex; align-items: center; gap: 12px; }
+    .call-minimize-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer;
+    }
+    .call-contact-name { font-size: 18px; font-weight: 600; color: #fff; }
+    .call-contact-sub { font-size: 13px; color: rgba(255,255,255,.78); margin-top: 2px; }
+    .call-right-tools { display: flex; flex-direction: column; gap: 10px; }
+    .call-tool-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: rgba(18,22,26,.72); color: #fff; font-size: 18px; cursor: pointer;
+    }
+    .call-center-stage {
+      position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center;
+    }
+    .call-center-avatar {
+      width: 156px; height: 156px; border-radius: 50%; object-fit: cover;
+      background: var(--surface-2); border: 3px solid rgba(255,255,255,.18);
+      display: grid; place-items: center; font-size: 46px; font-weight: 700; color: var(--green-badge);
+    }
+    .call-invite-strip {
+      position: relative; z-index: 4; margin: 0 16px 10px; padding: 8px 12px;
+      border-radius: 14px; background: rgba(18,22,26,.82); border: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center;
+    }
+    .call-invite-strip input {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none;
+    }
+    .call-dock {
+      position: relative; z-index: 4; margin: 0 16px calc(18px + var(--safe-b));
+      padding: 12px 16px; border-radius: 28px; background: rgba(26,31,37,.92);
+      border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .call-dock-btn {
+      width: 50px; height: 50px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,.12); color: #fff; font-size: 19px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .call-dock-btn.active { background: #fff; color: #0c0f12; }
+    .call-dock-btn.hangup { background: #ef4444; color: #fff; }
+    .incoming-actions { display: flex; gap: 28px; margin-top: 16px; }
+    .incoming-btn {
+      width: 68px; height: 68px; border-radius: 50%; border: none; color: #fff;
+      font-size: 26px; cursor: pointer; display: grid; place-items: center;
+    }
+    .incoming-btn.accept { background: #10b981; }
+    .incoming-btn.decline { background: #ef4444; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
@@ -729,25 +795,47 @@
     </div>
   </div>
 
+  <!-- Plein écran d'appel audio / vidéo + sonnerie entrante -->
   <div id="callModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div id="callPrivacyBadge" class="privacy-tag">Appel privé • 1-à-1</div>
-      <h3 id="callModalTitle">Appel privé en cours</h3>
-      <div id="callRoomLabel" style="font-size:12px;color:var(--muted);margin-bottom:6px;"></div>
-      <div class="call-video-box" id="callMediaBox">
-        <video id="localVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:none;"></video>
-        <span id="callPlaceholder">Connexion privée prête…</span>
-      </div>
-      <div class="field">
-        <label>Ajouter une personne à l'appel (passe en groupe)</label>
-        <div class="phone-row">
-          <input id="invitePhonesInput" class="input" type="text" placeholder="0700894778" />
-          <button class="salon-pill" id="sendInviteBtn" type="button">Ajouter</button>
+    <div class="call-fullscreen">
+      <video id="remoteVideo" class="call-remote-video" autoplay playsinline></video>
+      <video id="localVideo" class="call-local-pip" autoplay playsinline muted></video>
+      <audio id="remoteAudio" autoplay playsinline></audio>
+
+      <div class="call-top-bar">
+        <div class="call-top-left">
+          <button class="call-minimize-btn" id="minimizeCallBtn" type="button" title="Réduire">⤢</button>
+          <div>
+            <div id="callModalTitle" class="call-contact-name">Appel</div>
+            <div id="callRoomLabel" class="call-contact-sub">Connexion…</div>
+          </div>
+        </div>
+        <div class="call-right-tools" id="videoToolsBox" style="display:none;">
+          <button class="call-tool-btn" id="flipCallCamBtn" type="button" title="Caméra">🔄</button>
+          <button class="call-tool-btn" id="torchCallBtn" type="button" title="Flash">🪄</button>
         </div>
       </div>
-      <div id="invitedListText" style="font-size:12px;color:var(--muted);min-height:18px;"></div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="hangupCallBtn" style="margin-top:0;background:#ef4444;color:#fff;">Raccrocher</button>
+
+      <div class="call-center-stage" id="callCenterStage">
+        <div id="callCenterAvatar" class="call-center-avatar">D</div>
+        <div id="callPlaceholder" style="font-size:14px;color:rgba(255,255,255,.82);">Appel privé • 1-à-1</div>
+        <div id="incomingCallControls" class="incoming-actions" style="display:none;">
+          <button class="incoming-btn decline" id="declineCallBtn" type="button" title="Refuser">✕</button>
+          <button class="incoming-btn accept" id="acceptCallBtn" type="button" title="Accepter">📞</button>
+        </div>
+      </div>
+
+      <div id="callInviteRow" class="call-invite-strip">
+        <input id="invitePhonesInput" type="text" placeholder="Ajouter un numéro (passe en groupe)" />
+        <button class="salon-pill" id="sendInviteBtn" type="button">Ajouter</button>
+      </div>
+
+      <div class="call-dock" id="activeCallDock">
+        <button class="call-dock-btn" id="moreCallOptsBtn" type="button" title="Infos">•••</button>
+        <button class="call-dock-btn active" id="speakerBtn" type="button" title="Haut-parleur">🔊</button>
+        <button class="call-dock-btn" id="toggleCamBtn" type="button" title="Caméra">🎥</button>
+        <button class="call-dock-btn" id="toggleMicBtn" type="button" title="Micro">🎙</button>
+        <button class="call-dock-btn hangup" id="hangupCallBtn" type="button" title="Raccrocher">☎</button>
       </div>
     </div>
   </div>
@@ -806,7 +894,7 @@
     let usersMap = {};
     let activeChatId = null;
     let activeOtherPhone = "";
-    let unsubChats = null, unsubMsgs = null, unsubSalon = null, unsubUsers = null, unsubCalls = null, unsubStatuses = null;
+    let unsubChats = null, unsubMsgs = null, unsubSalon = null, unsubUsers = null, unsubCalls = null, unsubStatuses = null, unsubIncomingCalls = null;
     let allChats = [], allCalls = [], allStatuses = [], currentMessages = [], salonPosts = [];
     let draftImageDataUrl = "", profileDraftPhoto = "";
     let useSalonLocalFallback = false, useStatusLocalFallback = false;
@@ -1153,41 +1241,240 @@
       try { await updateDoc(doc(db, "dooz_salon_posts", postId), { comments: arrayUnion(c) }); } catch (_) {}
     };
 
-    /* ---------- APPELS PRIVÉS ---------- */
-    const callTypeSheet = document.getElementById("callTypeSheet"), callModal = document.getElementById("callModal");
+    /* ---------- APPELS AUDIO / VIDÉO WEBRTC + SONNERIE ENTRANTE ---------- */
+    const callTypeSheet = document.getElementById("callTypeSheet");
+    const callModal = document.getElementById("callModal");
+    const ICE_SERVERS = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+
+    let pc = null, currentCallDocId = null, unsubCallDoc = null;
+    let callMode = "audio", callFacing = "environment", micMuted = false, camOff = false, speakerOn = true;
+    let pendingIncomingCall = null, remoteIceQueue = [];
+
     document.getElementById("openCallSheetBtn").onclick = () => callTypeSheet.classList.add("open");
     callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
     document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
     document.getElementById("sheetVideoBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("video"); };
 
-    async function startCall(mode) {
-      callIsGroup = false;
-      currentCallRoom = "priv_" + (activeChatId || currentPhoneKey) + "_" + Date.now().toString(36);
-      document.getElementById("callPrivacyBadge").textContent = "Appel privé • 1-à-1";
-      document.getElementById("callModalTitle").textContent = mode === "video" ? "Appel vidéo privé" : "Appel vocal privé";
-      document.getElementById("callRoomLabel").textContent = activeOtherPhone ? "Avec " + getUserInfo(activeOtherPhone).name : "Ligne privée";
-      document.getElementById("invitedListText").textContent = "";
-      callModal.classList.add("open");
-      const vid = document.getElementById("localVideo"), ph = document.getElementById("callPlaceholder");
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" });
-        if (mode === "video") { vid.srcObject = localStream; vid.style.display = "block"; ph.style.display = "none"; }
-        else { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Micro actif • Appel vocal privé"; }
-      } catch (_) { vid.style.display = "none"; ph.style.display = "block"; ph.textContent = "Appel privé prêt"; }
-      try { await addDoc(collection(db, "dooz_calls"), { roomId: currentCallRoom, type: mode, isGroup: false, caller: currentPhoneKey, callerName: getLabelOrPhone(myProfile.displayName, currentPhoneKey), participants: activeOtherPhone ? [currentPhoneKey, canonicalPhone(activeOtherPhone)] : [currentPhoneKey], createdAt: serverTimestamp() }); } catch (_) {}
+    function renderCallHeader(phoneKey, mode, statusText) {
+      const canon = canonicalPhone(phoneKey);
+      const info = getUserInfo(canon);
+      document.getElementById("callModalTitle").textContent = info.name || formatPhoneDisplay(canon) || "Appel";
+      document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel");
+      const av = document.getElementById("callCenterAvatar");
+      if (info.photoUrl) {
+        av.innerHTML = `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        av.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D";
+      }
+      document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none";
     }
+
+    function setupPeerConnection(docId, isCaller) {
+      pc = new RTCPeerConnection(ICE_SERVERS);
+      const remoteVideo = document.getElementById("remoteVideo");
+      const remoteAudio = document.getElementById("remoteAudio");
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+
+      pc.ontrack = (event) => {
+        const stream = event.streams[0] || new MediaStream([event.track]);
+        remoteAudio.srcObject = stream;
+        if (callMode === "video") {
+          remoteVideo.srcObject = stream;
+          remoteVideo.style.display = "block";
+          document.getElementById("callCenterAvatar").style.display = "none";
+        }
+      };
+
+      const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates");
+      pc.onicecandidate = async (event) => {
+        if (event.candidate) {
+          try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {}
+        }
+      };
+
+      const remoteIceCol = collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates");
+      onSnapshot(remoteIceCol, (snap) => {
+        snap.docChanges().forEach(async (change) => {
+          if (change.type === "added") {
+            const cand = new RTCIceCandidate(change.doc.data());
+            if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} }
+            else remoteIceQueue.push(cand);
+          }
+        });
+      });
+    }
+
+    async function startCall(mode) {
+      const target = canonicalPhone(activeOtherPhone);
+      if (!target) { alert("Ouvrez une discussion avec un contact pour appeler."); return; }
+      callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = [];
+      currentCallRoom = "priv_" + makeChatId(currentPhoneKey, target) + "_" + Date.now().toString(36);
+
+      renderCallHeader(target, mode, "Appel…");
+      document.getElementById("incomingCallControls").style.display = "none";
+      document.getElementById("activeCallDock").style.display = "flex";
+      document.getElementById("callInviteRow").style.display = "flex";
+      document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid";
+      document.getElementById("callPlaceholder").textContent = mode === "video" ? "Connexion vidéo…" : "Sonnerie en cours…";
+      callModal.classList.add("open");
+
+      const localVideo = document.getElementById("localVideo");
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false });
+        if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; }
+        else { localVideo.style.display = "none"; }
+      } catch (_) {
+        alert("Autorisez le micro / la caméra.");
+      }
+
+      const callRef = await addDoc(collection(db, "dooz_calls"), {
+        roomId: currentCallRoom, type: mode, status: "ringing", isGroup: false,
+        caller: currentPhoneKey, callee: target,
+        callerName: getLabelOrPhone(myProfile.displayName, currentPhoneKey),
+        participants: [currentPhoneKey, target].sort(), createdAt: serverTimestamp()
+      });
+      currentCallDocId = callRef.id;
+      setupPeerConnection(currentCallDocId, true);
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+
+      if (unsubCallDoc) unsubCallDoc();
+      unsubCallDoc = onSnapshot(callRef, async (snap) => {
+        const data = snap.data(); if (!data) return;
+        if (data.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} }
+          document.getElementById("callRoomLabel").textContent = "En ligne";
+          document.getElementById("callPlaceholder").textContent = "";
+        }
+        if (data.status === "ended" || data.status === "declined") cleanupCallUI();
+      });
+    }
+
+    function listenIncomingCalls() {
+      if (unsubIncomingCalls) unsubIncomingCalls();
+      const qCalls = query(collection(db, "dooz_calls"), where("callee", "==", currentPhoneKey), where("status", "==", "ringing"));
+      unsubIncomingCalls = onSnapshot(qCalls, (snap) => {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added" && !currentCallDocId) {
+            const data = change.doc.data();
+            pendingIncomingCall = { id: change.doc.id, ...data };
+            callMode = data.type || "audio";
+            renderCallHeader(data.caller, callMode, callMode === "video" ? "Appel vidéo entrant…" : "Appel entrant…");
+            document.getElementById("incomingCallControls").style.display = "flex";
+            document.getElementById("activeCallDock").style.display = "none";
+            document.getElementById("callInviteRow").style.display = "none";
+            document.getElementById("callCenterAvatar").style.display = "grid";
+            document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre";
+            callModal.classList.add("open");
+          }
+        });
+      });
+    }
+
+    document.getElementById("acceptCallBtn").onclick = async () => {
+      if (!pendingIncomingCall) return;
+      const callData = pendingIncomingCall;
+      currentCallDocId = callData.id;
+      callMode = callData.type || "audio";
+      remoteIceQueue = [];
+      document.getElementById("incomingCallControls").style.display = "none";
+      document.getElementById("activeCallDock").style.display = "flex";
+      document.getElementById("callInviteRow").style.display = "flex";
+      document.getElementById("callRoomLabel").textContent = "Connexion…";
+
+      const localVideo = document.getElementById("localVideo");
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callMode === "video" ? { facingMode: callFacing } : false });
+        if (callMode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; }
+      } catch (_) {}
+
+      const callRef = doc(db, "dooz_calls", currentCallDocId);
+      setupPeerConnection(currentCallDocId, false);
+      if (callData.offer) {
+        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+        while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} }
+      }
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await updateDoc(callRef, { status: "active", answer: { type: answer.type, sdp: answer.sdp } });
+
+      if (unsubCallDoc) unsubCallDoc();
+      unsubCallDoc = onSnapshot(callRef, (snap) => {
+        const d = snap.data();
+        if (!d || d.status === "ended" || d.status === "declined") cleanupCallUI();
+        else if (d.status === "active") document.getElementById("callRoomLabel").textContent = "En ligne";
+      });
+      pendingIncomingCall = null;
+    };
+
+    document.getElementById("declineCallBtn").onclick = async () => {
+      if (pendingIncomingCall) {
+        try { await updateDoc(doc(db, "dooz_calls", pendingIncomingCall.id), { status: "declined" }); } catch (_) {}
+      }
+      pendingIncomingCall = null;
+      cleanupCallUI();
+    };
+
+    document.getElementById("toggleMicBtn").onclick = () => {
+      micMuted = !micMuted;
+      localStream?.getAudioTracks().forEach(t => t.enabled = !micMuted);
+      document.getElementById("toggleMicBtn").classList.toggle("active", micMuted);
+    };
+    document.getElementById("toggleCamBtn").onclick = () => {
+      camOff = !camOff;
+      localStream?.getVideoTracks().forEach(t => t.enabled = !camOff);
+      document.getElementById("localVideo").style.display = camOff ? "none" : "block";
+      document.getElementById("toggleCamBtn").classList.toggle("active", camOff);
+    };
+    document.getElementById("speakerBtn").onclick = () => {
+      speakerOn = !speakerOn;
+      document.getElementById("remoteAudio").muted = !speakerOn;
+      document.getElementById("speakerBtn").classList.toggle("active", speakerOn);
+    };
+    document.getElementById("flipCallCamBtn").onclick = async () => {
+      callFacing = callFacing === "environment" ? "user" : "environment";
+      if (!localStream) return;
+      const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callFacing }, audio: false });
+      const newTrack = next.getVideoTracks()[0];
+      const sender = pc?.getSenders().find(s => s.track && s.track.kind === "video");
+      if (sender && newTrack) sender.replaceTrack(newTrack);
+      localStream.getVideoTracks().forEach(t => t.stop());
+      localStream.removeTrack(localStream.getVideoTracks()[0]);
+      localStream.addTrack(newTrack);
+      document.getElementById("localVideo").srcObject = localStream;
+    };
+    document.getElementById("minimizeCallBtn").onclick = () => callModal.classList.remove("open");
+    document.getElementById("moreCallOptsBtn").onclick = () => alert(`Salle : ${currentCallRoom || "privée"}`);
 
     document.getElementById("sendInviteBtn").onclick = async () => {
       const raw = document.getElementById("invitePhonesInput").value.trim(); if (!raw) return;
       const code = document.getElementById("countryCode")?.value || "225";
       const list = raw.split(",").map(s => normalizePhone(code, s)).filter(x => x.length >= 10); if (!list.length) return;
       callIsGroup = true;
-      document.getElementById("callPrivacyBadge").textContent = "Appel de groupe";
-      document.getElementById("invitedListText").textContent = "Ajoutés : " + list.map(p => getUserInfo(p).name).join(", ");
+      document.getElementById("callRoomLabel").textContent = "Groupe • " + list.map(p => getUserInfo(p).name).join(", ");
       if (activeChatId) await pushChatMessage({ type: "text", text: `Invitation appel de groupe (${currentCallRoom})` }, "Appel de groupe");
       document.getElementById("invitePhonesInput").value = "";
     };
-    document.getElementById("hangupCallBtn").onclick = () => { localStream?.getTracks().forEach(t => t.stop()); localStream = null; document.getElementById("localVideo").style.display = "none"; callModal.classList.remove("open"); };
+
+    function cleanupCallUI() {
+      if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
+      if (pc) { pc.close(); pc = null; }
+      localStream?.getTracks().forEach(t => t.stop());
+      localStream = null; currentCallDocId = null; pendingIncomingCall = null; remoteIceQueue = [];
+      document.getElementById("localVideo").style.display = "none";
+      document.getElementById("remoteVideo").style.display = "none";
+      callModal.classList.remove("open");
+    }
+    document.getElementById("hangupCallBtn").onclick = async () => {
+      if (currentCallDocId) { try { await updateDoc(doc(db, "dooz_calls", currentCallDocId), { status: "ended" }); } catch (_) {} }
+      cleanupCallUI();
+    };
 
     window.deleteCallLog = async function(id, ev) {
       if (ev) ev.stopPropagation();
@@ -1247,9 +1534,10 @@
         myProfile.displayName = formatPhoneDisplay(currentPhoneKey);
         document.getElementById("authScreen").style.display = "none"; document.getElementById("app").style.display = "flex";
         await setPresence(true, "");
-        listenUsers(); listenChats(); listenSalon(); listenCalls(); listenStatuses(); loadVandoozVitrine();
+        listenUsers(); listenChats(); listenSalon(); listenCalls(); listenIncomingCalls(); listenStatuses(); loadVandoozVitrine();
       } else {
-        currentUser = null; [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls, unsubStatuses].forEach(u => u && u());
+        currentUser = null; [unsubChats, unsubMsgs, unsubSalon, unsubUsers, unsubCalls, unsubIncomingCalls, unsubStatuses].forEach(u => u && u());
+        cleanupCallUI();
         setSignupMode(false); document.getElementById("app").style.display = "none"; document.getElementById("authScreen").style.display = "flex";
       }
     });
@@ -1549,7 +1837,11 @@
       };
     });
 
-    if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
