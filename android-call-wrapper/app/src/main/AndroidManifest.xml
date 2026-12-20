@@ -10,7 +10,8 @@
     <application
         android:label="Dooz"
         android:theme="@style/Theme.AppCompat.NoActionBar">
-
+        android:icon="@drawable/ic_dooz_logo"
+        android:roundIcon="@drawable/ic_dooz_logo"
         <activity
             android:name=".MainActivity"
             android:exported="true"
