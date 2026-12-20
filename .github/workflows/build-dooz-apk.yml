@@ -21,6 +21,10 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: "11.0"
+          api-level: "34"
+          build-tools-version: "34.0.0"
 
       - name: Decode google-services.json
         env:
@@ -30,6 +34,7 @@ jobs:
             echo "Missing GOOGLE_SERVICES_JSON_B64 secret"
             exit 1
           fi
+          mkdir -p android-call-wrapper/app
           CLEAN_B64=$(printf '%s' "$GS_B64" | tr -d '[:space:]')
           printf '%s' "$CLEAN_B64" | base64 -d > android-call-wrapper/app/google-services.json
           head -n 5 android-call-wrapper/app/google-services.json
