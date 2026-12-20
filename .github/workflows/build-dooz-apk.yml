@@ -21,10 +21,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: "11.0"
-          api-level: "34"
-          build-tools-version: "34.0.0"
+
+      - name: Accept SDK licenses & install platforms
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Decode google-services.json
         env:
