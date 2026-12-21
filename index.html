@@ -268,7 +268,7 @@
     .msg-row { display: flex; align-items: flex-start; gap: 6px; position: relative; }
     .msg-row.me { justify-content: flex-end; }
     .msg-row.other { justify-content: flex-start; }
-    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; position: relative; }
+    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; position: relative; white-space: pre-wrap; }
     .msg.me { background: var(--bubble-me); border-bottom-right-radius: 4px; }
     .msg.other { background: var(--bubble-other); border-bottom-left-radius: 4px; }
     .msg-img { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; object-fit: cover; cursor: zoom-in; }
@@ -286,8 +286,21 @@
     /* Barre de saisie style WhatsApp sombre (Capture 1) */
     .chat-input-bar { padding: 8px 8px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 8px; align-items: flex-end; }
     .composer-pill { flex: 1; background: #1f262c; border: none; border-radius: 26px; padding: 5px 8px 5px 6px; display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 48px; }
-    .composer-pill input { flex: 1; background: transparent; border: none; color: #eef1f3; font-size: 16px; outline: none; min-width: 0; padding: 8px 6px; }
-    .composer-pill input::placeholder { color: #8696a0; }
+    .composer-pill textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #eef1f3;
+      font-size: 16px;
+      line-height: 1.35;
+      outline: none;
+      min-width: 0;
+      padding: 9px 6px;
+      resize: none;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .composer-pill textarea::placeholder { color: #8696a0; }
     .pill-icon-btn { background: none; border: none; color: #8696a0; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: color .15s, background .15s; }
     .pill-icon-btn:active { background: rgba(255,255,255,.08); color: #eef1f3; }
     .pill-icon-btn .i { width: 23px; height: 23px; }
@@ -666,7 +679,7 @@
         <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">
           <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
         </button>
-        <input id="msgInput" type="text" placeholder="Message" />
+        <textarea id="msgInput" rows="1" placeholder="Message"></textarea>
         <button class="pill-icon-btn" id="attachFileBtn" type="button" title="Joindre un fichier">
           <svg class="i" viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.8-2.8l8-8"/></svg>
         </button>
@@ -1518,12 +1531,43 @@
     const emojiDrawer = document.getElementById("emojiDrawer");
     function getRecentEmojis() { try { return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["🙄","😍"]'); } catch (_) { return ["🙄","😍"]; } }
     function renderEmojiDrawer() { const rec = getRecentEmojis(); document.getElementById("emojiRecent").innerHTML = rec.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); document.getElementById("emojiMain").innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); }
-    window.insertEmoji = (em) => { const inp = document.getElementById("msgInput"); inp.value += em; inp.focus(); syncComposerButton(); const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8); try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {} renderEmojiDrawer(); };
+    window.insertEmoji = (em) => {
+      const inp = document.getElementById("msgInput");
+      inp.value += em;
+      inp.focus();
+      autoResizeComposer();
+      syncComposerButton();
+      const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8);
+      try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {}
+      renderEmojiDrawer();
+    };
     document.getElementById("emojiBtn").onclick = () => { emojiDrawer.classList.toggle("open"); renderEmojiDrawer(); };
 
-    const msgInput = document.getElementById("msgInput"), micOrSendBtn = document.getElementById("micOrSendBtn"), micIcon = document.getElementById("micIcon"), sendIcon = document.getElementById("sendIcon");
-    function syncComposerButton() { const hasText = Boolean(msgInput.value.trim()); micIcon.style.display = hasText ? "none" : "block"; sendIcon.style.display = hasText ? "block" : "none"; }
-    msgInput.addEventListener("input", () => { syncComposerButton(); if (!activeChatId) return; setPresence(true, activeChatId); clearTimeout(typingTimeout); typingTimeout = setTimeout(() => setPresence(true, ""), 1800); });
+    const msgInput = document.getElementById("msgInput"),
+      micOrSendBtn = document.getElementById("micOrSendBtn"),
+      micIcon = document.getElementById("micIcon"),
+      sendIcon = document.getElementById("sendIcon");
+
+    function autoResizeComposer() {
+      msgInput.style.height = "auto";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+    }
+
+    function syncComposerButton() {
+      const hasText = Boolean(msgInput.value.trim());
+      micIcon.style.display = hasText ? "none" : "block";
+      sendIcon.style.display = hasText ? "block" : "none";
+    }
+
+    msgInput.addEventListener("input", () => {
+      autoResizeComposer();
+      syncComposerButton();
+      if (!activeChatId) return;
+      setPresence(true, activeChatId);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => setPresence(true, ""), 1800);
+    });
+
     async function pushChatMessage(payload, previewLabel) {
       if (!activeChatId || !currentPhoneKey) return;
       const meKey = canonicalPhone(currentPhoneKey), otherKey = canonicalPhone(activeOtherPhone), now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -1535,7 +1579,15 @@
         if (otherKey && otherKey !== meKey) triggerServerPush({ toPhone: otherKey, title: senderName, body: previewLabel, type: "message", roomId: activeChatId });
       } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); }
     }
-    async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; syncComposerButton(); await pushChatMessage({ type: "text", text }, text); }
+
+    async function sendTextMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !activeChatId) return;
+      msgInput.value = "";
+      autoResizeComposer();
+      syncComposerButton();
+      await pushChatMessage({ type: "text", text }, text);
+    }
 
     const captionModal = document.getElementById("imageCaptionModal");
     function openImageCaptionModal(dataUrl, fileName) { pendingImagePayload = { mediaData: dataUrl, fileName: fileName || "photo.jpg" }; document.getElementById("captionPreviewImg").src = dataUrl; document.getElementById("captionTextInput").value = ""; captionModal.classList.add("open"); }
@@ -1570,7 +1622,6 @@
     document.getElementById("voiceSendBtn").onclick = async () => { if (mediaRecorder && mediaRecorder.state !== "inactive") { const tracks = mediaRecorder.stream?.getTracks() || []; mediaRecorder.onstop = async () => { tracks.forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = async () => { await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal"); resetVoicePanel(); }; reader.readAsDataURL(blob); }; mediaRecorder.stop(); } else if (pendingVoiceDataUrl) { await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl }, "🎤 Message vocal"); resetVoicePanel(); } };
 
     micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else openVoiceRecorder(); };
-    msgInput.onkeypress = (e) => { if (e.key === "Enter") sendTextMessage(); };
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
