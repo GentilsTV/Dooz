@@ -117,7 +117,11 @@
     .status-pill { font-size: 11px; font-weight: 500; }
     .status-pill.online { color: var(--green-badge); }
     .status-pill.offline { color: var(--muted); }
-    .salon-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 10px; }
+    .salon-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
+    .msg-text { white-space: pre-wrap; word-break: break-word; }
+    .expandable-text-wrap { display: block; }
+    .toggle-more-btn { background: none; border: none; color: var(--green-badge); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 0 0; display: inline-block; }
+    .toggle-more-btn:active { opacity: 0.75; }
     .salon-link { display: inline-block; color: var(--green-badge); font-size: 13px; margin-bottom: 10px; word-break: break-all; }
     .salon-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--surface-2); cursor: zoom-in; }
 
@@ -268,9 +272,11 @@
     .msg-row { display: flex; align-items: flex-start; gap: 6px; position: relative; }
     .msg-row.me { justify-content: flex-end; }
     .msg-row.other { justify-content: flex-start; }
-    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; position: relative; white-space: pre-wrap; }
+    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; position: relative; white-space: pre-wrap; user-select: none; -webkit-user-select: none; }
     .msg.me { background: var(--bubble-me); border-bottom-right-radius: 4px; }
     .msg.other { background: var(--bubble-other); border-bottom-left-radius: 4px; }
+    .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .msg-rx-chip { background: rgba(255,255,255,.12); border-radius: 999px; padding: 1px 6px; font-size: 12px; line-height: 1.3; }
     .msg-img { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; object-fit: cover; cursor: zoom-in; }
     .msg-video { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; background: #000; }
     .msg-audio { width: 220px; height: 36px; display: block; margin-bottom: 2px; }
@@ -283,7 +289,37 @@
     .msg-dd-item { width: 100%; background: none; border: none; color: var(--text); text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .msg-dd-item.danger { color: #f87171; }
 
-    /* Barre de saisie style WhatsApp sombre (Capture 1) */
+    /* Mode sélection & barre de réactions */
+    .hidden { display: none !important; }
+
+    .dooz-selection-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; gap: 12px;
+      padding: calc(var(--safe-t) + 10px) 14px 10px; background: #1f2c34; color: #fff;
+    }
+    .dooz-sel-actions { margin-left: auto; display: flex; gap: 10px; }
+    .dooz-sel-actions button, .dooz-selection-bar > button {
+      background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer;
+    }
+
+    .msg-bubble.selected {
+      outline: 2px solid rgba(0, 168, 132, 0.85);
+      background: rgba(0, 168, 132, 0.16);
+    }
+
+    .dooz-reaction-bar {
+      position: fixed; z-index: 950;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px;
+      background: #202c33; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .dooz-reaction-bar .rx-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 0;
+      background: transparent; font-size: 20px; cursor: pointer;
+    }
+    .dooz-reaction-bar .rx-more { background: #374045; color: #fff; font-size: 18px; }
+
+    /* Barre de saisie style WhatsApp sombre */
     .chat-input-bar { padding: 8px 8px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 8px; align-items: flex-end; }
     .composer-pill { flex: 1; background: #1f262c; border: none; border-radius: 26px; padding: 5px 8px 5px 6px; display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 48px; }
     .composer-pill textarea {
@@ -623,6 +659,30 @@
     <button class="msg-dd-item danger" id="ddDeleteMsg" type="button">Supprimer</button>
   </div>
 
+  <!-- Barre d'actions en haut (mode sélection) -->
+  <div id="dooz-selection-bar" class="dooz-selection-bar hidden">
+    <button type="button" id="sel-close" aria-label="Annuler">←</button>
+    <span id="sel-count">1</span>
+    <div class="dooz-sel-actions">
+      <button type="button" id="sel-reply" title="Répondre">↩</button>
+      <button type="button" id="sel-copy" title="Copier">📋</button>
+      <button type="button" id="sel-forward" title="Transférer">↪</button>
+      <button type="button" id="sel-salon" title="Publier dans le Salon">📣</button>
+      <button type="button" id="sel-delete" title="Supprimer">🗑</button>
+    </div>
+  </div>
+
+  <!-- Barre de réactions flottante -->
+  <div id="dooz-reaction-bar" class="dooz-reaction-bar hidden" role="toolbar">
+    <button type="button" class="rx-btn" data-emoji="👍">👍</button>
+    <button type="button" class="rx-btn" data-emoji="❤️">❤️</button>
+    <button type="button" class="rx-btn" data-emoji="😂">😂</button>
+    <button type="button" class="rx-btn" data-emoji="😮">😮</button>
+    <button type="button" class="rx-btn" data-emoji="😢">😢</button>
+    <button type="button" class="rx-btn" data-emoji="🙏">🙏</button>
+    <button type="button" class="rx-btn rx-more" id="rx-plus">+</button>
+  </div>
+
   <div id="statusViewer">
     <div>
       <div class="sv-progress-bar" id="svProgressBar"></div>
@@ -673,7 +733,7 @@
         <button class="voice-send" id="voiceSendBtn" type="button" title="Envoyer le vocal">➤</button>
       </div>
     </div>
-    <!-- 3. Barre de saisie épurée style Capture 1 -->
+    <!-- 3. Barre de saisie épurée -->
     <div id="chatInputBar" class="chat-input-bar">
       <div class="composer-pill">
         <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">
@@ -841,7 +901,7 @@
     let mediaRecorder = null, audioChunks = [], voiceTimerInterval = null, voiceSeconds = 0, pendingVoiceDataUrl = "";
     let camStream = null, camFacing = "environment", camFlashOn = false, camMode = "photo";
     let camRecorder = null, camChunks = [], camRecTimer = null, camRecSec = 0;
-    let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null;
+    let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null, reactingMsgId = null;
 
     /* ---------- VISIONNEUSE IMAGE ---------- */
     const imageLightbox = document.getElementById("imageLightbox"), lightboxImg = document.getElementById("lightboxImg"), lightboxCaption = document.getElementById("lightboxCaption");
@@ -1005,6 +1065,57 @@
     function getStatusAgeMs(s) { const ts = s?.createdAt?.toMillis ? s.createdAt.toMillis() : (s?.createdAt?.seconds ? s.createdAt.seconds * 1000 : (typeof s?.createdAt === "number" ? s.createdAt : 0)); return ts ? Math.max(0, Date.now() - ts) : 0; }
     function isStatusWithin48h(s) { return getStatusAgeMs(s) <= STORY_48H_MS; }
 
+    /* ---------- TEXTE LONG : white-space: pre-wrap + Voir tout / Réduire ---------- */
+    const MAX_PREVIEW_CHARS = 600;
+    const MAX_PREVIEW_LINES = 12;
+    const expandedTextIds = new Set();
+    const expandableTextStore = new Map();
+
+    function getTruncatedText(text, maxChars = MAX_PREVIEW_CHARS, maxLines = MAX_PREVIEW_LINES) {
+      const normalized = String(text || "").replace(/\r\n?/g, "\n");
+      const lines = normalized.split("\n");
+      let truncated = false;
+      let preview = normalized;
+      if (lines.length > maxLines) {
+        preview = lines.slice(0, maxLines).join("\n");
+        truncated = true;
+      }
+      if (preview.length > maxChars) {
+        preview = preview.slice(0, maxChars);
+        truncated = true;
+      }
+      return { preview, full: normalized, truncated };
+    }
+
+    function renderExpandableTextHtml(rawText, key, textClass = "msg-text") {
+      const full = String(rawText || "");
+      if (!full) return "";
+      const { preview, truncated } = getTruncatedText(full);
+      if (!truncated) {
+        return `<div class="${textClass}">${escapeHtml(full)}</div>`;
+      }
+      expandableTextStore.set(key, { preview, full });
+      const isExpanded = expandedTextIds.has(key);
+      const shown = isExpanded ? full : preview + "…";
+      return `<div class="expandable-text-wrap" data-expand-key="${escapeHtml(key)}"><div class="${textClass}" data-text-body>${escapeHtml(shown)}</div><button type="button" class="toggle-more-btn" onclick="window.toggleExpandText('${escapeHtml(key)}', this)">${isExpanded ? "Réduire" : "Voir tout"}</button></div>`;
+    }
+
+    window.toggleExpandText = (key, btn) => {
+      const entry = expandableTextStore.get(key);
+      if (!entry || !btn) return;
+      const body = btn.parentElement?.querySelector("[data-text-body]");
+      if (!body) return;
+      if (expandedTextIds.has(key)) {
+        expandedTextIds.delete(key);
+        body.textContent = entry.preview + "…";
+        btn.textContent = "Voir tout";
+      } else {
+        expandedTextIds.add(key);
+        body.textContent = entry.full;
+        btn.textContent = "Réduire";
+      }
+    };
+
     function formatShortCount(n) {
       const num = Number(n) || 0;
       if (num >= 1000000) return (num / 1000000).toFixed(1).replace(".", ",") + " M";
@@ -1142,6 +1253,7 @@
       const authorPhone = canonicalPhone(p.authorPhone || currentPhoneKey), authorInfo = getUserInfo(authorPhone), authorName = getProfileName(authorInfo.name || p.authorName, authorPhone);
       const mergedInfo = { ...authorInfo, name: authorName, photoUrl: authorInfo.photoUrl || p.authorPhoto || "" }, isOwner = authorPhone === currentPhoneKey, safeLink = p.link && /^https?:\/\//i.test(p.link) ? p.link : "";
       const commentBoxId = compactProfile ? `pcomments-${p.id}` : `comments-${p.id}`, inputBoxId = compactProfile ? `pcinput-${p.id}` : `cinput-${p.id}`;
+      const textKey = `${compactProfile ? "ppost" : "post"}_${p.id}`;
       return `<article class="${compactProfile ? "profile-post-card" : "salon-post"}">
         <div class="salon-head">
           <div class="avatar-wrap" style="cursor:pointer;" onclick="window.openUserProfile('${escapeHtml(authorPhone)}')">${renderAvatarHtml(mergedInfo, authorPhone)}<span class="presence-dot ${mergedInfo.online ? "online" : ""}"></span></div>
@@ -1153,7 +1265,7 @@
             <div class="salon-meta"><span class="status-pill ${mergedInfo.online ? "online" : "offline"}">${mergedInfo.online ? "En ligne" : "Hors ligne"}</span><span>${escapeHtml(p.time || "À l'instant")}${p.edited ? " • modifié" : ""}</span></div>
           </div>
         </div>
-        ${p.text ? `<div class="salon-text">${escapeHtml(p.text)}</div>` : ""}
+        ${p.text ? renderExpandableTextHtml(p.text, textKey, "salon-text") : ""}
         ${safeLink ? `<a class="salon-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener">${escapeHtml(safeLink)}</a>` : ""}
         ${p.imageUrl ? `<img class="salon-img" src="${p.imageUrl}" alt="Publication" />` : ""}
         <div class="${compactProfile ? "profile-post-foot-bar" : "salon-actions"}">
@@ -1446,7 +1558,58 @@
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
     function saveVitrineCache(items) { try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
     function loadVitrineCache() { try { const raw = JSON.parse(localStorage.getItem(VANDOOR_CACHE_KEY) || "null"); return Array.isArray(raw?.items) ? raw.items : []; } catch (_) { return []; } }
-    function renderVitrineItems(items, sourceLabel = "") { const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"); const list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS; status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`; grid.innerHTML = list.map(p => { const title = p.title || p.nom || p.name || "Article Vandooz"; const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"); const sellerPhone = canonicalPhone(p.sellerPhone || p.telephone || p.phone || "2250173110743"); const url = p.url || p.link || VANDOOR_URL; const imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || ""; return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(url)}" target="_blank" rel="noopener">Voir</a></div></div></div>`; }).join(""); }
+    function getShopUrlFromItem(p) {
+      const directShop = String(p.shopUrl || p.storeUrl || p.boutiqueUrl || "").trim();
+      if (/^https?:\/\//i.test(directShop)) return directShop;
+
+      const shopId = p.shopId || p.boutiqueId || p.sellerId || p.ownerId || p.uid || "";
+      const shopName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "";
+      const sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "");
+
+      if (shopId) return `${VANDOOR_URL}/?boutique=${encodeURIComponent(shopId)}`;
+      if (shopName) return `${VANDOOR_URL}/?boutique=${encodeURIComponent(shopName)}`;
+      if (sellerPhone) return `${VANDOOR_URL}/?vendeur=${encodeURIComponent(sellerPhone)}`;
+      return p.url || p.link || VANDOOR_URL;
+    }
+
+    function renderVitrineItems(items, sourceLabel = "") {
+      const grid = document.getElementById("vitrineGrid");
+      const status = document.getElementById("vitrineStatus");
+      const list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
+
+      status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`;
+
+      grid.innerHTML = list.map(p => {
+        const title = p.title || p.nom || p.name || "Article Vandooz";
+        const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
+        const sellerName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "Boutique Vandooz";
+        const sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "2250173110743");
+        const shopUrl = getShopUrlFromItem(p);
+        const imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || "";
+
+        return `
+          <div class="product-card">
+            <div class="product-img">
+              ${imgSrc
+                ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />`
+                : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`
+              }
+            </div>
+            <div class="product-body">
+              <div class="product-title">${escapeHtml(title)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                🏪 ${escapeHtml(sellerName)}
+              </div>
+              <div class="product-price">${escapeHtml(price)}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button>
+                <a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
     async function loadVandoozVitrine(forceRemote = false) { const cached = loadVitrineCache(); if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache"); for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(24))); if (!snap.empty) { const items = snap.docs.map(d => ({ id: d.id, ...d.data() })); saveVitrineCache(items); renderVitrineItems(items, "synchronisé(s)"); updateActiveChatHeader(); return; } } catch (_) {} } if (cached.length) renderVitrineItems(cached, "en cache"); else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz"); }
     window.reloadVitrine = () => loadVandoozVitrine(true);
 
@@ -1497,7 +1660,6 @@
       txt.textContent = info.online ? "En ligne" : "Hors ligne";
       txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
 
-      // Afficher l'icône boutique uniquement si le contact est un vendeur Vandooz avec un lien boutique
       activeOtherShopUrl = getVandoozShopUrlForPhone(canonOther);
       const shopBtn = document.getElementById("activeShopBtn");
       if (shopBtn) shopBtn.style.display = activeOtherShopUrl ? "grid" : "none";
@@ -1523,15 +1685,41 @@
     document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
     window.confirmForwardToChat = async (targetChatId) => { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
 
-    function renderMessageBody(m) { const isMe = canonicalPhone(m.sender) === currentPhoneKey, time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`; if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio><span class="msg-time">${time}</span>`; if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`; if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="${escapeHtml(m.text || "Photo")}" />${m.text ? `<div>${escapeHtml(m.text)}</div>` : ""}<span class="msg-time">${time}</span>`; if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a><span class="msg-time">${time}</span>`; return `${escapeHtml(m.text || "")}<span class="msg-time">${time}</span>`; }
-    function openChat(chatId, otherPhone) { activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader(); const chatObj = allChats.find(c => c.id === chatId); markChatRead(chatId, chatObj?.lastTime || ""); document.getElementById("chatScreen").style.display = "flex"; if (unsubMsgs) unsubMsgs(); unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => { currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })); const box = document.getElementById("chatMessages"); box.innerHTML = ""; currentMessages.forEach(m => { const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div"); row.className = "msg-row " + (isMe ? "me" : "other"); const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`; row.innerHTML = isMe ? `${menuBtn}<div class="msg me">${renderMessageBody(m)}</div>` : `<div class="msg other">${renderMessageBody(m)}</div>${menuBtn}`; box.appendChild(row); }); box.scrollTop = box.scrollHeight; }, () => {}); }
-    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; activeOtherShopUrl = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; updateUnreadBadges(); await setPresence(true, ""); };
+    function renderReactionsHtml(reactions) {
+      if (!reactions || typeof reactions !== "object") return "";
+      const entries = Object.values(reactions).filter(Boolean);
+      if (!entries.length) return "";
+      const counts = {};
+      entries.forEach(em => { counts[em] = (counts[em] || 0) + 1; });
+      return `<div class="msg-reactions">${Object.entries(counts).map(([em, c]) => `<span class="msg-rx-chip">${escapeHtml(em)}${c > 1 ? ` ${c}` : ""}</span>`).join("")}</div>`;
+    }
+
+    function renderMessageBody(m) {
+      const isMe = canonicalPhone(m.sender) === currentPhoneKey;
+      const time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
+      const msgKey = `msg_${m.id}`;
+      const rxHtml = renderReactionsHtml(m.reactions);
+      if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio>${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="${escapeHtml(m.text || "Photo")}" />${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a>${rxHtml}<span class="msg-time">${time}</span>`;
+      return `${renderExpandableTextHtml(m.text || "", msgKey, "msg-text")}${rxHtml}<span class="msg-time">${time}</span>`;
+    }
+    function openChat(chatId, otherPhone) { activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader(); const chatObj = allChats.find(c => c.id === chatId); markChatRead(chatId, chatObj?.lastTime || ""); document.getElementById("chatScreen").style.display = "flex"; if (unsubMsgs) unsubMsgs(); unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => { currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })); const box = document.getElementById("chatMessages"); box.innerHTML = ""; currentMessages.forEach(m => { const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div"); row.className = "msg-row " + (isMe ? "me" : "other"); const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`; row.innerHTML = isMe ? `${menuBtn}<div class="msg me msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>` : `<div class="msg other msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>${menuBtn}`; box.appendChild(row); }); box.scrollTop = box.scrollHeight; }, () => {}); }
+    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; activeOtherShopUrl = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; document.getElementById("dooz-selection-bar")?.classList.add("hidden"); document.getElementById("dooz-reaction-bar")?.classList.add("hidden"); updateUnreadBadges(); await setPresence(true, ""); };
 
     const EMOJIS = ["😀","😃","😄","😁","😆","🥹","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😔","😪","🤤","😴","😎","🤓","🧐","😮","😯","😲","😳","🥺","😢","😭","😱","😤","😡","🤬","👍","👎","👏","🙌","🙏","❤️","🔥","✨","🎉","💯"];
     const emojiDrawer = document.getElementById("emojiDrawer");
     function getRecentEmojis() { try { return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["🙄","😍"]'); } catch (_) { return ["🙄","😍"]; } }
     function renderEmojiDrawer() { const rec = getRecentEmojis(); document.getElementById("emojiRecent").innerHTML = rec.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); document.getElementById("emojiMain").innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); }
     window.insertEmoji = (em) => {
+      if (reactingMsgId) {
+        const id = reactingMsgId;
+        reactingMsgId = null;
+        emojiDrawer.classList.remove("open");
+        document.dispatchEvent(new CustomEvent("dooz:react", { detail: { msgId: id, emoji: em } }));
+        return;
+      }
       const inp = document.getElementById("msgInput");
       inp.value += em;
       inp.focus();
@@ -1541,7 +1729,7 @@
       try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {}
       renderEmojiDrawer();
     };
-    document.getElementById("emojiBtn").onclick = () => { emojiDrawer.classList.toggle("open"); renderEmojiDrawer(); };
+    document.getElementById("emojiBtn").onclick = () => { reactingMsgId = null; emojiDrawer.classList.toggle("open"); renderEmojiDrawer(); };
 
     const msgInput = document.getElementById("msgInput"),
       micOrSendBtn = document.getElementById("micOrSendBtn"),
@@ -1623,22 +1811,173 @@
 
     micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else openVoiceRecorder(); };
 
+    /* ---------- SÉLECTION PAR APPUI LONG & RÉACTIONS ---------- */
+    (() => {
+      let pressTimer = null, startX = 0, startY = 0;
+      let activeMsgEl = null;
+      const selectedIds = new Set();
+
+      const selBar = document.getElementById('dooz-selection-bar');
+      const rxBar = document.getElementById('dooz-reaction-bar');
+      const selCount = document.getElementById('sel-count');
+
+      function syncSelectionUI() {
+        document.querySelectorAll('.msg-bubble[data-msg-id]').forEach(el => {
+          el.classList.toggle('selected', selectedIds.has(el.dataset.msgId));
+        });
+        if (selectedIds.size > 0) {
+          selCount.textContent = String(selectedIds.size);
+          selBar.classList.remove('hidden');
+        } else {
+          selBar.classList.add('hidden');
+          rxBar.classList.add('hidden');
+          activeMsgEl = null;
+        }
+      }
+
+      function showReactionBar(targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        rxBar.classList.remove('hidden');
+        const barW = rxBar.offsetWidth || 280;
+        const left = Math.min(
+          Math.max(10, rect.left + rect.width / 2 - barW / 2),
+          window.innerWidth - barW - 10
+        );
+        const top = rect.top > 70 ? rect.top - 54 : rect.bottom + 8;
+        rxBar.style.left = `${left}px`;
+        rxBar.style.top = `${top}px`;
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        const msg = e.target.closest('.msg-bubble[data-msg-id]');
+        if (!msg) return;
+        startX = e.clientX; startY = e.clientY;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          const id = msg.dataset.msgId;
+          selectedIds.clear();
+          selectedIds.add(id);
+          activeMsgEl = msg;
+          syncSelectionUI();
+          showReactionBar(msg);
+          if (navigator.vibrate) navigator.vibrate(15);
+        }, 450);
+      });
+
+      document.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          clearTimeout(pressTimer);
+        }
+      });
+
+      document.addEventListener('pointerup', () => clearTimeout(pressTimer));
+      document.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+
+      document.getElementById('sel-close')?.addEventListener('click', () => {
+        selectedIds.clear();
+        syncSelectionUI();
+      });
+
+      rxBar?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.rx-btn');
+        if (!btn || !activeMsgEl) return;
+        const msgId = activeMsgEl.dataset.msgId;
+        if (btn.id === 'rx-plus') {
+          document.dispatchEvent(new CustomEvent('dooz:open-emoji-picker', { detail: { msgId } }));
+        } else {
+          document.dispatchEvent(new CustomEvent('dooz:react', {
+            detail: { msgId, emoji: btn.dataset.emoji }
+          }));
+        }
+        rxBar.classList.add('hidden');
+      });
+
+      ['reply', 'copy', 'forward', 'salon', 'delete'].forEach(action => {
+        document.getElementById(`sel-${action}`)?.addEventListener('click', () => {
+          document.dispatchEvent(new CustomEvent(`dooz:action-${action}`, {
+            detail: { ids: Array.from(selectedIds) }
+          }));
+          selectedIds.clear();
+          syncSelectionUI();
+        });
+      });
+    })();
+
+    /* ---------- CONNEXION DES ÉVÉNEMENTS DE SÉLECTION & RÉACTIONS ---------- */
+    document.addEventListener("dooz:open-emoji-picker", (e) => {
+      reactingMsgId = e.detail?.msgId || null;
+      emojiDrawer.classList.add("open");
+      renderEmojiDrawer();
+    });
+
+    document.addEventListener("dooz:react", async (e) => {
+      const { msgId, emoji } = e.detail || {};
+      if (!msgId || !emoji || !activeChatId || !currentPhoneKey) return;
+      try {
+        await updateDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), {
+          [`reactions.${currentPhoneKey}`]: emoji
+        });
+      } catch (_) {}
+    });
+
+    document.addEventListener("dooz:action-reply", (e) => {
+      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
+      if (!m) return;
+      const snippet = (m.text || (m.type === "image" ? "Photo" : "Message")).slice(0, 60);
+      msgInput.value = `> ${snippet}\n` + msgInput.value;
+      msgInput.focus();
+      autoResizeComposer();
+      syncComposerButton();
+    });
+
+    document.addEventListener("dooz:action-copy", (e) => {
+      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
+      if (m?.text) navigator.clipboard?.writeText(m.text);
+    });
+
+    document.addEventListener("dooz:action-forward", (e) => {
+      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
+      if (!m) return;
+      activeMenuMsg = m;
+      document.getElementById("ddForwardChat").click();
+    });
+
+    document.addEventListener("dooz:action-salon", (e) => {
+      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
+      if (!m) return;
+      activeMenuMsg = m;
+      document.getElementById("ddForwardSalon").click();
+    });
+
+    document.addEventListener("dooz:action-delete", async (e) => {
+      const id = e.detail?.ids?.[0];
+      const m = currentMessages.find(x => x.id === id);
+      if (!m || !activeChatId) return;
+      if (canonicalPhone(m.sender) !== currentPhoneKey) {
+        alert("Vous pouvez uniquement supprimer vos propres messages.");
+        return;
+      }
+      if (!confirm("Supprimer ce message ?")) return;
+      try {
+        await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", m.id));
+      } catch (_) {}
+    });
+
+    const TITLES = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine" };
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
         if (tab === "profile" && !keepVisitorProfile) viewingProfilePhone = "";
-        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.getElementById("tab-" + tab).classList.add("active"); btn.classList.add("active");
-        const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine" };
-        document.getElementById("headerTitle").textContent = titles[tab];
-        document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none";
-        document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
-        if (tab === "salon") renderSalonStories();
-        if (tab === "vitrine") loadVandoozVitrine();
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active")); document.getElementById("tab-" + tab).classList.add("active");
+        document.getElementById("headerTitle").textContent = TITLES[tab]; document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none"; document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
         if (tab === "profile") renderProfilePage();
+        if (tab === "salon") { renderSalonStories(); renderSalonFeed(); }
+        if (tab === "vitrine") loadVandoozVitrine();
       };
     });
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
   </script>
 </body>
 </html>
