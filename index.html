@@ -37,7 +37,7 @@
     .input, textarea, select.input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 15px; outline: none; transition: border-color .15s; }
     .input:focus, textarea:focus, select.input:focus { border-color: var(--green); }
     ::placeholder { color: #5d6670; }
-    .country-select { width: 96px; min-width: 92px; max-width: 104px; flex: 0 0 96px; padding: 12px 6px; font-size: 13px; }
+    .country-select { width: 112px; min-width: 112px; max-width: 120px; flex: 0 0 112px; padding: 12px 8px; font-size: 13px; }
     .phone-row input[type="tel"] { flex: 1 1 auto; min-width: 0; width: auto; }
     .btn-primary { width: 100%; background: var(--green); color: var(--on-accent); border: none; padding: 13px; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; margin-top: 8px; }
     .btn-secondary { width: 100%; background: transparent; color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-weight: 500; font-size: 14px; cursor: pointer; margin-top: 10px; }
@@ -82,6 +82,32 @@
     .call-swipe-item .chat-info { border-bottom: none; }
     .nav-badge { position: absolute; top: 0; right: 6px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--green); color: var(--on-accent); font-size: 10px; font-weight: 700; display: none; place-items: center; padding: 0 4px; }
     .nav-badge.open { display: inline-grid; }
+
+    /* Écran Sélection de Contact / Nouveau Groupe */
+    #contactPickerScreen { position: fixed; inset: 0; background: var(--bg); z-index: 60; display: none; flex-direction: column; }
+    #contactPickerScreen.open { display: flex; }
+    .cp-header { padding: calc(var(--safe-t) + 10px) 12px 10px; display: flex; align-items: center; gap: 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .cp-header-info { flex: 1; min-width: 0; }
+    .cp-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .cp-subtitle { font-size: 12px; color: var(--muted); }
+    .cp-search-bar { display: none; padding: 8px 14px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .cp-search-bar.open { display: block; }
+    .cp-body { flex: 1; overflow-y: auto; padding-bottom: calc(24px + var(--safe-b)); }
+    .cp-action-row { display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; }
+    .cp-action-row:active { background: var(--surface); }
+    .cp-action-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: var(--on-accent); display: grid; place-items: center; flex-shrink: 0; }
+    .cp-action-label { font-size: 16px; font-weight: 600; color: var(--text); }
+    .cp-section-label { padding: 14px 18px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .cp-contact-item { display: flex; align-items: center; gap: 14px; padding: 10px 18px; cursor: pointer; }
+    .cp-contact-item:active { background: var(--surface); }
+    .cp-contact-info { flex: 1; min-width: 0; }
+    .cp-contact-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cp-contact-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cp-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); display: none; place-items: center; font-size: 13px; font-weight: 700; color: var(--on-accent); flex-shrink: 0; }
+    .cp-group-mode .cp-check { display: grid; }
+    .cp-contact-item.selected .cp-check { background: var(--green); border-color: var(--green); }
+    .cp-group-footer { display: none; padding: 12px 16px calc(14px + var(--safe-b)); background: var(--surface); border-top: 1px solid var(--border); gap: 8px; align-items: center; }
+    .cp-group-footer.open { display: flex; }
 
     /* Salon */
     .salon-top-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
@@ -571,6 +597,54 @@
     </nav>
   </div>
 
+  <!-- Écran plein écran : Contacts / Nouveau groupe -->
+  <div id="contactPickerScreen">
+    <div class="cp-header">
+      <button class="icon-btn" id="closeContactPickerBtn" type="button" title="Retour">
+        <svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="cp-header-info">
+        <div class="cp-title" id="cpTitle">Nouvelle discussion</div>
+        <div class="cp-subtitle" id="cpSubtitle">0 contact</div>
+      </div>
+      <button class="icon-btn" id="cpSearchToggleBtn" type="button" title="Rechercher">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </div>
+
+    <div class="cp-search-bar" id="cpSearchBar">
+      <div class="search-box">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="cpSearchInput" type="text" placeholder="Rechercher un nom ou numéro…" />
+      </div>
+    </div>
+
+    <div class="cp-body" id="cpBody">
+      <div id="cpActions">
+        <div class="cp-action-row" id="cpNewGroupBtn">
+          <div class="cp-action-icon">
+            <svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <span class="cp-action-label">Nouveau groupe</span>
+        </div>
+        <div class="cp-action-row" id="cpNewContactBtn">
+          <div class="cp-action-icon">
+            <svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <span class="cp-action-label">Nouveau contact</span>
+        </div>
+      </div>
+
+      <div class="cp-section-label">Contacts sur Dooz</div>
+      <div id="cpContactsList"></div>
+    </div>
+
+    <div class="cp-group-footer" id="cpGroupFooter">
+      <input id="cpGroupNameInput" class="input" type="text" placeholder="Nom du groupe…" style="flex:1;" />
+      <button class="btn-primary" id="cpCreateGroupBtn" type="button" style="width:auto;margin-top:0;padding:12px 18px;">Créer</button>
+    </div>
+  </div>
+
   <!-- Écran plein écran : Créer une story -->
   <div id="storyCreatorScreen">
     <div class="sc-topbar">
@@ -599,7 +673,7 @@
   <!-- Modales -->
   <div id="newChatModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>Nouvelle discussion</h3>
+      <h3>Nouveau contact</h3>
       <div class="field">
         <label>Numéro de téléphone</label>
         <div class="phone-row">
@@ -708,11 +782,9 @@
         <div id="activeName" style="font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
         <div id="activePresenceText" style="font-size:12px; color:var(--muted);">Hors ligne</div>
       </div>
-      <!-- 2. Boutique personnelle Vandooz (visible uniquement pour les vendeurs Vandooz) -->
       <button class="icon-btn" id="activeShopBtn" title="Boutique Vandooz" style="display:none;" type="button">
         <svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M3 9h18M9 20v-6h6v6"/></svg>
       </button>
-      <!-- 1. Profil utilisateur -->
       <button class="icon-btn" id="visitUserBtn" title="Profil utilisateur" type="button">
         <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
       </button>
@@ -733,7 +805,6 @@
         <button class="voice-send" id="voiceSendBtn" type="button" title="Envoyer le vocal">➤</button>
       </div>
     </div>
-    <!-- 3. Barre de saisie épurée -->
     <div id="chatInputBar" class="chat-input-bar">
       <div class="composer-pill">
         <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">
@@ -1183,6 +1254,7 @@
         const nextMap = {};
         snap.docs.forEach(d => { const data = d.data(), canon = canonicalPhone(data.phoneKey); if (canon) nextMap[canon] = data; if (data.phoneKey) nextMap[data.phoneKey] = data; if (currentUser && d.id === currentUser.uid && !savingProfile) { const cached = loadProfileCache(), src = (cached && cached.savedAt && (!data.updatedAt || cached.savedAt >= data.updatedAt)) ? cached : data; myProfile = { ...myProfile, ...src, displayName: src.displayName || myProfile.displayName || formatPhoneDisplay(currentPhoneKey), following: Array.isArray(src.following) ? src.following : [] }; } });
         usersMap = nextMap; renderChats(); renderSalonFeed(); renderProfilePage(); updateActiveChatHeader();
+        if (contactPickerScreen.classList.contains("open")) renderContactPicker();
       });
     }
     window.addEventListener("beforeunload", () => { stopCallRingtone(); setPresence(false, ""); });
@@ -1639,34 +1711,212 @@
     let lastChatSnapshot = new Map(), chatsInitialized = false;
     function listenChats() { if (unsubChats) unsubChats(); chatsInitialized = false; lastChatSnapshot = new Map(); unsubChats = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", currentPhoneKey)), (snap) => { allChats = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (chatsInitialized) { snap.docChanges().forEach(ch => { if (ch.type === "added" || ch.type === "modified") { const data = ch.doc.data(), sender = canonicalPhone(data.lastSender), stamp = `${data.lastTime || ""}|${data.lastMessage || ""}`; if (sender && sender !== currentPhoneKey && data.lastMessage && lastChatSnapshot.get(ch.doc.id) !== stamp && ch.doc.id !== activeChatId) { playMessageRingtone(); triggerIncomingNotification(getUserInfo(sender).name, data.lastMessage, `dooz-chat-${ch.doc.id}`); } lastChatSnapshot.set(ch.doc.id, stamp); } }); } else { allChats.forEach(c => lastChatSnapshot.set(c.id, `${c.lastTime || ""}|${c.lastMessage || ""}`)); chatsInitialized = true; } renderChats(); renderSalonStories(); renderProfilePage(); updateUnreadBadges(); }, () => {}); }
     window.deleteChat = async (chatId) => { const hidden = getSet(HIDDEN_CHATS_KEY); hidden.add(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); allChats = allChats.filter(c => c.id !== chatId); if (activeChatId === chatId) { activeChatId = null; document.getElementById("chatScreen").style.display = "none"; } renderChats(); updateUnreadBadges(); try { await deleteDoc(doc(db, "dooz_chats", chatId)); } catch (_) {} };
-    function renderChats() { const search = document.getElementById("searchInput").value.toLowerCase(), list = document.getElementById("chatList"); if (!list) return; list.innerHTML = ""; const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap(), visible = allChats.filter(c => !hidden.has(c.id)); if (!visible.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; } visible.forEach(c => { const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey, info = getUserInfo(otherPhone), isTyping = info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion"); const isUnread = Boolean(c.lastMessage) && canonicalPhone(c.lastSender) !== currentPhoneKey && c.id !== activeChatId && readMap[c.id] !== (c.lastTime || ""); if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return; const wrap = document.createElement("div"); wrap.className = "call-swipe-wrap"; wrap.dataset.chatId = c.id; wrap.innerHTML = `<div class="call-swipe-bg"><span>🗑</span><span>🗑</span></div><div class="chat-item call-swipe-item"><div class="avatar-wrap">${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span></div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && canonicalPhone(c.lastSender) === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span>${isUnread ? '<span class="unread-badge">1</span>' : ''}</div></div></div>`; const row = wrap.querySelector(".call-swipe-item"); const wasMoved = attachSwipeDelete(wrap, row, () => window.deleteChat(c.id)); row.addEventListener("click", () => { if (!wasMoved()) openChat(c.id, otherPhone); }); list.appendChild(wrap); }); }
+    function renderChats() { const search = document.getElementById("searchInput").value.toLowerCase(), list = document.getElementById("chatList"); if (!list) return; list.innerHTML = ""; const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap(), visible = allChats.filter(c => !hidden.has(c.id)); if (!visible.length) { list.innerHTML = `<div class="empty-block">Aucune discussion.</div>`; return; } visible.forEach(c => { const isGroup = Boolean(c.isGroup); const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey; const info = isGroup ? { name: c.groupName || "Groupe", photoUrl: "", online: false, typingTo: "" } : getUserInfo(otherPhone); const isTyping = !isGroup && info.typingTo === c.id, last = isTyping ? "est en train d'écrire…" : (c.lastMessage || "Nouvelle discussion"); const isUnread = Boolean(c.lastMessage) && canonicalPhone(c.lastSender) !== currentPhoneKey && c.id !== activeChatId && readMap[c.id] !== (c.lastTime || ""); if (search && !info.name.toLowerCase().includes(search) && !last.toLowerCase().includes(search)) return; const wrap = document.createElement("div"); wrap.className = "call-swipe-wrap"; wrap.dataset.chatId = c.id; const avatarHtml = isGroup ? `<div class="avatar">👥</div>` : `${renderAvatarHtml(info, otherPhone)}<span class="presence-dot ${info.online ? "online" : ""}"></span>`; wrap.innerHTML = `<div class="call-swipe-bg"><span>🗑</span><span>🗑</span></div><div class="chat-item call-swipe-item"><div class="avatar-wrap">${avatarHtml}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${escapeHtml(info.name)}</span><span class="chat-time">${escapeHtml(c.lastTime || "")}</span></div><div class="chat-bottom"><span class="chat-last ${isTyping ? "typing-text" : ""}">${!isTyping && canonicalPhone(c.lastSender) === currentPhoneKey ? '<span class="ticks">✓✓</span>' : ''}${escapeHtml(last)}</span>${isUnread ? '<span class="unread-badge">1</span>' : ''}</div></div></div>`; const row = wrap.querySelector(".call-swipe-item"); const wasMoved = attachSwipeDelete(wrap, row, () => window.deleteChat(c.id)); row.addEventListener("click", () => { if (!wasMoved()) openChat(c.id, isGroup ? "" : otherPhone); }); list.appendChild(wrap); }); }
     document.getElementById("searchInput").oninput = renderChats;
 
     window.startChatWith = async (targetRaw) => { const code = document.getElementById("countryCode")?.value || "225", targetPhone = canonicalPhone(targetRaw, code); if (targetPhone.length < 10) return; const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); const ref = doc(db, "dooz_chats", chatId); try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() }); } catch (_) {} openChat(chatId, targetPhone); };
+
+    /* ---------- SÉLECTEUR DE CONTACTS / NOUVEAU GROUPE ---------- */
+    const contactPickerScreen = document.getElementById("contactPickerScreen");
+    const cpBody = document.getElementById("cpBody");
+    const cpSearchBar = document.getElementById("cpSearchBar");
+    const cpSearchInput = document.getElementById("cpSearchInput");
+    const cpGroupFooter = document.getElementById("cpGroupFooter");
+    const cpGroupNameInput = document.getElementById("cpGroupNameInput");
     const newChatModal = document.getElementById("newChatModal"), newChatPhoneInput = document.getElementById("newChatPhoneInput"), newChatError = document.getElementById("newChatError");
+    let cpGroupMode = false;
+    let cpSelectedPhones = new Set();
+
+    function getAllDoozContacts() {
+      const seen = new Set();
+      const list = [];
+      Object.values(usersMap).forEach(u => {
+        const phone = canonicalPhone(u?.phoneKey);
+        if (!phone || phone === currentPhoneKey || seen.has(phone)) return;
+        seen.add(phone);
+        list.push({
+          phone,
+          name: getProfileName(u.displayName, phone),
+          bio: u.bio || formatPhoneDisplay(phone),
+          photoUrl: u.photoUrl || "",
+          online: Boolean(u.online)
+        });
+      });
+      return list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    }
+
+    function renderContactPicker() {
+      const q = cpSearchInput.value.trim().toLowerCase();
+      const all = getAllDoozContacts();
+      const filtered = all.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.bio.toLowerCase().includes(q)
+      );
+
+      document.getElementById("cpTitle").textContent = cpGroupMode ? "Nouveau groupe" : "Nouvelle discussion";
+      document.getElementById("cpSubtitle").textContent = cpGroupMode
+        ? `${cpSelectedPhones.size} sélectionné(s)`
+        : `${all.length} contact${all.length > 1 ? "s" : ""}`;
+      document.getElementById("cpActions").style.display = cpGroupMode ? "none" : "block";
+      cpBody.classList.toggle("cp-group-mode", cpGroupMode);
+      cpGroupFooter.classList.toggle("open", cpGroupMode && cpSelectedPhones.size > 0);
+
+      const box = document.getElementById("cpContactsList");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-block">Aucun contact trouvé.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => {
+        const sel = cpSelectedPhones.has(c.phone);
+        return `
+          <div class="cp-contact-item ${sel ? "selected" : ""}" data-phone="${escapeHtml(c.phone)}">
+            <div class="avatar-wrap" style="width:44px;height:44px;">
+              ${renderAvatarHtml(c, c.phone)}
+              <span class="presence-dot ${c.online ? "online" : ""}"></span>
+            </div>
+            <div class="cp-contact-info">
+              <div class="cp-contact-name">${escapeHtml(c.name)}</div>
+              <div class="cp-contact-sub">${escapeHtml(c.bio)}</div>
+            </div>
+            <div class="cp-check">${sel ? "✓" : ""}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".cp-contact-item").forEach(el => {
+        el.onclick = () => {
+          const phone = el.dataset.phone;
+          if (cpGroupMode) {
+            if (cpSelectedPhones.has(phone)) cpSelectedPhones.delete(phone);
+            else cpSelectedPhones.add(phone);
+            renderContactPicker();
+          } else {
+            contactPickerScreen.classList.remove("open");
+            window.startChatWith(phone);
+          }
+        };
+      });
+    }
+
+    function openContactPicker(groupMode = false) {
+      newChatModal.classList.remove("open");
+      cpGroupMode = groupMode;
+      cpSelectedPhones.clear();
+      cpSearchInput.value = "";
+      cpGroupNameInput.value = "";
+      cpSearchBar.classList.remove("open");
+      renderContactPicker();
+      contactPickerScreen.classList.add("open");
+    }
+
+    function bindFabPicker() {
+      const fabBtn = document.getElementById("newChatBtn");
+      if (!fabBtn) return;
+      const cleanFab = fabBtn.cloneNode(true);
+      fabBtn.replaceWith(cleanFab);
+      cleanFab.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openContactPicker(false);
+      });
+    }
+    bindFabPicker();
+
+    document.getElementById("closeContactPickerBtn").onclick = () => {
+      if (cpGroupMode) {
+        cpGroupMode = false;
+        cpSelectedPhones.clear();
+        renderContactPicker();
+      } else {
+        contactPickerScreen.classList.remove("open");
+      }
+    };
+    document.getElementById("cpSearchToggleBtn").onclick = () => {
+      cpSearchBar.classList.toggle("open");
+      if (cpSearchBar.classList.contains("open")) cpSearchInput.focus();
+    };
+    cpSearchInput.oninput = renderContactPicker;
+
+    document.getElementById("cpNewGroupBtn").onclick = () => openContactPicker(true);
+    document.getElementById("cpNewContactBtn").onclick = () => {
+      contactPickerScreen.classList.remove("open");
+      document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225";
+      newChatError.textContent = "";
+      newChatPhoneInput.value = "";
+      newChatModal.classList.add("open");
+      newChatPhoneInput.focus();
+    };
+
+    document.getElementById("cpCreateGroupBtn").onclick = async () => {
+      const name = cpGroupNameInput.value.trim();
+      if (!name) { alert("Entrez un nom pour le groupe."); return; }
+      if (!cpSelectedPhones.size) return;
+      const participants = [currentPhoneKey, ...cpSelectedPhones].sort();
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      const groupId = "grp_" + Date.now().toString(36);
+      try {
+        await setDoc(doc(db, "dooz_chats", groupId), {
+          isGroup: true,
+          groupName: name,
+          participants,
+          lastMessage: "Groupe créé",
+          lastSender: currentPhoneKey,
+          lastTime: time,
+          updatedAt: serverTimestamp()
+        });
+        contactPickerScreen.classList.remove("open");
+        openChat(groupId, "");
+      } catch (_) {
+        alert("Impossible de créer le groupe.");
+      }
+    };
+
     function closeNewChatModal() { newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.remove("open"); }
-    document.getElementById("newChatBtn").onclick = () => { document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225"; newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.add("open"); newChatPhoneInput.focus(); };
     document.getElementById("cancelNewChatBtn").onclick = closeNewChatModal; newChatModal.onclick = (e) => { if (e.target === newChatModal) closeNewChatModal(); };
     document.getElementById("confirmNewChatBtn").onclick = async () => { const code = document.getElementById("newChatCountryCode").value, targetPhone = normalizePhone(code, newChatPhoneInput.value.trim()); if (targetPhone.length < 10) { newChatError.textContent = "Numéro invalide."; return; } closeNewChatModal(); await window.startChatWith(targetPhone); };
     newChatPhoneInput.onkeypress = (e) => { if (e.key === "Enter") document.getElementById("confirmNewChatBtn").click(); };
 
     function updateActiveChatHeader() {
-      if (!activeChatId || !activeOtherPhone) return;
-      const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther), img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      if (!activeChatId) return;
+      const chatObj = allChats.find(c => c.id === activeChatId);
+      const isGroup = Boolean(chatObj?.isGroup);
+      const img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      const txt = document.getElementById("activePresenceText");
+      const banner = document.getElementById("typingBanner");
+      const shopBtn = document.getElementById("activeShopBtn");
+      const visitBtn = document.getElementById("visitUserBtn");
+
+      if (isGroup) {
+        img.style.display = "none";
+        fb.style.display = "grid";
+        fb.textContent = "👥";
+        document.getElementById("activeName").textContent = chatObj.groupName || "Groupe";
+        document.getElementById("activePresenceDot").className = "presence-dot";
+        const count = (chatObj.participants || []).length;
+        txt.textContent = `${count} membre${count > 1 ? "s" : ""}`;
+        txt.style.color = "var(--muted)";
+        activeOtherShopUrl = "";
+        if (shopBtn) shopBtn.style.display = "none";
+        if (visitBtn) visitBtn.style.display = "none";
+        if (banner) banner.style.display = "none";
+        return;
+      }
+
+      if (visitBtn) visitBtn.style.display = "grid";
+      const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther);
       if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; } else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
       document.getElementById("activeName").textContent = info.name;
       document.getElementById("activePresenceDot").className = "presence-dot " + (info.online ? "online" : "");
-      const txt = document.getElementById("activePresenceText");
       txt.textContent = info.online ? "En ligne" : "Hors ligne";
       txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
 
       activeOtherShopUrl = getVandoozShopUrlForPhone(canonOther);
-      const shopBtn = document.getElementById("activeShopBtn");
       if (shopBtn) shopBtn.style.display = activeOtherShopUrl ? "grid" : "none";
 
-      const banner = document.getElementById("typingBanner");
-      banner.style.display = info.typingTo === activeChatId ? "block" : "none";
-      if (info.typingTo === activeChatId) banner.textContent = `${info.name} est en train d'écrire…`;
+      if (banner) {
+        banner.style.display = info.typingTo === activeChatId ? "block" : "none";
+        if (info.typingTo === activeChatId) banner.textContent = `${info.name} est en train d'écrire…`;
+      }
     }
     document.getElementById("activeShopBtn").onclick = () => {
       if (activeOtherShopUrl) window.open(activeOtherShopUrl, "_blank", "noopener");
@@ -1681,7 +1931,7 @@
     document.getElementById("ddCopyMsg").onclick = () => { if (activeMenuMsg?.text) navigator.clipboard?.writeText(activeMenuMsg.text); };
     document.getElementById("ddDeleteMsg").onclick = async () => { if (!activeMenuMsg || !activeChatId || !confirm("Supprimer ce message ?")) return; try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", activeMenuMsg.id)); } catch (_) {} };
     document.getElementById("ddForwardSalon").onclick = async () => { if (!activeMenuMsg) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } alert("Publié dans le Salon."); };
-    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(getUserInfo(other).name)}</button>`; }).join(""); document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
+    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; const label = c.isGroup ? (c.groupName || "Groupe") : getUserInfo(other).name; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(label)}</button>`; }).join(""); document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
     document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
     window.confirmForwardToChat = async (targetChatId) => { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
 
@@ -1699,11 +1949,13 @@
       const time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
       const msgKey = `msg_${m.id}`;
       const rxHtml = renderReactionsHtml(m.reactions);
-      if (m.type === "audio" && m.mediaData) return `<audio class="msg-audio" controls src="${m.mediaData}"></audio>${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "video" && m.mediaData) return `<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "image" && m.mediaData) return `<img class="msg-img" src="${m.mediaData}" alt="${escapeHtml(m.text || "Photo")}" />${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "file" && m.mediaData) return `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a>${rxHtml}<span class="msg-time">${time}</span>`;
-      return `${renderExpandableTextHtml(m.text || "", msgKey, "msg-text")}${rxHtml}<span class="msg-time">${time}</span>`;
+      const chatObj = allChats.find(c => c.id === activeChatId);
+      const senderLabel = (!isMe && chatObj?.isGroup) ? `<div style="font-size:11px;font-weight:600;color:var(--green-badge);margin-bottom:2px;">${escapeHtml(getProfileName(m.senderName, m.sender))}</div>` : "";
+      if (m.type === "audio" && m.mediaData) return `${senderLabel}<audio class="msg-audio" controls src="${m.mediaData}"></audio>${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "video" && m.mediaData) return `${senderLabel}<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "image" && m.mediaData) return `${senderLabel}<img class="msg-img" src="${m.mediaData}" alt="${escapeHtml(m.text || "Photo")}" />${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
+      if (m.type === "file" && m.mediaData) return `${senderLabel}<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a>${rxHtml}<span class="msg-time">${time}</span>`;
+      return `${senderLabel}${renderExpandableTextHtml(m.text || "", msgKey, "msg-text")}${rxHtml}<span class="msg-time">${time}</span>`;
     }
     function openChat(chatId, otherPhone) { activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader(); const chatObj = allChats.find(c => c.id === chatId); markChatRead(chatId, chatObj?.lastTime || ""); document.getElementById("chatScreen").style.display = "flex"; if (unsubMsgs) unsubMsgs(); unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => { currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })); const box = document.getElementById("chatMessages"); box.innerHTML = ""; currentMessages.forEach(m => { const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div"); row.className = "msg-row " + (isMe ? "me" : "other"); const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`; row.innerHTML = isMe ? `${menuBtn}<div class="msg me msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>` : `<div class="msg other msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>${menuBtn}`; box.appendChild(row); }); box.scrollTop = box.scrollHeight; }, () => {}); }
     document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; activeOtherShopUrl = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; document.getElementById("dooz-selection-bar")?.classList.add("hidden"); document.getElementById("dooz-reaction-bar")?.classList.add("hidden"); updateUnreadBadges(); await setPresence(true, ""); };
@@ -1763,7 +2015,7 @@
       clearTimeout(typingTimeout); await setPresence(true, "");
       try {
         await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName, time, createdAt: serverTimestamp(), ...payload });
-        await setDoc(doc(db, "dooz_chats", activeChatId), { participants: otherKey ? [meKey, otherKey].sort() : [meKey], lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, "dooz_chats", activeChatId), { lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
         if (otherKey && otherKey !== meKey) triggerServerPush({ toPhone: otherKey, title: senderName, body: previewLabel, type: "message", roomId: activeChatId });
       } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); }
     }
@@ -1786,198 +2038,243 @@
     document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
     document.getElementById("cameraBtn").onclick = () => { statusComposerMode = false; openCameraModal(); };
     document.getElementById("camGalleryBtn").onclick = () => chatGalleryInput.click();
-    async function handleAttachment(file) { if (!file) return; if (file.type.startsWith("image/")) compressImageFile(file, 900, 0.72, async (dataUrl) => { if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, file.name); }); else if (activeChatId) { if (file.size > 900 * 1024) { alert("Fichier trop volumineux."); return; } const reader = new FileReader(); reader.onload = async () => await pushChatMessage({ type: file.type.startsWith("video/") ? "video" : "file", mediaData: reader.result, fileName: file.name }, file.type.startsWith("video/") ? "🎥 Vidéo" : `📎 ${file.name}`); reader.readAsDataURL(file); } }
-    chatFileInput.onchange = () => { const f = chatFileInput.files?.[0]; if (f) handleAttachment(f); chatFileInput.value = ""; };
-    chatGalleryInput.onchange = () => { const f = chatGalleryInput.files?.[0]; if (f) { closeCameraModal(); handleAttachment(f); } chatGalleryInput.value = ""; };
+    async function handleAttachment(file) { if (!file) return; if (file.type.startsWith("image/")) compressImageFile(file, 900, 0.72, async (dataUrl) => { if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, file.name); }); else if (activeChatId) { if (file.size > 900 * 1024) { alert("Fichier trop lourd (max ~900 Ko)."); return; } const reader = new FileReader(); reader.onload = async () => { const isVid = file.type.startsWith("video/"); await pushChatMessage({ type: isVid ? "video" : "file", mediaData: reader.result, fileName: file.name, text: "" }, isVid ? "🎥 Vidéo" : `📎 ${file.name}`); }; reader.readAsDataURL(file); } }
+    chatFileInput.onchange = () => { handleAttachment(chatFileInput.files?.[0]); chatFileInput.value = ""; };
+    chatGalleryInput.onchange = () => { document.getElementById("cameraScreen").classList.remove("open"); handleAttachment(chatGalleryInput.files?.[0]); chatGalleryInput.value = ""; };
+
+    const voicePanel = document.getElementById("voicePanel"), voiceTimer = document.getElementById("voiceTimer"), voiceWave = document.getElementById("voiceWave"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
+    voiceWave.innerHTML = Array.from({ length: 28 }, () => '<span class="voice-bar"></span>').join("");
+    function formatVoiceTime(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
+    async function startVoiceRecording() { if (!activeChatId) return; pendingVoiceDataUrl = ""; voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = ""; audioChunks = []; voiceSeconds = 0; voiceTimer.textContent = "0:00"; try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); }; mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: "audio/webm" }); const reader = new FileReader(); reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; reader.readAsDataURL(blob); }; mediaRecorder.start(); voicePanel.classList.add("open"); document.getElementById("chatInputBar").style.display = "none"; voicePauseBtn.textContent = "⏸ Pause"; voiceTimerInterval = setInterval(() => { if (mediaRecorder?.state === "recording") { voiceSeconds += 1; voiceTimer.textContent = formatVoiceTime(voiceSeconds); voiceWave.querySelectorAll(".voice-bar").forEach((b, i) => { b.classList.add("live"); b.style.height = (25 + Math.round(Math.abs(Math.sin(voiceSeconds + i)) * 75)) + "%"; }); } }, 1000); } catch (_) { alert("Autorisez l'accès au micro."); } }
+    function stopVoiceTimers() { clearInterval(voiceTimerInterval); voiceTimerInterval = null; voiceWave.querySelectorAll(".voice-bar").forEach(b => { b.classList.remove("live"); b.style.height = "35%"; }); }
+    function closeVoicePanel() { stopVoiceTimers(); voicePanel.classList.remove("open"); document.getElementById("chatInputBar").style.display = "flex"; }
+    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Reprendre"; } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; } };
+    document.getElementById("voiceCancelBtn").onclick = () => { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); pendingVoiceDataUrl = ""; closeVoicePanel(); };
+    document.getElementById("voiceSendBtn").onclick = async () => { if (mediaRecorder && mediaRecorder.state !== "inactive") { mediaRecorder.onstop = async () => { const stream = mediaRecorder.stream; stream?.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: "audio/webm" }); const reader = new FileReader(); reader.onload = async () => { await pushChatMessage({ type: "audio", mediaData: reader.result, fileName: "vocal.webm", text: "" }, "🎤 Message vocal"); closeVoicePanel(); }; reader.readAsDataURL(blob); }; mediaRecorder.stop(); return; } if (!pendingVoiceDataUrl) return; await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl, fileName: "vocal.webm", text: "" }, "🎤 Message vocal"); pendingVoiceDataUrl = ""; closeVoicePanel(); };
+    micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else startVoiceRecording(); };
 
     const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo"), shutterBtn = document.getElementById("shutterBtn"), camRecBadge = document.getElementById("camRecBadge");
-    document.querySelectorAll(".cam-mode-btn").forEach(btn => { btn.onclick = () => { if (camRecorder && camRecorder.state === "recording") return; camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); }; });
-    async function startCameraStream() { camStream?.getTracks().forEach(t => t.stop()); try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: camMode === "video" || camMode === "note" }); cameraVideo.srcObject = camStream; } catch (_) {} }
-    async function openCameraModal() { cameraScreen.classList.add("open"); await startCameraStream(); }
-    function closeCameraModal() { clearInterval(camRecTimer); if (camRecorder && camRecorder.state !== "inactive") { try { camRecorder.stop(); } catch (_) {} } camStream?.getTracks().forEach(t => t.stop()); camStream = null; shutterBtn.classList.remove("recording"); camRecBadge.style.display = "none"; cameraScreen.classList.remove("open"); }
-    document.getElementById("closeCameraBtn").onclick = () => { statusComposerMode = false; closeCameraModal(); };
+    async function startCameraStream() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: camMode !== "photo" }); cameraVideo.srcObject = camStream; }
+    async function openCameraModal() { cameraScreen.classList.add("open"); try { await startCameraStream(); } catch (_) { alert("Caméra indisponible."); cameraScreen.classList.remove("open"); } }
+    document.getElementById("closeCameraBtn").onclick = () => { if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); };
     document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
-    document.getElementById("toggleFlashBtn").onclick = () => { camFlashOn = !camFlashOn; document.getElementById("toggleFlashBtn").style.color = camFlashOn ? "#fde047" : "#fff"; };
-    shutterBtn.onclick = async () => { if (camMode === "video" || camMode === "note") { if (!camRecorder || camRecorder.state === "inactive") { if (!camStream || !camStream.getAudioTracks().length) await startCameraStream(); camChunks = []; camRecSec = 0; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = async () => { const blob = new Blob(camChunks, { type: camRecorder.mimeType || "video/webm" }); const reader = new FileReader(); reader.onload = async () => { closeCameraModal(); if (statusComposerMode) { pendingStatusItems.push({ src: reader.result, type: "video" }); openStatusComposer(""); } else if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, text: camMode === "note" ? "Note vidéo" : "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); shutterBtn.classList.add("recording"); camRecBadge.style.display = "inline-block"; clearInterval(camRecTimer); camRecTimer = setInterval(() => { camRecSec++; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000); } else camRecorder.stop(); return; } if (!cameraVideo.videoWidth) return; const canvas = document.createElement("canvas"), scale = Math.min(1, 900 / cameraVideo.videoWidth); canvas.width = Math.round(cameraVideo.videoWidth * scale); canvas.height = Math.round(cameraVideo.videoHeight * scale); canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL("image/jpeg", 0.75); closeCameraModal(); if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(""); } else openImageCaptionModal(dataUrl, "capture.jpg"); };
+    document.getElementById("toggleFlashBtn").onclick = async () => { camFlashOn = !camFlashOn; const track = camStream?.getVideoTracks()?.[0]; if (track?.getCapabilities?.().torch) { try { await track.applyConstraints({ advanced: [{ torch: camFlashOn }] }); } catch (_) {} } };
+    document.querySelectorAll(".cam-mode-btn").forEach(btn => { btn.onclick = async () => { camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); await startCameraStream(); }; });
+    shutterBtn.onclick = () => { if (!camStream) return; if (camMode === "photo") { const c = document.createElement("canvas"); c.width = cameraVideo.videoWidth || 720; c.height = cameraVideo.videoHeight || 960; c.getContext("2d").drawImage(cameraVideo, 0, 0, c.width, c.height); const dataUrl = c.toDataURL("image/jpeg", 0.72); camStream.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, "photo.jpg"); return; } if (!camRecorder || camRecorder.state === "inactive") { camChunks = []; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = () => { clearInterval(camRecTimer); camRecBadge.style.display = "none"; shutterBtn.classList.remove("recording"); const blob = new Blob(camChunks, { type: "video/webm" }); const reader = new FileReader(); reader.onload = async () => { camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); if (statusComposerMode) { pendingStatusItems.push({ src: reader.result, type: "video" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, fileName: "video.webm", text: "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); camRecSec = 0; camRecBadge.style.display = "inline-block"; shutterBtn.classList.add("recording"); camRecTimer = setInterval(() => { camRecSec += 1; camRecBadge.textContent = `REC ${formatVoiceTime(camRecSec)}`; }, 1000); } else camRecorder.stop(); };
 
-    const voicePanel = document.getElementById("voicePanel"), chatInputBar = document.getElementById("chatInputBar"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
-    function renderWaveBars() { const w = document.getElementById("voiceWave"); w.innerHTML = Array.from({ length: 28 }, (_, i) => `<div class="voice-bar ${mediaRecorder && mediaRecorder.state === "recording" ? "live" : ""}" style="height:${22 + ((i * 19) % 70)}%"></div>`).join(""); }
-    function formatVoiceTime(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
-    async function openVoiceRecorder() { if (!activeChatId) return; try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.style.display = "none"; mediaRecorder = new MediaRecorder(stream); mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); }; mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; reader.readAsDataURL(blob); renderWaveBars(); }; mediaRecorder.start(); chatInputBar.style.display = "none"; voicePanel.classList.add("open"); voicePauseBtn.textContent = "⏸ Pause"; document.getElementById("voiceTimer").textContent = "0:00"; renderWaveBars(); clearInterval(voiceTimerInterval); voiceTimerInterval = setInterval(() => { if (mediaRecorder && mediaRecorder.state === "recording") { voiceSeconds++; document.getElementById("voiceTimer").textContent = formatVoiceTime(voiceSeconds); renderWaveBars(); } }, 1000); } catch (_) {} }
-    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Reprendre"; } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; } renderWaveBars(); };
-    function resetVoicePanel() { clearInterval(voiceTimerInterval); if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch (_) {} } mediaRecorder = null; audioChunks = []; pendingVoiceDataUrl = ""; voiceSeconds = 0; voicePreviewAudio.pause(); voicePreviewAudio.style.display = "none"; voicePanel.classList.remove("open"); chatInputBar.style.display = "flex"; }
-    document.getElementById("voiceCancelBtn").onclick = resetVoicePanel;
-    document.getElementById("voiceSendBtn").onclick = async () => { if (mediaRecorder && mediaRecorder.state !== "inactive") { const tracks = mediaRecorder.stream?.getTracks() || []; mediaRecorder.onstop = async () => { tracks.forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }); const reader = new FileReader(); reader.onload = async () => { await pushChatMessage({ type: "audio", mediaData: reader.result }, "🎤 Message vocal"); resetVoicePanel(); }; reader.readAsDataURL(blob); }; mediaRecorder.stop(); } else if (pendingVoiceDataUrl) { await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl }, "🎤 Message vocal"); resetVoicePanel(); } };
+    /* ---------- SÉLECTION MULTIPLE & RÉACTIONS SUR MESSAGES ---------- */
+    (function initDoozSelectionAndReactions() {
+      const messagesContainer = document.getElementById("chatMessages");
+      const selBar = document.getElementById("dooz-selection-bar");
+      const selCount = document.getElementById("sel-count");
+      const rxBar = document.getElementById("dooz-reaction-bar");
+      if (!messagesContainer || !selBar || !rxBar) return;
 
-    micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else openVoiceRecorder(); };
-
-    /* ---------- SÉLECTION PAR APPUI LONG & RÉACTIONS ---------- */
-    (() => {
-      let pressTimer = null, startX = 0, startY = 0;
-      let activeMsgEl = null;
       const selectedIds = new Set();
+      let longPressTimer = null;
+      let activeReactionMsgId = null;
 
-      const selBar = document.getElementById('dooz-selection-bar');
-      const rxBar = document.getElementById('dooz-reaction-bar');
-      const selCount = document.getElementById('sel-count');
-
-      function syncSelectionUI() {
-        document.querySelectorAll('.msg-bubble[data-msg-id]').forEach(el => {
-          el.classList.toggle('selected', selectedIds.has(el.dataset.msgId));
-        });
-        if (selectedIds.size > 0) {
-          selCount.textContent = String(selectedIds.size);
-          selBar.classList.remove('hidden');
-        } else {
-          selBar.classList.add('hidden');
-          rxBar.classList.add('hidden');
-          activeMsgEl = null;
-        }
+      function getBubble(el) {
+        return el.closest(".msg-bubble") || el.closest("[data-msg-id]");
       }
 
-      function showReactionBar(targetEl) {
-        const rect = targetEl.getBoundingClientRect();
-        rxBar.classList.remove('hidden');
+      function updateSelectionUI() {
+        const count = selectedIds.size;
+        selCount.textContent = String(count);
+        selBar.classList.toggle("hidden", count === 0);
+        messagesContainer.querySelectorAll(".msg-bubble, [data-msg-id]").forEach(el => {
+          const id = el.dataset.msgId;
+          el.classList.toggle("selected", Boolean(id && selectedIds.has(id)));
+        });
+      }
+
+      function hideReactionBar() {
+        rxBar.classList.add("hidden");
+        activeReactionMsgId = null;
+      }
+
+      function showReactionBar(bubbleEl, msgId) {
+        activeReactionMsgId = msgId;
+        const rect = bubbleEl.getBoundingClientRect();
+        rxBar.classList.remove("hidden");
         const barW = rxBar.offsetWidth || 280;
-        const left = Math.min(
-          Math.max(10, rect.left + rect.width / 2 - barW / 2),
-          window.innerWidth - barW - 10
-        );
-        const top = rect.top > 70 ? rect.top - 54 : rect.bottom + 8;
+        const left = Math.max(12, Math.min(window.innerWidth - barW - 12, rect.left));
+        const top = Math.max(64, rect.top - 56);
         rxBar.style.left = `${left}px`;
         rxBar.style.top = `${top}px`;
       }
 
-      document.addEventListener('pointerdown', (e) => {
-        const msg = e.target.closest('.msg-bubble[data-msg-id]');
-        if (!msg) return;
-        startX = e.clientX; startY = e.clientY;
-        clearTimeout(pressTimer);
-        pressTimer = setTimeout(() => {
-          const id = msg.dataset.msgId;
-          selectedIds.clear();
-          selectedIds.add(id);
-          activeMsgEl = msg;
-          syncSelectionUI();
-          showReactionBar(msg);
-          if (navigator.vibrate) navigator.vibrate(15);
-        }, 450);
+      function toggleSelect(msgId) {
+        if (!msgId) return;
+        if (selectedIds.has(msgId)) selectedIds.delete(msgId);
+        else selectedIds.add(msgId);
+        updateSelectionUI();
+      }
+
+      async function setReaction(msgId, emoji) {
+        if (!msgId || !activeChatId || !currentPhoneKey) return;
+        const m = currentMessages.find(x => x.id === msgId);
+        const currentRx = (m?.reactions && m.reactions[currentPhoneKey]) || "";
+        const nextRx = currentRx === emoji ? "" : emoji;
+        try {
+          await updateDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), {
+            [`reactions.${currentPhoneKey}`]: nextRx
+          });
+        } catch (_) {}
+      }
+
+      messagesContainer.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button, a, audio, video, .toggle-more-btn")) return;
+        const bubble = getBubble(e.target);
+        if (!bubble) return;
+        const msgId = bubble.dataset.msgId;
+        if (!msgId) return;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => {
+          toggleSelect(msgId);
+          showReactionBar(bubble, msgId);
+        }, 420);
       });
 
-      document.addEventListener('pointermove', (e) => {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
-          clearTimeout(pressTimer);
-        }
+      ["pointerup", "pointercancel", "pointermove", "scroll"].forEach(evName => {
+        messagesContainer.addEventListener(evName, () => clearTimeout(longPressTimer), { passive: true });
       });
 
-      document.addEventListener('pointerup', () => clearTimeout(pressTimer));
-      document.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-
-      document.getElementById('sel-close')?.addEventListener('click', () => {
-        selectedIds.clear();
-        syncSelectionUI();
+      messagesContainer.addEventListener("click", (e) => {
+        if (e.target.closest("button, a, audio, video, .toggle-more-btn")) return;
+        if (selectedIds.size === 0) return;
+        const bubble = getBubble(e.target);
+        if (!bubble) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSelect(bubble.dataset.msgId);
+        hideReactionBar();
       });
 
-      rxBar?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.rx-btn');
-        if (!btn || !activeMsgEl) return;
-        const msgId = activeMsgEl.dataset.msgId;
-        if (btn.id === 'rx-plus') {
-          document.dispatchEvent(new CustomEvent('dooz:open-emoji-picker', { detail: { msgId } }));
-        } else {
-          document.dispatchEvent(new CustomEvent('dooz:react', {
-            detail: { msgId, emoji: btn.dataset.emoji }
-          }));
-        }
-        rxBar.classList.add('hidden');
-      });
-
-      ['reply', 'copy', 'forward', 'salon', 'delete'].forEach(action => {
-        document.getElementById(`sel-${action}`)?.addEventListener('click', () => {
-          document.dispatchEvent(new CustomEvent(`dooz:action-${action}`, {
-            detail: { ids: Array.from(selectedIds) }
-          }));
-          selectedIds.clear();
-          syncSelectionUI();
+      rxBar.querySelectorAll(".rx-btn[data-emoji]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!activeReactionMsgId) return;
+          await setReaction(activeReactionMsgId, btn.dataset.emoji);
+          hideReactionBar();
         });
+      });
+
+      document.getElementById("rx-plus")?.addEventListener("click", () => {
+        if (!activeReactionMsgId) return;
+        reactingMsgId = activeReactionMsgId;
+        hideReactionBar();
+        renderEmojiDrawer();
+        emojiDrawer.classList.add("open");
+      });
+
+      document.addEventListener("dooz:react", async (e) => {
+        const { msgId, emoji } = e.detail || {};
+        if (msgId && emoji) await setReaction(msgId, emoji);
+      });
+
+      document.getElementById("sel-close")?.addEventListener("click", () => {
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+      });
+
+      document.getElementById("sel-copy")?.addEventListener("click", () => {
+        const texts = currentMessages
+          .filter(m => selectedIds.has(m.id))
+          .map(m => m.text || "")
+          .filter(Boolean);
+        if (texts.length) navigator.clipboard?.writeText(texts.join("\n")).catch(() => {});
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+      });
+
+      document.getElementById("sel-reply")?.addEventListener("click", () => {
+        const firstId = [...selectedIds][0];
+        const m = currentMessages.find(x => x.id === firstId);
+        if (m) {
+          const quote = (m.text || m.fileName || "Message").slice(0, 60);
+          msgInput.value = `↩ "${quote}" — ` + msgInput.value;
+          autoResizeComposer();
+          syncComposerButton();
+          msgInput.focus();
+        }
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+      });
+
+      document.getElementById("sel-forward")?.addEventListener("click", () => {
+        const firstId = [...selectedIds][0];
+        const m = currentMessages.find(x => x.id === firstId);
+        if (!m) return;
+        forwardingMsg = m;
+        const rows = allChats.filter(c => c.id !== activeChatId).map(c => {
+          const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || "";
+          const label = c.isGroup ? (c.groupName || "Groupe") : getUserInfo(other).name;
+          return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(label)}</button>`;
+        }).join("");
+        document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`;
+        forwardModal.classList.add("open");
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+      });
+
+      document.getElementById("sel-salon")?.addEventListener("click", async () => {
+        const msgs = currentMessages.filter(m => selectedIds.has(m.id));
+        if (!msgs.length) return;
+        const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+        const text = msgs.map(m => m.text || "").filter(Boolean).join("\n");
+        const firstImg = msgs.find(m => m.type === "image" && m.mediaData)?.mediaData || "";
+        const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link: "", imageUrl: firstImg, likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() };
+        try { await addDoc(collection(db, "dooz_salon_posts"), postData); }
+        catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+        alert("Publié dans le Salon.");
+      });
+
+      document.getElementById("sel-delete")?.addEventListener("click", async () => {
+        if (!activeChatId || !selectedIds.size) return;
+        if (!confirm(`Supprimer ${selectedIds.size} message(s) ?`)) return;
+        const ids = [...selectedIds];
+        for (const id of ids) {
+          const m = currentMessages.find(x => x.id === id);
+          if (m && canonicalPhone(m.sender) === currentPhoneKey) {
+            try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", id)); } catch (_) {}
+          }
+        }
+        selectedIds.clear();
+        updateSelectionUI();
+        hideReactionBar();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#dooz-reaction-bar, .msg-bubble, [data-msg-id]")) hideReactionBar();
       });
     })();
 
-    /* ---------- CONNEXION DES ÉVÉNEMENTS DE SÉLECTION & RÉACTIONS ---------- */
-    document.addEventListener("dooz:open-emoji-picker", (e) => {
-      reactingMsgId = e.detail?.msgId || null;
-      emojiDrawer.classList.add("open");
-      renderEmojiDrawer();
-    });
-
-    document.addEventListener("dooz:react", async (e) => {
-      const { msgId, emoji } = e.detail || {};
-      if (!msgId || !emoji || !activeChatId || !currentPhoneKey) return;
-      try {
-        await updateDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), {
-          [`reactions.${currentPhoneKey}`]: emoji
-        });
-      } catch (_) {}
-    });
-
-    document.addEventListener("dooz:action-reply", (e) => {
-      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
-      if (!m) return;
-      const snippet = (m.text || (m.type === "image" ? "Photo" : "Message")).slice(0, 60);
-      msgInput.value = `> ${snippet}\n` + msgInput.value;
-      msgInput.focus();
-      autoResizeComposer();
-      syncComposerButton();
-    });
-
-    document.addEventListener("dooz:action-copy", (e) => {
-      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
-      if (m?.text) navigator.clipboard?.writeText(m.text);
-    });
-
-    document.addEventListener("dooz:action-forward", (e) => {
-      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
-      if (!m) return;
-      activeMenuMsg = m;
-      document.getElementById("ddForwardChat").click();
-    });
-
-    document.addEventListener("dooz:action-salon", (e) => {
-      const m = currentMessages.find(x => x.id === e.detail?.ids?.[0]);
-      if (!m) return;
-      activeMenuMsg = m;
-      document.getElementById("ddForwardSalon").click();
-    });
-
-    document.addEventListener("dooz:action-delete", async (e) => {
-      const id = e.detail?.ids?.[0];
-      const m = currentMessages.find(x => x.id === id);
-      if (!m || !activeChatId) return;
-      if (canonicalPhone(m.sender) !== currentPhoneKey) {
-        alert("Vous pouvez uniquement supprimer vos propres messages.");
-        return;
-      }
-      if (!confirm("Supprimer ce message ?")) return;
-      try {
-        await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", m.id));
-      } catch (_) {}
-    });
-
-    const TITLES = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine" };
+    /* ---------- NAVIGATION ---------- */
+    const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine Vandooz" };
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
-        if (tab === "profile" && !keepVisitorProfile) viewingProfilePhone = "";
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
-        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active")); document.getElementById("tab-" + tab).classList.add("active");
-        document.getElementById("headerTitle").textContent = TITLES[tab]; document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none"; document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
-        if (tab === "profile") renderProfilePage();
-        if (tab === "salon") { renderSalonStories(); renderSalonFeed(); }
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("tab-" + tab).classList.add("active");
+        document.getElementById("headerTitle").textContent = titles[tab];
+        document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none";
+        document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
         if (tab === "vitrine") loadVandoozVitrine();
+        if (tab === "salon") { renderSalonStories(); renderSalonFeed(); }
+        if (tab === "profile") { if (!keepVisitorProfile) viewingProfilePhone = ""; renderProfilePage(); }
+        if (tab === "calls") renderCallsList();
       };
     });
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    updateSalonLockUI();
   </script>
 </body>
 </html>
