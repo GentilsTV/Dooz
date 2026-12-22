@@ -109,6 +109,30 @@
     .cp-group-footer { display: none; padding: 12px 16px calc(14px + var(--safe-b)); background: var(--surface); border-top: 1px solid var(--border); gap: 8px; align-items: center; }
     .cp-group-footer.open { display: flex; }
 
+    /* Écran plein écran Transférer à… (style WhatsApp) */
+    #forwardScreen { position: fixed; inset: 0; background: #0b141a; z-index: 150; display: none; flex-direction: column; }
+    #forwardScreen.open { display: flex; }
+    .fwd-header { padding: calc(var(--safe-t) + 10px) 12px 10px; display: flex; align-items: center; gap: 10px; background: #0b141a; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .fwd-title { flex: 1; font-size: 19px; font-weight: 500; color: #e9edef; }
+    .fwd-search-wrap { display: none; padding: 8px 14px; background: #0b141a; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .fwd-search-wrap.open { display: block; }
+    .fwd-body { flex: 1; overflow-y: auto; padding-bottom: calc(92px + var(--safe-b)); }
+    .fwd-special-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; }
+    .fwd-special-row:active { background: rgba(255,255,255,.05); }
+    .fwd-special-icon { width: 46px; height: 46px; border-radius: 50%; background: #1f2c34; color: #e9edef; display: grid; place-items: center; flex-shrink: 0; position: relative; }
+    .fwd-section-title { padding: 14px 16px 6px; font-size: 13px; font-weight: 500; color: #8696a0; }
+    .fwd-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; cursor: pointer; }
+    .fwd-row:active { background: rgba(255,255,255,.05); }
+    .fwd-info { flex: 1; min-width: 0; }
+    .fwd-name { font-size: 16px; font-weight: 400; color: #e9edef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fwd-sub { font-size: 13px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fwd-radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #8696a0; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 700; color: #04130d; }
+    .fwd-row.selected .fwd-radio, .fwd-special-row.selected .fwd-radio { background: var(--green); border-color: var(--green); }
+    .fwd-bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(12px + var(--safe-b)); background: #111b21; border-top: 1px solid rgba(255,255,255,.08); }
+    .fwd-bottom-bar.open { display: flex; }
+    .fwd-chips { flex: 1; font-size: 13.5px; color: #e9edef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fwd-send-btn { width: 50px; height: 50px; border-radius: 50%; border: none; background: var(--green); color: #04130d; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+
     /* Salon */
     .salon-top-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
     .salon-top-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden; cursor: pointer; }
@@ -144,7 +168,6 @@
     .status-pill.online { color: var(--green-badge); }
     .status-pill.offline { color: var(--muted); }
     .salon-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
-    .msg-text { white-space: pre-wrap; word-break: break-word; }
     .expandable-text-wrap { display: block; }
     .toggle-more-btn { background: none; border: none; color: var(--green-badge); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 0 0; display: inline-block; }
     .toggle-more-btn:active { opacity: 0.75; }
@@ -153,13 +176,8 @@
 
     /* Bas de poste style Facebook */
     .salon-actions, .profile-post-foot-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 2px 2px;
-      margin-top: 4px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 2px 2px; margin-top: 4px; border-top: 1px solid var(--border); gap: 8px;
     }
     .post-actions-left { display: flex; align-items: center; gap: 18px; }
     .salon-act-btn {
@@ -298,16 +316,51 @@
     .msg-row { display: flex; align-items: flex-start; gap: 6px; position: relative; }
     .msg-row.me { justify-content: flex-end; }
     .msg-row.other { justify-content: flex-start; }
-    .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-break: break-word; position: relative; white-space: pre-wrap; user-select: none; -webkit-user-select: none; }
+
+    /* Taille de police messages, images et vidéos style WhatsApp */
+    .msg {
+      max-width: 82%;
+      padding: 7px 10px 6px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.38;
+      word-break: break-word;
+      position: relative;
+      white-space: pre-wrap;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .msg.me { background: var(--bubble-me); border-bottom-right-radius: 4px; }
     .msg.other { background: var(--bubble-other); border-bottom-left-radius: 4px; }
-    .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .msg-rx-chip { background: rgba(255,255,255,.12); border-radius: 999px; padding: 1px 6px; font-size: 12px; line-height: 1.3; }
-    .msg-img { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; object-fit: cover; cursor: zoom-in; }
-    .msg-video { max-width: 240px; max-height: 260px; border-radius: 10px; display: block; margin-bottom: 4px; background: #000; }
+    .msg-text { font-size: 14.5px; line-height: 1.38; white-space: pre-wrap; word-break: break-word; }
+
+    /* Réactions émojis persistantes sous le message */
+    .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .msg-rx-chip {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.08);
+      color: #eef1f3;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 600;
+    }
+    .msg-rx-chip.mine {
+      background: rgba(16,185,129,.26);
+      border-color: rgba(52,211,153,.65);
+      color: #d1fae5;
+    }
+
+    .msg-img, .msg-video { width: 240px; max-width: 100%; max-height: 280px; border-radius: 8px; display: block; margin-bottom: 4px; object-fit: cover; cursor: zoom-in; }
+    .msg-video { background: #000; cursor: pointer; }
     .msg-audio { width: 220px; height: 36px; display: block; margin-bottom: 2px; }
     .msg-file { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.22); color: var(--text); text-decoration: none; font-size: 13px; margin-bottom: 4px; }
-    .msg-time { display: block; font-size: 10px; color: rgba(255,255,255,.55); text-align: right; margin-top: 3px; }
+    .msg-time { display: block; font-size: 11px; color: rgba(255,255,255,.62); text-align: right; margin-top: 2px; line-height: 1; }
     .msg-menu-wrap { position: relative; }
     .msg-menu-btn { background: none; border: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
     .msg-dropdown { display: none; position: fixed; z-index: 95; min-width: 195px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: 0 12px 28px rgba(0,0,0,.55); }
@@ -315,18 +368,25 @@
     .msg-dd-item { width: 100%; background: none; border: none; color: var(--text); text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .msg-dd-item.danger { color: #f87171; }
 
-    /* Mode sélection & barre de réactions */
+    /* Mode sélection & barre de réactions style WhatsApp */
     .hidden { display: none !important; }
 
     .dooz-selection-bar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 900;
-      display: flex; align-items: center; gap: 12px;
-      padding: calc(var(--safe-t) + 10px) 14px 10px; background: #1f2c34; color: #fff;
+      display: flex; align-items: center; gap: 14px;
+      padding: calc(var(--safe-t) + 10px) 10px 10px 8px;
+      background: #0b141a;
+      color: #e9edef;
+      border-bottom: 1px solid rgba(255,255,255,.06);
     }
-    .dooz-sel-actions { margin-left: auto; display: flex; gap: 10px; }
+    .dooz-selection-bar #sel-count { font-size: 18px; font-weight: 500; min-width: 16px; }
+    .dooz-sel-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
     .dooz-sel-actions button, .dooz-selection-bar > button {
-      background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer;
+      background: none; border: 0; color: #e9edef; width: 40px; height: 40px;
+      border-radius: 50%; display: grid; place-items: center; cursor: pointer;
     }
+    .dooz-sel-actions button:active, .dooz-selection-bar > button:active { background: rgba(255,255,255,.1); }
+    .dooz-sel-actions svg, .dooz-selection-bar > button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .msg-bubble.selected {
       outline: 2px solid rgba(0, 168, 132, 0.85);
@@ -345,22 +405,34 @@
     }
     .dooz-reaction-bar .rx-more { background: #374045; color: #fff; font-size: 18px; }
 
+    /* Carte de réponse au-dessus de la saisie (style WhatsApp) */
+    .reply-preview-bar {
+      display: none; margin: 0 8px 4px; padding: 8px 10px 8px 12px;
+      border-radius: 12px; background: #1f262c; border-left: 4px solid var(--green);
+      position: relative; align-items: flex-start; gap: 8px;
+    }
+    .reply-preview-bar.open { display: flex; }
+    .reply-preview-body { flex: 1; min-width: 0; }
+    .reply-preview-author { font-size: 13px; font-weight: 600; color: var(--green-badge); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reply-preview-text { font-size: 13.5px; color: #cfd6da; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+    .reply-preview-close { background: none; border: none; color: #aebac1; font-size: 18px; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; }
+
+    /* Citation affichée dans une bulle de message envoyée */
+    .msg-quote {
+      background: rgba(0,0,0,.22); border-left: 3px solid var(--green-badge);
+      border-radius: 6px; padding: 5px 8px; margin-bottom: 5px;
+      font-size: 12.5px; line-height: 1.3;
+    }
+    .msg-quote-author { font-weight: 600; color: var(--green-badge); margin-bottom: 1px; }
+    .msg-quote-text { color: rgba(255,255,255,.78); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+
     /* Barre de saisie style WhatsApp sombre */
     .chat-input-bar { padding: 8px 8px calc(8px + var(--safe-b)); background: var(--bg); display: flex; gap: 8px; align-items: flex-end; }
     .composer-pill { flex: 1; background: #1f262c; border: none; border-radius: 26px; padding: 5px 8px 5px 6px; display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 48px; }
     .composer-pill textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: #eef1f3;
-      font-size: 16px;
-      line-height: 1.35;
-      outline: none;
-      min-width: 0;
-      padding: 9px 6px;
-      resize: none;
-      max-height: 120px;
-      overflow-y: auto;
+      flex: 1; background: transparent; border: none; color: #eef1f3;
+      font-size: 16px; line-height: 1.35; outline: none; min-width: 0;
+      padding: 9px 6px; resize: none; max-height: 120px; overflow-y: auto;
     }
     .composer-pill textarea::placeholder { color: #8696a0; }
     .pill-icon-btn { background: none; border: none; color: #8696a0; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: color .15s, background .15s; }
@@ -381,7 +453,7 @@
     .voice-trash { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(239,68,68,.18); color: #f87171; display: grid; place-items: center; cursor: pointer; }
     .voice-mid-btn { flex: 1; height: 42px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
     .voice-send { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--green); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; }
-    .emoji-drawer { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px calc(12px + var(--safe-b)); max-height: 250px; overflow-y: auto; }
+    .emoji-drawer { display: none; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px calc(12px + var(--safe-b)); max-height: 250px; overflow-y: auto; z-index: 960; position: relative; }
     .emoji-drawer.open { display: block; }
     .emoji-label { font-size: 12px; color: var(--muted); margin: 6px 0; }
     .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
@@ -418,7 +490,6 @@
     .sheet-backdrop.open { display: flex; }
     .sheet-card { width: 100%; max-width: 520px; background: var(--surface-2); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 12px 18px calc(22px + var(--safe-b)); border-top: 1px solid var(--border); }
     .sheet-handle { width: 44px; height: 4px; border-radius: 99px; background: #4b5563; margin: 0 auto 14px; }
-    .sheet-title { font-size: 14px; font-weight: 600; color: var(--green-badge); margin-bottom: 10px; }
     .sheet-choice { width: 100%; background: transparent; border: none; color: var(--text); display: flex; align-items: center; gap: 14px; padding: 14px 8px; border-radius: 12px; font-size: 16px; cursor: pointer; text-align: left; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 120; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
@@ -426,7 +497,6 @@
     .modal-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .media-caption-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: var(--bg); }
-    .forward-target { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; text-align: left; font-size: 14px; cursor: pointer; }
 
     /* Appel plein écran + sonnerie */
     #callModal { padding: 0; background: #090c0f; z-index: 140; }
@@ -597,6 +667,53 @@
     </nav>
   </div>
 
+  <!-- Écran plein écran : Transférer à… (style WhatsApp) -->
+  <div id="forwardScreen">
+    <div class="fwd-header">
+      <button class="icon-btn" id="closeForwardScreenBtn" type="button" title="Retour">
+        <svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="fwd-title">Transférer à…</div>
+      <button class="icon-btn" id="fwdSearchToggleBtn" type="button" title="Rechercher">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </div>
+    <div class="fwd-search-wrap" id="fwdSearchWrap">
+      <div class="search-box">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="fwdSearchInput" type="text" placeholder="Rechercher un contact ou un groupe…" />
+      </div>
+    </div>
+    <div class="fwd-body" id="fwdBody">
+      <div class="fwd-special-row" data-fwd-special="status">
+        <div class="fwd-special-icon">◎</div>
+        <div class="fwd-info">
+          <div class="fwd-name">Mon statut</div>
+          <div class="fwd-sub">Mes contacts • Story 48h</div>
+        </div>
+        <div class="fwd-radio"></div>
+      </div>
+      <div class="fwd-special-row" data-fwd-special="salon">
+        <div class="fwd-special-icon">📢</div>
+        <div class="fwd-info">
+          <div class="fwd-name">Salon Dooz</div>
+          <div class="fwd-sub">Fil public de la communauté</div>
+        </div>
+        <div class="fwd-radio"></div>
+      </div>
+      <div class="fwd-section-title">Contacts fréquents</div>
+      <div id="fwdFrequentList"></div>
+      <div class="fwd-section-title">Discussions récentes</div>
+      <div id="fwdRecentList"></div>
+    </div>
+    <div class="fwd-bottom-bar" id="fwdBottomBar">
+      <div class="fwd-chips" id="fwdSelectedLabel">0 sélectionné</div>
+      <button type="button" class="fwd-send-btn" id="fwdConfirmSendBtn" title="Transférer">
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>
+      </button>
+    </div>
+  </div>
+
   <!-- Écran plein écran : Contacts / Nouveau groupe -->
   <div id="contactPickerScreen">
     <div class="cp-header">
@@ -727,22 +844,34 @@
   </div>
 
   <div id="msgDropdown" class="msg-dropdown">
-    <button class="msg-dd-item" id="ddForwardChat" type="button">Transférer vers une discussion</button>
+    <button class="msg-dd-item" id="ddForwardChat" type="button">Transférer…</button>
     <button class="msg-dd-item" id="ddForwardSalon" type="button">Publier dans le Salon</button>
     <button class="msg-dd-item" id="ddCopyMsg" type="button">Copier le texte</button>
     <button class="msg-dd-item danger" id="ddDeleteMsg" type="button">Supprimer</button>
   </div>
 
-  <!-- Barre d'actions en haut (mode sélection) -->
+  <!-- Barre d'actions en haut style WhatsApp -->
   <div id="dooz-selection-bar" class="dooz-selection-bar hidden">
-    <button type="button" id="sel-close" aria-label="Annuler">←</button>
+    <button type="button" id="sel-close" aria-label="Annuler">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
     <span id="sel-count">1</span>
     <div class="dooz-sel-actions">
-      <button type="button" id="sel-reply" title="Répondre">↩</button>
-      <button type="button" id="sel-copy" title="Copier">📋</button>
-      <button type="button" id="sel-forward" title="Transférer">↪</button>
-      <button type="button" id="sel-salon" title="Publier dans le Salon">📣</button>
-      <button type="button" id="sel-delete" title="Supprimer">🗑</button>
+      <button type="button" id="sel-reply" title="Répondre">
+        <svg viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button type="button" id="sel-delete" title="Supprimer">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>
+      <button type="button" id="sel-copy" title="Copier">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button type="button" id="sel-forward" title="Transférer">
+        <svg viewBox="0 0 24 24"><path d="M13 17l5-5-5-5"/><path d="M18 17l4-5-4-5"/><path d="M3 18v-2a4 4 0 0 1 4-4h11"/></svg>
+      </button>
+      <button type="button" id="sel-salon" title="Publier dans le Salon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+      </button>
     </div>
   </div>
 
@@ -805,6 +934,16 @@
         <button class="voice-send" id="voiceSendBtn" type="button" title="Envoyer le vocal">➤</button>
       </div>
     </div>
+
+    <!-- Aperçu du message visé (Répondre) -->
+    <div id="replyPreviewBar" class="reply-preview-bar">
+      <div class="reply-preview-body">
+        <div id="replyPreviewAuthor" class="reply-preview-author"></div>
+        <div id="replyPreviewText" class="reply-preview-text"></div>
+      </div>
+      <button type="button" id="replyPreviewClose" class="reply-preview-close" title="Annuler la réponse">✕</button>
+    </div>
+
     <div id="chatInputBar" class="chat-input-bar">
       <div class="composer-pill">
         <button class="pill-icon-btn" id="emojiBtn" type="button" title="Emojis">
@@ -846,8 +985,6 @@
       <div class="modal-actions"><button class="btn-secondary" id="cancelCaptionBtn" style="margin-top:0;">Annuler</button><button class="btn-primary" id="sendCaptionBtn" style="margin-top:0;">Envoyer</button></div>
     </div>
   </div>
-
-  <div id="forwardModal" class="modal-backdrop"><div class="modal-card"><h3>Transférer vers une discussion</h3><div id="forwardTargets"></div><button class="btn-secondary" id="closeForwardBtn">Fermer</button></div></div>
 
   <div id="callTypeSheet" class="sheet-backdrop">
     <div class="sheet-card">
@@ -972,7 +1109,7 @@
     let mediaRecorder = null, audioChunks = [], voiceTimerInterval = null, voiceSeconds = 0, pendingVoiceDataUrl = "";
     let camStream = null, camFacing = "environment", camFlashOn = false, camMode = "photo";
     let camRecorder = null, camChunks = [], camRecTimer = null, camRecSec = 0;
-    let pendingImagePayload = null, activeMenuMsg = null, forwardingMsg = null, reactingMsgId = null;
+    let pendingImagePayload = null, activeMenuMsg = null, forwardingMsgs = [], reactingMsgId = null, replyingToMsg = null, emojiPickerForReaction = false;
 
     /* ---------- VISIONNEUSE IMAGE ---------- */
     const imageLightbox = document.getElementById("imageLightbox"), lightboxImg = document.getElementById("lightboxImg"), lightboxCaption = document.getElementById("lightboxCaption");
@@ -1147,14 +1284,8 @@
       const lines = normalized.split("\n");
       let truncated = false;
       let preview = normalized;
-      if (lines.length > maxLines) {
-        preview = lines.slice(0, maxLines).join("\n");
-        truncated = true;
-      }
-      if (preview.length > maxChars) {
-        preview = preview.slice(0, maxChars);
-        truncated = true;
-      }
+      if (lines.length > maxLines) { preview = lines.slice(0, maxLines).join("\n"); truncated = true; }
+      if (preview.length > maxChars) { preview = preview.slice(0, maxChars); truncated = true; }
       return { preview, full: normalized, truncated };
     }
 
@@ -1162,9 +1293,7 @@
       const full = String(rawText || "");
       if (!full) return "";
       const { preview, truncated } = getTruncatedText(full);
-      if (!truncated) {
-        return `<div class="${textClass}">${escapeHtml(full)}</div>`;
-      }
+      if (!truncated) return `<div class="${textClass}">${escapeHtml(full)}</div>`;
       expandableTextStore.set(key, { preview, full });
       const isExpanded = expandedTextIds.has(key);
       const shown = isExpanded ? full : preview + "…";
@@ -1176,15 +1305,8 @@
       if (!entry || !btn) return;
       const body = btn.parentElement?.querySelector("[data-text-body]");
       if (!body) return;
-      if (expandedTextIds.has(key)) {
-        expandedTextIds.delete(key);
-        body.textContent = entry.preview + "…";
-        btn.textContent = "Voir tout";
-      } else {
-        expandedTextIds.add(key);
-        body.textContent = entry.full;
-        btn.textContent = "Réduire";
-      }
+      if (expandedTextIds.has(key)) { expandedTextIds.delete(key); body.textContent = entry.preview + "…"; btn.textContent = "Voir tout"; }
+      else { expandedTextIds.add(key); body.textContent = entry.full; btn.textContent = "Réduire"; }
     };
 
     function formatShortCount(n) {
@@ -1221,10 +1343,7 @@
       if (!canon) return "";
       const u = getUserInfo(canon);
       const candidates = [u.shopUrl, u.link].filter(Boolean);
-      for (const raw of candidates) {
-        const clean = String(raw).trim();
-        if (/^https?:\/\/(www\.)?vandooz\.online/i.test(clean)) return clean;
-      }
+      for (const raw of candidates) { const clean = String(raw).trim(); if (/^https?:\/\/(www\.)?vandooz\.online/i.test(clean)) return clean; }
       const cached = loadVitrineCache();
       const item = cached.find(p => canonicalPhone(p.sellerPhone || p.telephone || p.phone || "") === canon);
       if (item) {
@@ -1276,18 +1395,7 @@
 
     /* ---------- PROFIL PAGE ---------- */
     const profileModal = document.getElementById("profileModal"), profilePhotoFile = document.getElementById("profilePhotoFile"), profileCoverFile = document.getElementById("profileCoverFile");
-    window.openUserProfile = (phoneKey) => {
-      const canon = canonicalPhone(phoneKey);
-      if (!canon) return;
-      document.getElementById("chatScreen").style.display = "none";
-      viewingProfilePhone = canon === currentPhoneKey ? "" : canon;
-      activeProfileFilter = "all";
-      document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all"));
-      keepVisitorProfile = Boolean(viewingProfilePhone);
-      document.querySelector('.nav-btn[data-tab="profile"]')?.click();
-      keepVisitorProfile = false;
-      renderProfilePage();
-    };
+    window.openUserProfile = (phoneKey) => { const canon = canonicalPhone(phoneKey); if (!canon) return; document.getElementById("chatScreen").style.display = "none"; viewingProfilePhone = canon === currentPhoneKey ? "" : canon; activeProfileFilter = "all"; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.pfilter === "all")); keepVisitorProfile = Boolean(viewingProfilePhone); document.querySelector('.nav-btn[data-tab="profile"]')?.click(); keepVisitorProfile = false; renderProfilePage(); };
     document.getElementById("backToMyProfileBtn").onclick = () => { viewingProfilePhone = ""; activeProfileFilter = "all"; renderProfilePage(); };
     document.getElementById("visitorFollowBtn").onclick = async () => { if (viewingProfilePhone) { await window.toggleFollow(viewingProfilePhone); renderProfilePage(); } };
     document.getElementById("visitorMessageBtn").onclick = () => { if (viewingProfilePhone) window.startChatWith(viewingProfilePhone); };
@@ -1305,15 +1413,7 @@
     document.getElementById("profileAddStoryBtn").onclick = () => { statusComposerMode = true; openStoryCreator(); };
     document.querySelectorAll(".profile-filter-btn").forEach(btn => { btn.onclick = () => { activeProfileFilter = btn.dataset.pfilter; document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === btn)); renderProfilePage(); }; });
 
-    window.toggleSavePost = (postId) => {
-      const saved = getSet(SAVED_POSTS_KEY);
-      if (saved.has(postId)) saved.delete(postId);
-      else saved.add(postId);
-      saveSet(SAVED_POSTS_KEY, saved);
-      renderSalonFeed();
-      renderProfilePage();
-    };
-
+    window.toggleSavePost = (postId) => { const saved = getSet(SAVED_POSTS_KEY); if (saved.has(postId)) saved.delete(postId); else saved.add(postId); saveSet(SAVED_POSTS_KEY, saved); renderSalonFeed(); renderProfilePage(); };
     window.sharePost = async (postId) => { const p = salonPosts.find(x => x.id === postId); if (!p) return; p.sharesCount = (Number(p.sharesCount) || 0) + 1; renderSalonFeed(); renderProfilePage(); const shareText = `${getProfileName(p.authorName, p.authorPhone)} : ${p.text || p.link || ""}`.trim(); if (navigator.share) navigator.share({ title: "Dooz", text: shareText, url: p.link || undefined }).catch(() => {}); else navigator.clipboard?.writeText(shareText).catch(() => {}); if (!useSalonLocalFallback && !String(postId).startsWith("local_")) { try { await updateDoc(doc(db, "dooz_salon_posts", postId), { sharesCount: p.sharesCount }); } catch (_) {} } else saveSalonLocal(); };
     function renderPostCardHtml(p, compactProfile = false) {
       const likes = Array.isArray(p.likes) ? p.likes : [];
@@ -1412,111 +1512,41 @@
       if (!cleanText && !media.length) return;
       const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
       const existing = allStatuses.find(s => canonicalPhone(s.authorPhone) === currentPhoneKey && isStatusWithin48h(s));
-
       if (existing) {
-        const prevMedia = getStatusMedia(existing);
-        const mergedMedia = [...prevMedia, ...media];
-        const mergedImages = mergedMedia.filter(m => m.type !== "video").map(m => m.src);
-        const updatedFields = {
-          authorName: getProfileName(myProfile.displayName, currentPhoneKey),
-          authorPhoto: myProfile.photoUrl || existing.authorPhoto || "",
-          text: cleanText || existing.text || "",
-          media: mergedMedia,
-          images: mergedImages,
-          imageUrl: mergedMedia[0]?.src || "",
-          time,
-          updatedAt: Date.now()
-        };
-        if (useStatusLocalFallback || String(existing.id).startsWith("st_")) {
-          Object.assign(existing, updatedFields);
-          saveStatusLocal();
-          renderSalonStories();
-          renderProfilePage();
-          return;
-        }
-        try {
-          await updateDoc(doc(db, "dooz_statuses", existing.id), updatedFields);
-          return;
-        } catch (_) {
-          Object.assign(existing, updatedFields);
-          useStatusLocalFallback = true;
-          saveStatusLocal();
-          renderSalonStories();
-          renderProfilePage();
-          return;
-        }
+        const prevMedia = getStatusMedia(existing), mergedMedia = [...prevMedia, ...media], mergedImages = mergedMedia.filter(m => m.type !== "video").map(m => m.src);
+        const updatedFields = { authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || existing.authorPhoto || "", text: cleanText || existing.text || "", media: mergedMedia, images: mergedImages, imageUrl: mergedMedia[0]?.src || "", time, updatedAt: Date.now() };
+        if (useStatusLocalFallback || String(existing.id).startsWith("st_")) { Object.assign(existing, updatedFields); saveStatusLocal(); renderSalonStories(); renderProfilePage(); return; }
+        try { await updateDoc(doc(db, "dooz_statuses", existing.id), updatedFields); return; } catch (_) { Object.assign(existing, updatedFields); useStatusLocalFallback = true; saveStatusLocal(); renderSalonStories(); renderProfilePage(); return; }
       }
-
       const payload = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: cleanText, media, images: media.filter(m => m.type !== "video").map(m => m.src), imageUrl: media[0]?.src || "", time, createdAt: serverTimestamp() };
-      try { await addDoc(collection(db, "dooz_statuses"), payload); }
-      catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload, createdAt: Date.now() }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
+      try { await addDoc(collection(db, "dooz_statuses"), payload); } catch (_) { useStatusLocalFallback = true; allStatuses.unshift({ id: "st_" + Date.now(), ...payload, createdAt: Date.now() }); saveStatusLocal(); renderSalonStories(); renderProfilePage(); }
     }
 
     document.getElementById("publishStatusBtn").onclick = async () => { const text = document.getElementById("statusCaptionInput").value.trim(); if (!text && !pendingStatusItems.length) return; await publishStatus({ text, media: [...pendingStatusItems] }); statusComposerMode = false; pendingStatusItems = []; statusComposerModal.classList.remove("open"); };
     const statusViewer = document.getElementById("statusViewer");
     function clearStoryTimers() { if (svAutoTimer) { clearTimeout(svAutoTimer); svAutoTimer = null; } if (svProgressRAF) { cancelAnimationFrame(svProgressRAF); svProgressRAF = null; } }
     function renderStoryProgressBars(total, currentIdx, durationMs) {
-      const bar = document.getElementById("svProgressBar");
-      if (!bar) return;
+      const bar = document.getElementById("svProgressBar"); if (!bar) return;
       const count = Math.max(1, total);
       bar.innerHTML = Array.from({ length: count }, (_, i) => `<div class="sv-progress-seg ${i < currentIdx ? "done" : ""}"><div class="sv-progress-fill" id="svFill-${i}"></div></div>`).join("");
-      const activeFill = document.getElementById(`svFill-${currentIdx}`);
-      if (!activeFill) return;
+      const activeFill = document.getElementById(`svFill-${currentIdx}`); if (!activeFill) return;
       const start = performance.now();
-      const tick = (now) => {
-        if (!viewingStatus) return;
-        const pct = Math.min(100, ((now - start) / durationMs) * 100);
-        activeFill.style.width = pct + "%";
-        if (pct < 100) svProgressRAF = requestAnimationFrame(tick);
-      };
+      const tick = (now) => { if (!viewingStatus) return; const pct = Math.min(100, ((now - start) / durationMs) * 100); activeFill.style.width = pct + "%"; if (pct < 100) svProgressRAF = requestAnimationFrame(tick); };
       svProgressRAF = requestAnimationFrame(tick);
     }
-    function advanceOrCloseStory() {
-      if (!viewingStatus) return;
-      const media = getStatusMedia(viewingStatus);
-      if (media.length && svIndex < media.length - 1) {
-        svIndex += 1;
-        renderViewerSlide();
-      } else {
-        closeStatusViewer();
-      }
-    }
-    function closeStatusViewer() {
-      clearStoryTimers();
-      viewingStatus = null;
-      statusViewer.classList.remove("open");
-    }
+    function advanceOrCloseStory() { if (!viewingStatus) return; const media = getStatusMedia(viewingStatus); if (media.length && svIndex < media.length - 1) { svIndex += 1; renderViewerSlide(); } else closeStatusViewer(); }
+    function closeStatusViewer() { clearStoryTimers(); viewingStatus = null; statusViewer.classList.remove("open"); }
     function renderViewerSlide() {
-      clearStoryTimers();
-      if (!viewingStatus) return;
-      const media = getStatusMedia(viewingStatus);
+      clearStoryTimers(); if (!viewingStatus) return; const media = getStatusMedia(viewingStatus);
       if (media.length) {
-        svIndex = Math.max(0, Math.min(svIndex, media.length - 1));
-        const cur = media[svIndex];
+        svIndex = Math.max(0, Math.min(svIndex, media.length - 1)); const cur = media[svIndex];
         const nav = media.length > 1 ? `<div class="sv-nav"><button type="button" onclick="window.stepStatusSlide(-1)">◀</button><span style="align-self:center;font-size:13px;">${svIndex + 1} / ${media.length}</span><button type="button" onclick="window.stepStatusSlide(1)">▶</button></div>` : "";
         document.getElementById("svBody").innerHTML = `<div style="width:100%;">${cur.type === "video" ? `<video id="svActiveVideo" class="sv-video" controls autoplay playsinline src="${cur.src}"></video>` : `<img class="sv-img" src="${cur.src}" alt="Story" />`}${nav}</div>`;
         document.getElementById("svCaption").textContent = viewingStatus.text || "";
-        if (cur.type === "video") {
-          const vid = document.getElementById("svActiveVideo");
-          renderStoryProgressBars(media.length, svIndex, 15000);
-          if (vid) {
-            vid.onloadedmetadata = () => {
-              const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration * 1000 : 15000;
-              clearStoryTimers();
-              renderStoryProgressBars(media.length, svIndex, dur);
-            };
-            vid.onended = advanceOrCloseStory;
-          }
-          svAutoTimer = setTimeout(advanceOrCloseStory, 16000);
-        } else {
-          renderStoryProgressBars(media.length, svIndex, 5000);
-          svAutoTimer = setTimeout(advanceOrCloseStory, 5000);
-        }
+        if (cur.type === "video") { const vid = document.getElementById("svActiveVideo"); renderStoryProgressBars(media.length, svIndex, 15000); if (vid) { vid.onloadedmetadata = () => { const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration * 1000 : 15000; clearStoryTimers(); renderStoryProgressBars(media.length, svIndex, dur); }; vid.onended = advanceOrCloseStory; } svAutoTimer = setTimeout(advanceOrCloseStory, 16000); }
+        else { renderStoryProgressBars(media.length, svIndex, 5000); svAutoTimer = setTimeout(advanceOrCloseStory, 5000); }
       } else {
-        document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`;
-        document.getElementById("svCaption").textContent = "";
-        renderStoryProgressBars(1, 0, 5000);
-        svAutoTimer = setTimeout(closeStatusViewer, 5000);
+        document.getElementById("svBody").innerHTML = `<div class="sv-text-box">${escapeHtml(viewingStatus.text || "")}</div>`; document.getElementById("svCaption").textContent = ""; renderStoryProgressBars(1, 0, 5000); svAutoTimer = setTimeout(closeStatusViewer, 5000);
       }
     }
     window.stepStatusSlide = (d) => { svIndex += d; renderViewerSlide(); };
@@ -1561,28 +1591,18 @@
     callTypeSheet.onclick = (e) => { if (e.target === callTypeSheet) callTypeSheet.classList.remove("open"); };
     document.getElementById("sheetAudioBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("audio"); };
     document.getElementById("sheetVideoBtn").onclick = () => { callTypeSheet.classList.remove("open"); startCall("video"); };
-    document.getElementById("sheetDirectCallBtn").onclick = () => {
-      callTypeSheet.classList.remove("open");
-      const target = canonicalPhone(activeOtherPhone);
-      if (!target) return;
-      window.location.href = `tel:+${target}`;
-    };
+    document.getElementById("sheetDirectCallBtn").onclick = () => { callTypeSheet.classList.remove("open"); const target = canonicalPhone(activeOtherPhone); if (!target) return; window.location.href = `tel:+${target}`; };
 
     function renderCallHeader(phoneKey, mode, statusText, isRinging = false) { const canon = canonicalPhone(phoneKey), info = getUserInfo(canon); document.getElementById("callModalTitle").textContent = info.name; document.getElementById("callRoomLabel").textContent = statusText || (mode === "video" ? "Appel vidéo" : "Appel"); const av = document.getElementById("callCenterAvatar"); av.innerHTML = info.photoUrl ? `<img src="${info.photoUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />` : (info.name.replace(/^\+\d+\s*/, "").slice(0, 2).toUpperCase() || "D"); av.classList.toggle("ringing", isRinging); document.getElementById("videoToolsBox").style.display = mode === "video" ? "flex" : "none"; }
     function setupPeerConnection(docId, isCaller) { pc = new RTCPeerConnection(ICE_SERVERS); const remoteVideo = document.getElementById("remoteVideo"), remoteAudio = document.getElementById("remoteAudio"); if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream)); pc.ontrack = (event) => { const stream = event.streams[0] || new MediaStream([event.track]); remoteAudio.srcObject = stream; remoteAudio.play?.().catch(() => {}); if (callMode === "video") { remoteVideo.srcObject = stream; remoteVideo.style.display = "block"; document.getElementById("callCenterAvatar").style.display = "none"; } document.getElementById("callRoomLabel").textContent = "En ligne"; document.getElementById("callPlaceholder").textContent = ""; }; const iceCol = collection(db, "dooz_calls", docId, isCaller ? "callerCandidates" : "calleeCandidates"); pc.onicecandidate = async (event) => { if (event.candidate) { try { await addDoc(iceCol, event.candidate.toJSON()); } catch (_) {} } }; onSnapshot(collection(db, "dooz_calls", docId, isCaller ? "calleeCandidates" : "callerCandidates"), (snap) => { snap.docChanges().forEach(async (change) => { if (change.type === "added") { const cand = new RTCIceCandidate(change.doc.data()); if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(cand); } catch (_) {} } else remoteIceQueue.push(cand); } }); }); }
 
     async function startCall(mode) {
       const target = canonicalPhone(activeOtherPhone); if (!target) return;
-      ensureAudioCtx();
-      callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = [];
+      ensureAudioCtx(); callMode = mode; callIsGroup = false; micMuted = false; camOff = mode !== "video"; remoteIceQueue = [];
       currentCallRoom = "priv_" + makeChatId(currentPhoneKey, target) + "_" + Date.now().toString(36);
       renderCallHeader(target, mode, "Sonnerie en cours…", true);
-      document.getElementById("incomingCallControls").style.display = "none";
-      document.getElementById("activeCallDock").style.display = "flex";
-      document.getElementById("callInviteRow").style.display = "flex";
-      document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid";
-      document.getElementById("callPlaceholder").textContent = "En attente de réponse…";
-      callModal.classList.add("open");
+      document.getElementById("incomingCallControls").style.display = "none"; document.getElementById("activeCallDock").style.display = "flex"; document.getElementById("callInviteRow").style.display = "flex";
+      document.getElementById("callCenterAvatar").style.display = mode === "video" ? "none" : "grid"; document.getElementById("callPlaceholder").textContent = "En attente de réponse…"; callModal.classList.add("open");
       const localVideo = document.getElementById("localVideo");
       try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" ? { facingMode: callFacing } : false }); if (mode === "video") { localVideo.srcObject = localStream; localVideo.style.display = "block"; } else localVideo.style.display = "none"; } catch (_) {}
       const callerName = getProfileName(myProfile.displayName, currentPhoneKey);
@@ -1590,21 +1610,9 @@
       currentCallDocId = callRef.id;
       triggerServerPush({ toPhone: target, title: callerName, body: mode === "video" ? "Appel vidéo Dooz entrant…" : "Appel vocal Dooz entrant…", type: "call", roomId: currentCallRoom });
       setupPeerConnection(currentCallDocId, true);
-      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-      await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
       if (unsubCallDoc) unsubCallDoc();
-      unsubCallDoc = onSnapshot(callRef, async (snap) => {
-        const data = snap.data(); if (!data) return;
-        if (data.answer && pc && !pc.currentRemoteDescription) {
-          stopCallRingtone();
-          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-          while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} }
-          document.getElementById("callRoomLabel").textContent = "En ligne";
-          document.getElementById("callPlaceholder").textContent = "";
-          document.getElementById("callCenterAvatar").classList.remove("ringing");
-        }
-        if (data.status === "ended" || data.status === "declined") cleanupCallUI();
-      });
+      unsubCallDoc = onSnapshot(callRef, async (snap) => { const data = snap.data(); if (!data) return; if (data.answer && pc && !pc.currentRemoteDescription) { stopCallRingtone(); await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); while (remoteIceQueue.length) { try { await pc.addIceCandidate(remoteIceQueue.shift()); } catch (_) {} } document.getElementById("callRoomLabel").textContent = "En ligne"; document.getElementById("callPlaceholder").textContent = ""; document.getElementById("callCenterAvatar").classList.remove("ringing"); } if (data.status === "ended" || data.status === "declined") cleanupCallUI(); });
     }
 
     function showIncomingCallUI(docId, data) { if (!data || currentCallDocId || handledCallIds.has(docId)) return; const caller = canonicalPhone(data.caller); if (!caller || caller === currentPhoneKey) return; pendingIncomingCall = { id: docId, ...data, caller }; callMode = data.type || "audio"; startCallRingtone(); triggerIncomingNotification(getUserInfo(caller).name, callMode === "video" ? "Appel vidéo entrant…" : "Appel vocal entrant…", "dooz-call"); renderCallHeader(caller, callMode, callMode === "video" ? "Appel vidéo entrant…" : "Appel entrant…", true); document.getElementById("incomingCallControls").style.display = "flex"; document.getElementById("activeCallDock").style.display = "none"; document.getElementById("callInviteRow").style.display = "none"; document.getElementById("callCenterAvatar").style.display = "grid"; document.getElementById("callPlaceholder").textContent = "Appuyez sur 📞 pour répondre"; callModal.classList.add("open"); }
@@ -1633,53 +1641,23 @@
     function getShopUrlFromItem(p) {
       const directShop = String(p.shopUrl || p.storeUrl || p.boutiqueUrl || "").trim();
       if (/^https?:\/\//i.test(directShop)) return directShop;
-
       const shopId = p.shopId || p.boutiqueId || p.sellerId || p.ownerId || p.uid || "";
       const shopName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "";
       const sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "");
-
       if (shopId) return `${VANDOOR_URL}/?boutique=${encodeURIComponent(shopId)}`;
       if (shopName) return `${VANDOOR_URL}/?boutique=${encodeURIComponent(shopName)}`;
       if (sellerPhone) return `${VANDOOR_URL}/?vendeur=${encodeURIComponent(sellerPhone)}`;
       return p.url || p.link || VANDOOR_URL;
     }
-
     function renderVitrineItems(items, sourceLabel = "") {
-      const grid = document.getElementById("vitrineGrid");
-      const status = document.getElementById("vitrineStatus");
-      const list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
-
+      const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"), list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
       status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`;
-
       grid.innerHTML = list.map(p => {
-        const title = p.title || p.nom || p.name || "Article Vandooz";
-        const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
+        const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
         const sellerName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "Boutique Vandooz";
         const sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "2250173110743");
-        const shopUrl = getShopUrlFromItem(p);
-        const imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || "";
-
-        return `
-          <div class="product-card">
-            <div class="product-img">
-              ${imgSrc
-                ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />`
-                : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`
-              }
-            </div>
-            <div class="product-body">
-              <div class="product-title">${escapeHtml(title)}</div>
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                🏪 ${escapeHtml(sellerName)}
-              </div>
-              <div class="product-price">${escapeHtml(price)}</div>
-              <div style="display:flex;gap:6px;">
-                <button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button>
-                <a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a>
-              </div>
-            </div>
-          </div>
-        `;
+        const shopUrl = getShopUrlFromItem(p), imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || "";
+        return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏪 ${escapeHtml(sellerName)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
       }).join("");
     }
     async function loadVandoozVitrine(forceRemote = false) { const cached = loadVitrineCache(); if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache"); for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(24))); if (!snap.empty) { const items = snap.docs.map(d => ({ id: d.id, ...d.data() })); saveVitrineCache(items); renderVitrineItems(items, "synchronisé(s)"); updateActiveChatHeader(); return; } } catch (_) {} } if (cached.length) renderVitrineItems(cached, "en cache"); else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz"); }
@@ -1717,561 +1695,439 @@
     window.startChatWith = async (targetRaw) => { const code = document.getElementById("countryCode")?.value || "225", targetPhone = canonicalPhone(targetRaw, code); if (targetPhone.length < 10) return; const chatId = makeChatId(currentPhoneKey, targetPhone), hidden = getSet(HIDDEN_CHATS_KEY); hidden.delete(chatId); saveSet(HIDDEN_CHATS_KEY, hidden); const ref = doc(db, "dooz_chats", chatId); try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { participants: [currentPhoneKey, targetPhone].sort(), lastMessage: "", lastSender: "", lastTime: "", updatedAt: serverTimestamp() }); } catch (_) {} openChat(chatId, targetPhone); };
 
     /* ---------- SÉLECTEUR DE CONTACTS / NOUVEAU GROUPE ---------- */
-    const contactPickerScreen = document.getElementById("contactPickerScreen");
-    const cpBody = document.getElementById("cpBody");
-    const cpSearchBar = document.getElementById("cpSearchBar");
-    const cpSearchInput = document.getElementById("cpSearchInput");
-    const cpGroupFooter = document.getElementById("cpGroupFooter");
-    const cpGroupNameInput = document.getElementById("cpGroupNameInput");
+    const contactPickerScreen = document.getElementById("contactPickerScreen"), cpBody = document.getElementById("cpBody"), cpSearchBar = document.getElementById("cpSearchBar"), cpSearchInput = document.getElementById("cpSearchInput"), cpGroupFooter = document.getElementById("cpGroupFooter"), cpGroupNameInput = document.getElementById("cpGroupNameInput");
     const newChatModal = document.getElementById("newChatModal"), newChatPhoneInput = document.getElementById("newChatPhoneInput"), newChatError = document.getElementById("newChatError");
-    let cpGroupMode = false;
-    let cpSelectedPhones = new Set();
+    let cpGroupMode = false, cpSelectedPhones = new Set();
 
-    function getAllDoozContacts() {
-      const seen = new Set();
-      const list = [];
-      Object.values(usersMap).forEach(u => {
-        const phone = canonicalPhone(u?.phoneKey);
-        if (!phone || phone === currentPhoneKey || seen.has(phone)) return;
-        seen.add(phone);
-        list.push({
-          phone,
-          name: getProfileName(u.displayName, phone),
-          bio: u.bio || formatPhoneDisplay(phone),
-          photoUrl: u.photoUrl || "",
-          online: Boolean(u.online)
-        });
-      });
-      return list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    }
-
-    function renderContactPicker() {
-      const q = cpSearchInput.value.trim().toLowerCase();
-      const all = getAllDoozContacts();
-      const filtered = all.filter(c =>
-        !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.bio.toLowerCase().includes(q)
-      );
-
-      document.getElementById("cpTitle").textContent = cpGroupMode ? "Nouveau groupe" : "Nouvelle discussion";
-      document.getElementById("cpSubtitle").textContent = cpGroupMode
-        ? `${cpSelectedPhones.size} sélectionné(s)`
-        : `${all.length} contact${all.length > 1 ? "s" : ""}`;
-      document.getElementById("cpActions").style.display = cpGroupMode ? "none" : "block";
-      cpBody.classList.toggle("cp-group-mode", cpGroupMode);
-      cpGroupFooter.classList.toggle("open", cpGroupMode && cpSelectedPhones.size > 0);
-
-      const box = document.getElementById("cpContactsList");
-      if (!filtered.length) {
-        box.innerHTML = `<div class="empty-block">Aucun contact trouvé.</div>`;
-        return;
-      }
-
-      box.innerHTML = filtered.map(c => {
-        const sel = cpSelectedPhones.has(c.phone);
-        return `
-          <div class="cp-contact-item ${sel ? "selected" : ""}" data-phone="${escapeHtml(c.phone)}">
-            <div class="avatar-wrap" style="width:44px;height:44px;">
-              ${renderAvatarHtml(c, c.phone)}
-              <span class="presence-dot ${c.online ? "online" : ""}"></span>
-            </div>
-            <div class="cp-contact-info">
-              <div class="cp-contact-name">${escapeHtml(c.name)}</div>
-              <div class="cp-contact-sub">${escapeHtml(c.bio)}</div>
-            </div>
-            <div class="cp-check">${sel ? "✓" : ""}</div>
-          </div>
-        `;
-      }).join("");
-
-      box.querySelectorAll(".cp-contact-item").forEach(el => {
-        el.onclick = () => {
-          const phone = el.dataset.phone;
-          if (cpGroupMode) {
-            if (cpSelectedPhones.has(phone)) cpSelectedPhones.delete(phone);
-            else cpSelectedPhones.add(phone);
-            renderContactPicker();
-          } else {
-            contactPickerScreen.classList.remove("open");
-            window.startChatWith(phone);
-          }
-        };
-      });
-    }
-
-    function openContactPicker(groupMode = false) {
-      newChatModal.classList.remove("open");
-      cpGroupMode = groupMode;
-      cpSelectedPhones.clear();
-      cpSearchInput.value = "";
-      cpGroupNameInput.value = "";
-      cpSearchBar.classList.remove("open");
-      renderContactPicker();
-      contactPickerScreen.classList.add("open");
-    }
-
-    function bindFabPicker() {
-      const fabBtn = document.getElementById("newChatBtn");
-      if (!fabBtn) return;
-      const cleanFab = fabBtn.cloneNode(true);
-      fabBtn.replaceWith(cleanFab);
-      cleanFab.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openContactPicker(false);
-      });
-    }
+    function getAllDoozContacts() { const seen = new Set(), list = []; Object.values(usersMap).forEach(u => { const phone = canonicalPhone(u?.phoneKey); if (!phone || phone === currentPhoneKey || seen.has(phone)) return; seen.add(phone); list.push({ phone, name: getProfileName(u.displayName, phone), bio: u.bio || formatPhoneDisplay(phone), photoUrl: u.photoUrl || "", online: Boolean(u.online) }); }); return list.sort((a, b) => a.name.localeCompare(b.name, "fr")); }
+    function renderContactPicker() { const q = cpSearchInput.value.trim().toLowerCase(), all = getAllDoozContacts(), filtered = all.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.bio.toLowerCase().includes(q)); document.getElementById("cpTitle").textContent = cpGroupMode ? "Nouveau groupe" : "Nouvelle discussion"; document.getElementById("cpSubtitle").textContent = cpGroupMode ? `${cpSelectedPhones.size} sélectionné(s)` : `${all.length} contact${all.length > 1 ? "s" : ""}`; document.getElementById("cpActions").style.display = cpGroupMode ? "none" : "block"; cpBody.classList.toggle("cp-group-mode", cpGroupMode); cpGroupFooter.classList.toggle("open", cpGroupMode && cpSelectedPhones.size > 0); const box = document.getElementById("cpContactsList"); if (!filtered.length) { box.innerHTML = `<div class="empty-block">Aucun contact trouvé.</div>`; return; } box.innerHTML = filtered.map(c => { const sel = cpSelectedPhones.has(c.phone); return `<div class="cp-contact-item ${sel ? "selected" : ""}" data-phone="${escapeHtml(c.phone)}"><div class="avatar-wrap" style="width:44px;height:44px;">${renderAvatarHtml(c, c.phone)}<span class="presence-dot ${c.online ? "online" : ""}"></span></div><div class="cp-contact-info"><div class="cp-contact-name">${escapeHtml(c.name)}</div><div class="cp-contact-sub">${escapeHtml(c.bio)}</div></div><div class="cp-check">${sel ? "✓" : ""}</div></div>`; }).join(""); box.querySelectorAll(".cp-contact-item").forEach(el => { el.onclick = () => { const phone = el.dataset.phone; if (cpGroupMode) { if (cpSelectedPhones.has(phone)) cpSelectedPhones.delete(phone); else cpSelectedPhones.add(phone); renderContactPicker(); } else { contactPickerScreen.classList.remove("open"); window.startChatWith(phone); } }; }); }
+    function openContactPicker(groupMode = false) { newChatModal.classList.remove("open"); cpGroupMode = groupMode; cpSelectedPhones.clear(); cpSearchInput.value = ""; cpGroupNameInput.value = ""; cpSearchBar.classList.remove("open"); renderContactPicker(); contactPickerScreen.classList.add("open"); }
+    function bindFabPicker() { const fabBtn = document.getElementById("newChatBtn"); if (!fabBtn) return; const cleanFab = fabBtn.cloneNode(true); fabBtn.replaceWith(cleanFab); cleanFab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openContactPicker(false); }); }
     bindFabPicker();
-
-    document.getElementById("closeContactPickerBtn").onclick = () => {
-      if (cpGroupMode) {
-        cpGroupMode = false;
-        cpSelectedPhones.clear();
-        renderContactPicker();
-      } else {
-        contactPickerScreen.classList.remove("open");
-      }
-    };
-    document.getElementById("cpSearchToggleBtn").onclick = () => {
-      cpSearchBar.classList.toggle("open");
-      if (cpSearchBar.classList.contains("open")) cpSearchInput.focus();
-    };
+    document.getElementById("closeContactPickerBtn").onclick = () => { if (cpGroupMode) { cpGroupMode = false; cpSelectedPhones.clear(); renderContactPicker(); } else contactPickerScreen.classList.remove("open"); };
+    document.getElementById("cpSearchToggleBtn").onclick = () => { cpSearchBar.classList.toggle("open"); if (cpSearchBar.classList.contains("open")) cpSearchInput.focus(); };
     cpSearchInput.oninput = renderContactPicker;
-
     document.getElementById("cpNewGroupBtn").onclick = () => openContactPicker(true);
-    document.getElementById("cpNewContactBtn").onclick = () => {
-      contactPickerScreen.classList.remove("open");
-      document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225";
-      newChatError.textContent = "";
-      newChatPhoneInput.value = "";
-      newChatModal.classList.add("open");
-      newChatPhoneInput.focus();
-    };
-
-    document.getElementById("cpCreateGroupBtn").onclick = async () => {
-      const name = cpGroupNameInput.value.trim();
-      if (!name) { alert("Entrez un nom pour le groupe."); return; }
-      if (!cpSelectedPhones.size) return;
-      const participants = [currentPhoneKey, ...cpSelectedPhones].sort();
-      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const groupId = "grp_" + Date.now().toString(36);
-      try {
-        await setDoc(doc(db, "dooz_chats", groupId), {
-          isGroup: true,
-          groupName: name,
-          participants,
-          lastMessage: "Groupe créé",
-          lastSender: currentPhoneKey,
-          lastTime: time,
-          updatedAt: serverTimestamp()
-        });
-        contactPickerScreen.classList.remove("open");
-        openChat(groupId, "");
-      } catch (_) {
-        alert("Impossible de créer le groupe.");
-      }
-    };
-
+    document.getElementById("cpNewContactBtn").onclick = () => { contactPickerScreen.classList.remove("open"); document.getElementById("newChatCountryCode").value = document.getElementById("countryCode")?.value || "225"; newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.add("open"); newChatPhoneInput.focus(); };
+    document.getElementById("cpCreateGroupBtn").onclick = async () => { const name = cpGroupNameInput.value.trim(); if (!name) { alert("Entrez un nom pour le groupe."); return; } if (!cpSelectedPhones.size) return; const participants = [currentPhoneKey, ...cpSelectedPhones].sort(), now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"), groupId = "grp_" + Date.now().toString(36); try { await setDoc(doc(db, "dooz_chats", groupId), { isGroup: true, groupName: name, participants, lastMessage: "Groupe créé", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }); contactPickerScreen.classList.remove("open"); openChat(groupId, ""); } catch (_) { alert("Impossible de créer le groupe."); } };
     function closeNewChatModal() { newChatError.textContent = ""; newChatPhoneInput.value = ""; newChatModal.classList.remove("open"); }
     document.getElementById("cancelNewChatBtn").onclick = closeNewChatModal; newChatModal.onclick = (e) => { if (e.target === newChatModal) closeNewChatModal(); };
     document.getElementById("confirmNewChatBtn").onclick = async () => { const code = document.getElementById("newChatCountryCode").value, targetPhone = normalizePhone(code, newChatPhoneInput.value.trim()); if (targetPhone.length < 10) { newChatError.textContent = "Numéro invalide."; return; } closeNewChatModal(); await window.startChatWith(targetPhone); };
     newChatPhoneInput.onkeypress = (e) => { if (e.key === "Enter") document.getElementById("confirmNewChatBtn").click(); };
 
-    function updateActiveChatHeader() {
-      if (!activeChatId) return;
-      const chatObj = allChats.find(c => c.id === activeChatId);
-      const isGroup = Boolean(chatObj?.isGroup);
-      const img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
-      const txt = document.getElementById("activePresenceText");
-      const banner = document.getElementById("typingBanner");
-      const shopBtn = document.getElementById("activeShopBtn");
-      const visitBtn = document.getElementById("visitUserBtn");
+    /* ---------- ÉCRAN TRANSFÉRER À… (STYLE WHATSAPP) ---------- */
+    const forwardScreen = document.getElementById("forwardScreen");
+    const fwdSearchWrap = document.getElementById("fwdSearchWrap");
+    const fwdSearchInput = document.getElementById("fwdSearchInput");
+    const fwdBottomBar = document.getElementById("fwdBottomBar");
+    let fwdSelectedTargets = new Set(); // "status", "salon", "chat:<id>", "phone:<num>"
 
-      if (isGroup) {
-        img.style.display = "none";
-        fb.style.display = "grid";
-        fb.textContent = "👥";
-        document.getElementById("activeName").textContent = chatObj.groupName || "Groupe";
-        document.getElementById("activePresenceDot").className = "presence-dot";
-        const count = (chatObj.participants || []).length;
-        txt.textContent = `${count} membre${count > 1 ? "s" : ""}`;
-        txt.style.color = "var(--muted)";
-        activeOtherShopUrl = "";
-        if (shopBtn) shopBtn.style.display = "none";
-        if (visitBtn) visitBtn.style.display = "none";
-        if (banner) banner.style.display = "none";
-        return;
-      }
-
-      if (visitBtn) visitBtn.style.display = "grid";
-      const canonOther = canonicalPhone(activeOtherPhone), info = getUserInfo(canonOther);
-      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; } else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase(); }
-      document.getElementById("activeName").textContent = info.name;
-      document.getElementById("activePresenceDot").className = "presence-dot " + (info.online ? "online" : "");
-      txt.textContent = info.online ? "En ligne" : "Hors ligne";
-      txt.style.color = info.online ? "var(--green-badge)" : "var(--muted)";
-
-      activeOtherShopUrl = getVandoozShopUrlForPhone(canonOther);
-      if (shopBtn) shopBtn.style.display = activeOtherShopUrl ? "grid" : "none";
-
-      if (banner) {
-        banner.style.display = info.typingTo === activeChatId ? "block" : "none";
-        if (info.typingTo === activeChatId) banner.textContent = `${info.name} est en train d'écrire…`;
-      }
-    }
-    document.getElementById("activeShopBtn").onclick = () => {
-      if (activeOtherShopUrl) window.open(activeOtherShopUrl, "_blank", "noopener");
-    };
-    document.getElementById("visitUserBtn").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
-    document.getElementById("activeNameWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
-    document.getElementById("activeAvatarWrap").onclick = () => activeOtherPhone && window.openUserProfile(activeOtherPhone);
-
-    const msgDropdown = document.getElementById("msgDropdown"), forwardModal = document.getElementById("forwardModal");
-    window.openMsgMenu = (msgId, ev) => { ev.stopPropagation(); const m = currentMessages.find(x => x.id === msgId); if (!m) return; activeMenuMsg = m; const rect = ev.currentTarget.getBoundingClientRect(); msgDropdown.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px"; msgDropdown.style.left = Math.max(12, Math.min(window.innerWidth - 210, rect.left - 150)) + "px"; document.getElementById("ddDeleteMsg").style.display = canonicalPhone(m.sender) === currentPhoneKey ? "flex" : "none"; msgDropdown.classList.add("open"); };
-    document.addEventListener("click", () => msgDropdown.classList.remove("open"));
-    document.getElementById("ddCopyMsg").onclick = () => { if (activeMenuMsg?.text) navigator.clipboard?.writeText(activeMenuMsg.text); };
-    document.getElementById("ddDeleteMsg").onclick = async () => { if (!activeMenuMsg || !activeChatId || !confirm("Supprimer ce message ?")) return; try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", activeMenuMsg.id)); } catch (_) {} };
-    document.getElementById("ddForwardSalon").onclick = async () => { if (!activeMenuMsg) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } alert("Publié dans le Salon."); };
-    document.getElementById("ddForwardChat").onclick = () => { if (!activeMenuMsg) return; forwardingMsg = activeMenuMsg; const rows = allChats.filter(c => c.id !== activeChatId).map(c => { const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || ""; const label = c.isGroup ? (c.groupName || "Groupe") : getUserInfo(other).name; return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(label)}</button>`; }).join(""); document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`; forwardModal.classList.add("open"); };
-    document.getElementById("closeForwardBtn").onclick = () => { forwardingMsg = null; forwardModal.classList.remove("open"); };
-    window.confirmForwardToChat = async (targetChatId) => { if (!forwardingMsg || !targetChatId) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); await addDoc(collection(db, "dooz_chats", targetChatId, "messages"), { type: forwardingMsg.type || "text", text: forwardingMsg.text || "", mediaData: forwardingMsg.mediaData || "", fileName: forwardingMsg.fileName || "", sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), time, createdAt: serverTimestamp() }); await setDoc(doc(db, "dooz_chats", targetChatId), { lastMessage: forwardingMsg.text || "Message transféré", lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true }); forwardModal.classList.remove("open"); alert("Message transféré."); };
-
-    function renderReactionsHtml(reactions) {
-      if (!reactions || typeof reactions !== "object") return "";
-      const entries = Object.values(reactions).filter(Boolean);
-      if (!entries.length) return "";
-      const counts = {};
-      entries.forEach(em => { counts[em] = (counts[em] || 0) + 1; });
-      return `<div class="msg-reactions">${Object.entries(counts).map(([em, c]) => `<span class="msg-rx-chip">${escapeHtml(em)}${c > 1 ? ` ${c}` : ""}</span>`).join("")}</div>`;
+    function toggleFwdTarget(key) {
+      if (fwdSelectedTargets.has(key)) fwdSelectedTargets.delete(key);
+      else fwdSelectedTargets.add(key);
+      renderForwardScreen();
     }
 
-    function renderMessageBody(m) {
-      const isMe = canonicalPhone(m.sender) === currentPhoneKey;
-      const time = `${escapeHtml(m.time || "")} ${isMe ? "✓✓" : ""}`;
-      const msgKey = `msg_${m.id}`;
-      const rxHtml = renderReactionsHtml(m.reactions);
-      const chatObj = allChats.find(c => c.id === activeChatId);
-      const senderLabel = (!isMe && chatObj?.isGroup) ? `<div style="font-size:11px;font-weight:600;color:var(--green-badge);margin-bottom:2px;">${escapeHtml(getProfileName(m.senderName, m.sender))}</div>` : "";
-      if (m.type === "audio" && m.mediaData) return `${senderLabel}<audio class="msg-audio" controls src="${m.mediaData}"></audio>${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "video" && m.mediaData) return `${senderLabel}<video class="msg-video" controls playsinline src="${m.mediaData}"></video>${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "image" && m.mediaData) return `${senderLabel}<img class="msg-img" src="${m.mediaData}" alt="${escapeHtml(m.text || "Photo")}" />${m.text ? renderExpandableTextHtml(m.text, msgKey, "msg-text") : ""}${rxHtml}<span class="msg-time">${time}</span>`;
-      if (m.type === "file" && m.mediaData) return `${senderLabel}<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a>${rxHtml}<span class="msg-time">${time}</span>`;
-      return `${senderLabel}${renderExpandableTextHtml(m.text || "", msgKey, "msg-text")}${rxHtml}<span class="msg-time">${time}</span>`;
-    }
-    function openChat(chatId, otherPhone) { activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); updateActiveChatHeader(); const chatObj = allChats.find(c => c.id === chatId); markChatRead(chatId, chatObj?.lastTime || ""); document.getElementById("chatScreen").style.display = "flex"; if (unsubMsgs) unsubMsgs(); unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => { currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })); const box = document.getElementById("chatMessages"); box.innerHTML = ""; currentMessages.forEach(m => { const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div"); row.className = "msg-row " + (isMe ? "me" : "other"); const menuBtn = `<div class="msg-menu-wrap"><button class="msg-menu-btn" type="button" onclick="window.openMsgMenu('${escapeHtml(m.id)}', event)">▾</button></div>`; row.innerHTML = isMe ? `${menuBtn}<div class="msg me msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>` : `<div class="msg other msg-bubble" data-msg-id="${escapeHtml(m.id)}">${renderMessageBody(m)}</div>${menuBtn}`; box.appendChild(row); }); box.scrollTop = box.scrollHeight; }, () => {}); }
-    document.getElementById("closeChatBtn").onclick = async () => { activeChatId = null; activeOtherPhone = ""; activeOtherShopUrl = ""; if (unsubMsgs) unsubMsgs(); document.getElementById("chatScreen").style.display = "none"; document.getElementById("dooz-selection-bar")?.classList.add("hidden"); document.getElementById("dooz-reaction-bar")?.classList.add("hidden"); updateUnreadBadges(); await setPresence(true, ""); };
+    function renderForwardScreen() {
+      const q = fwdSearchInput.value.trim().toLowerCase();
+      forwardScreen.querySelectorAll(".fwd-special-row").forEach(row => {
+        const key = row.dataset.fwdSpecial;
+        const sel = fwdSelectedTargets.has(key);
+        row.classList.toggle("selected", sel);
+        row.querySelector(".fwd-radio").textContent = sel ? "✓" : "";
+      });
 
-    const EMOJIS = ["😀","😃","😄","😁","😆","🥹","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😔","😪","🤤","😴","😎","🤓","🧐","😮","😯","😲","😳","🥺","😢","😭","😱","😤","😡","🤬","👍","👎","👏","🙌","🙏","❤️","🔥","✨","🎉","💯"];
-    const emojiDrawer = document.getElementById("emojiDrawer");
-    function getRecentEmojis() { try { return JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["🙄","😍"]'); } catch (_) { return ["🙄","😍"]; } }
-    function renderEmojiDrawer() { const rec = getRecentEmojis(); document.getElementById("emojiRecent").innerHTML = rec.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); document.getElementById("emojiMain").innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button" onclick="window.insertEmoji('${e}')">${e}</button>`).join(""); }
-    window.insertEmoji = (em) => {
-      if (reactingMsgId) {
-        const id = reactingMsgId;
-        reactingMsgId = null;
-        emojiDrawer.classList.remove("open");
-        document.dispatchEvent(new CustomEvent("dooz:react", { detail: { msgId: id, emoji: em } }));
-        return;
-      }
-      const inp = document.getElementById("msgInput");
-      inp.value += em;
-      inp.focus();
-      autoResizeComposer();
-      syncComposerButton();
-      const rec = [em, ...getRecentEmojis().filter(x => x !== em)].slice(0, 8);
-      try { localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(rec)); } catch (_) {}
-      renderEmojiDrawer();
-    };
-    document.getElementById("emojiBtn").onclick = () => { reactingMsgId = null; emojiDrawer.classList.toggle("open"); renderEmojiDrawer(); };
+      const hidden = getSet(HIDDEN_CHATS_KEY);
+      const recentChats = allChats.filter(c => !hidden.has(c.id));
+      const freqChats = recentChats.slice(0, 5);
 
-    const msgInput = document.getElementById("msgInput"),
-      micOrSendBtn = document.getElementById("micOrSendBtn"),
-      micIcon = document.getElementById("micIcon"),
-      sendIcon = document.getElementById("sendIcon");
+      const mapChatRow = (c, prefix) => {
+        const isGroup = Boolean(c.isGroup);
+        const otherPhone = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || currentPhoneKey;
+        const info = isGroup ? { name: c.groupName || "Groupe", photoUrl: "", online: false } : getUserInfo(otherPhone);
+        const sub = isGroup ? `${(c.participants || []).length} membres` : (c.lastMessage || formatPhoneDisplay(otherPhone));
+        if (q && !info.name.toLowerCase().includes(q) && !sub.toLowerCase().includes(q)) return "";
+        const key = `chat:${c.id}`;
+        const sel = fwdSelectedTargets.has(key);
+        const avHtml = isGroup ? `<div class="avatar">👥</div>` : renderAvatarHtml(info, otherPhone, "width:46px;height:46px;");
+        return `<div class="fwd-row ${sel ? "selected" : ""}" data-fwd-key="${escapeHtml(prefix + ":" + c.id)}" data-real-key="${escapeHtml(key)}">
+          <div class="avatar-wrap" style="width:46px;height:46px;">${avHtml}</div>
+          <div class="fwd-info"><div class="fwd-name">${escapeHtml(info.name)}</div><div class="fwd-sub">${escapeHtml(sub)}</div></div>
+          <div class="fwd-radio">${sel ? "✓" : ""}</div>
+        </div>`;
+      };
 
-    function autoResizeComposer() {
-      msgInput.style.height = "auto";
-      msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+      const freqHtml = freqChats.map(c => mapChatRow(c, "freq")).filter(Boolean).join("");
+      const recentHtml = recentChats.map(c => mapChatRow(c, "rec")).filter(Boolean).join("");
+      document.getElementById("fwdFrequentList").innerHTML = freqHtml || `<div class="empty-block">Aucun contact fréquent.</div>`;
+      document.getElementById("fwdRecentList").innerHTML = recentHtml || `<div class="empty-block">Aucune discussion récente.</div>`;
+
+      forwardScreen.querySelectorAll(".fwd-row").forEach(row => {
+        row.onclick = () => toggleFwdTarget(row.dataset.realKey);
+      });
+
+      const count = fwdSelectedTargets.size;
+      fwdBottomBar.classList.toggle("open", count > 0);
+      document.getElementById("fwdSelectedLabel").textContent = `${count} destination${count > 1 ? "s" : ""} sélectionnée${count > 1 ? "s" : ""}`;
     }
 
-    function syncComposerButton() {
-      const hasText = Boolean(msgInput.value.trim());
-      micIcon.style.display = hasText ? "none" : "block";
-      sendIcon.style.display = hasText ? "block" : "none";
+    function openForwardScreen(msgs) {
+      forwardingMsgs = Array.isArray(msgs) ? msgs.filter(Boolean) : [msgs].filter(Boolean);
+      if (!forwardingMsgs.length) return;
+      fwdSelectedTargets.clear();
+      fwdSearchInput.value = "";
+      fwdSearchWrap.classList.remove("open");
+      renderForwardScreen();
+      forwardScreen.classList.add("open");
     }
 
-    msgInput.addEventListener("input", () => {
-      autoResizeComposer();
-      syncComposerButton();
-      if (!activeChatId) return;
-      setPresence(true, activeChatId);
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => setPresence(true, ""), 1800);
+    forwardScreen.querySelectorAll(".fwd-special-row").forEach(row => {
+      row.onclick = () => toggleFwdTarget(row.dataset.fwdSpecial);
     });
+    document.getElementById("closeForwardScreenBtn").onclick = () => { forwardingMsgs = []; forwardScreen.classList.remove("open"); };
+    document.getElementById("fwdSearchToggleBtn").onclick = () => { fwdSearchWrap.classList.toggle("open"); if (fwdSearchWrap.classList.contains("open")) fwdSearchInput.focus(); };
+    fwdSearchInput.oninput = renderForwardScreen;
 
-    async function pushChatMessage(payload, previewLabel) {
-      if (!activeChatId || !currentPhoneKey) return;
-      const meKey = canonicalPhone(currentPhoneKey), otherKey = canonicalPhone(activeOtherPhone), now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-      const senderName = getProfileName(myProfile.displayName, meKey);
-      clearTimeout(typingTimeout); await setPresence(true, "");
-      try {
-        await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), { sender: meKey, senderName, time, createdAt: serverTimestamp(), ...payload });
-        await setDoc(doc(db, "dooz_chats", activeChatId), { lastMessage: previewLabel, lastSender: meKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
-        if (otherKey && otherKey !== meKey) triggerServerPush({ toPhone: otherKey, title: senderName, body: previewLabel, type: "message", roomId: activeChatId });
-      } catch (err) { alert("Envoi impossible : " + (err?.code || err?.message || "")); }
+    document.getElementById("fwdConfirmSendBtn").onclick = async () => {
+      if (!forwardingMsgs.length || !fwdSelectedTargets.size) return;
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      const senderName = getProfileName(myProfile.displayName, currentPhoneKey);
+
+      for (const targetKey of fwdSelectedTargets) {
+        for (const m of forwardingMsgs) {
+          if (targetKey === "status") {
+            const media = m.type === "image" && m.mediaData ? [{ src: m.mediaData, type: "image" }] : (m.type === "video" && m.mediaData ? [{ src: m.mediaData, type: "video" }] : []);
+            await publishStatus({ text: m.text || "", media });
+          } else if (targetKey === "salon") {
+            const postData = { authorPhone: currentPhoneKey, authorName, authorPhoto: myProfile.photoUrl || "", text: m.text || "", link: "", imageUrl: m.type === "image" ? m.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() };
+            try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
+          } else if (targetKey.startsWith("chat:")) {
+            const chatId = targetKey.slice(5);
+            const payload = { sender: currentPhoneKey, senderName, type: m.type || "text", text: m.text || "", mediaData: m.mediaData || "", fileName: m.fileName || "", reactions: {}, time, createdAt: serverTimestamp() };
+            await addDoc(collection(db, "dooz_chats", chatId, "messages"), payload);
+            await setDoc(doc(db, "dooz_chats", chatId), { lastMessage: m.text || (m.type === "image" ? "Photo" : "Message transféré"), lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+          }
+        }
+      }
+      forwardingMsgs = [];
+      fwdSelectedTargets.clear();
+      forwardScreen.classList.remove("open");
+      exitSelectionMode();
+    };
+
+    /* ---------- DISCUSSION, RÉACTIONS PERSISTANTES + COMPTEUR & SÉLECTION ---------- */
+    const chatMessages = document.getElementById("chatMessages"), msgInput = document.getElementById("msgInput"), emojiDrawer = document.getElementById("emojiDrawer"), voicePanel = document.getElementById("voicePanel"), msgDropdown = document.getElementById("msgDropdown");
+    const replyPreviewBar = document.getElementById("replyPreviewBar"), replyPreviewAuthor = document.getElementById("replyPreviewAuthor"), replyPreviewText = document.getElementById("replyPreviewText");
+    const EMOJIS = ["😀","😁","😂","🤣","😍","😘","🥰","😎","🤩","🥳","😇","🙏","👍","👎","👏","🙌","🔥","❤️","💯","🎉","😢","😭","😡","🤔","🫡","👌","🤝","💪","✨","🚀","⚽","🎶"];
+
+    const selBar = document.getElementById("dooz-selection-bar");
+    const selCount = document.getElementById("sel-count");
+    const rxBar = document.getElementById("dooz-reaction-bar");
+    const selectedMsgs = new Map();
+    let activeReactionMsgId = null;
+
+    function clearReplyTarget() { replyingToMsg = null; replyPreviewBar.classList.remove("open"); replyPreviewAuthor.textContent = ""; replyPreviewText.textContent = ""; }
+    function setReplyTarget(msg) { if (!msg) return; replyingToMsg = { id: msg.id, sender: msg.sender || "", senderName: getProfileName(msg.senderName, msg.sender), text: msg.text || (msg.type === "image" ? "Photo" : msg.type === "video" ? "Vidéo" : msg.type === "audio" ? "Message vocal" : msg.fileName || "Message"), type: msg.type || "text" }; replyPreviewAuthor.textContent = replyingToMsg.sender === currentPhoneKey ? "Vous" : replyingToMsg.senderName; replyPreviewText.textContent = replyingToMsg.text; replyPreviewBar.classList.add("open"); msgInput.focus(); }
+    document.getElementById("replyPreviewClose").onclick = clearReplyTarget;
+
+    function renderQuoteHtml(quote) { if (!quote || (!quote.text && !quote.authorName)) return ""; const author = quote.sender === currentPhoneKey ? "Vous" : (quote.senderName || getUserInfo(quote.sender).name); return `<div class="msg-quote"><div class="msg-quote-author">${escapeHtml(author)}</div><div class="msg-quote-text">${escapeHtml(quote.text || "")}</div></div>`; }
+
+    function updateSelectionUI() {
+      const n = selectedMsgs.size;
+      if (n === 0) {
+        selBar.classList.add("hidden");
+        rxBar.classList.add("hidden");
+        activeReactionMsgId = null;
+        emojiPickerForReaction = false;
+        document.querySelectorAll(".msg-bubble.selected").forEach(el => el.classList.remove("selected"));
+        return;
+      }
+      selBar.classList.remove("hidden");
+      selCount.textContent = String(n);
+      document.getElementById("sel-reply").classList.toggle("hidden", n !== 1);
     }
 
-    async function sendTextMessage() {
-      const text = msgInput.value.trim();
-      if (!text || !activeChatId) return;
-      msgInput.value = "";
-      autoResizeComposer();
-      syncComposerButton();
-      await pushChatMessage({ type: "text", text }, text);
+    function positionReactionBar(bubbleEl) {
+      if (!bubbleEl) return;
+      const r = bubbleEl.getBoundingClientRect();
+      rxBar.classList.remove("hidden");
+      const barW = rxBar.offsetWidth || 290;
+      const left = Math.max(10, Math.min(window.innerWidth - barW - 10, r.left + r.width / 2 - barW / 2));
+      const top = Math.max(68, r.top - 54);
+      rxBar.style.left = left + "px";
+      rxBar.style.top = top + "px";
     }
 
-    const captionModal = document.getElementById("imageCaptionModal");
-    function openImageCaptionModal(dataUrl, fileName) { pendingImagePayload = { mediaData: dataUrl, fileName: fileName || "photo.jpg" }; document.getElementById("captionPreviewImg").src = dataUrl; document.getElementById("captionTextInput").value = ""; captionModal.classList.add("open"); }
-    document.getElementById("cancelCaptionBtn").onclick = () => { pendingImagePayload = null; captionModal.classList.remove("open"); };
-    document.getElementById("sendCaptionBtn").onclick = async () => { if (!pendingImagePayload) return; const caption = document.getElementById("captionTextInput").value.trim(); await pushChatMessage({ type: "image", mediaData: pendingImagePayload.mediaData, fileName: pendingImagePayload.fileName, text: caption }, caption || "📷 Photo"); pendingImagePayload = null; captionModal.classList.remove("open"); };
-
-    const chatFileInput = document.getElementById("chatFileInput"), chatGalleryInput = document.getElementById("chatGalleryInput");
-    document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
-    document.getElementById("cameraBtn").onclick = () => { statusComposerMode = false; openCameraModal(); };
-    document.getElementById("camGalleryBtn").onclick = () => chatGalleryInput.click();
-    async function handleAttachment(file) { if (!file) return; if (file.type.startsWith("image/")) compressImageFile(file, 900, 0.72, async (dataUrl) => { if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, file.name); }); else if (activeChatId) { if (file.size > 900 * 1024) { alert("Fichier trop lourd (max ~900 Ko)."); return; } const reader = new FileReader(); reader.onload = async () => { const isVid = file.type.startsWith("video/"); await pushChatMessage({ type: isVid ? "video" : "file", mediaData: reader.result, fileName: file.name, text: "" }, isVid ? "🎥 Vidéo" : `📎 ${file.name}`); }; reader.readAsDataURL(file); } }
-    chatFileInput.onchange = () => { handleAttachment(chatFileInput.files?.[0]); chatFileInput.value = ""; };
-    chatGalleryInput.onchange = () => { document.getElementById("cameraScreen").classList.remove("open"); handleAttachment(chatGalleryInput.files?.[0]); chatGalleryInput.value = ""; };
-
-    const voicePanel = document.getElementById("voicePanel"), voiceTimer = document.getElementById("voiceTimer"), voiceWave = document.getElementById("voiceWave"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
-    voiceWave.innerHTML = Array.from({ length: 28 }, () => '<span class="voice-bar"></span>').join("");
-    function formatVoiceTime(sec) { return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
-    async function startVoiceRecording() { if (!activeChatId) return; pendingVoiceDataUrl = ""; voicePreviewAudio.style.display = "none"; voicePreviewAudio.src = ""; audioChunks = []; voiceSeconds = 0; voiceTimer.textContent = "0:00"; try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); mediaRecorder = new MediaRecorder(stream); mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); }; mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: "audio/webm" }); const reader = new FileReader(); reader.onload = () => { pendingVoiceDataUrl = reader.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; reader.readAsDataURL(blob); }; mediaRecorder.start(); voicePanel.classList.add("open"); document.getElementById("chatInputBar").style.display = "none"; voicePauseBtn.textContent = "⏸ Pause"; voiceTimerInterval = setInterval(() => { if (mediaRecorder?.state === "recording") { voiceSeconds += 1; voiceTimer.textContent = formatVoiceTime(voiceSeconds); voiceWave.querySelectorAll(".voice-bar").forEach((b, i) => { b.classList.add("live"); b.style.height = (25 + Math.round(Math.abs(Math.sin(voiceSeconds + i)) * 75)) + "%"; }); } }, 1000); } catch (_) { alert("Autorisez l'accès au micro."); } }
-    function stopVoiceTimers() { clearInterval(voiceTimerInterval); voiceTimerInterval = null; voiceWave.querySelectorAll(".voice-bar").forEach(b => { b.classList.remove("live"); b.style.height = "35%"; }); }
-    function closeVoicePanel() { stopVoiceTimers(); voicePanel.classList.remove("open"); document.getElementById("chatInputBar").style.display = "flex"; }
-    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); voicePauseBtn.textContent = "▶ Reprendre"; } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; } };
-    document.getElementById("voiceCancelBtn").onclick = () => { if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); pendingVoiceDataUrl = ""; closeVoicePanel(); };
-    document.getElementById("voiceSendBtn").onclick = async () => { if (mediaRecorder && mediaRecorder.state !== "inactive") { mediaRecorder.onstop = async () => { const stream = mediaRecorder.stream; stream?.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: "audio/webm" }); const reader = new FileReader(); reader.onload = async () => { await pushChatMessage({ type: "audio", mediaData: reader.result, fileName: "vocal.webm", text: "" }, "🎤 Message vocal"); closeVoicePanel(); }; reader.readAsDataURL(blob); }; mediaRecorder.stop(); return; } if (!pendingVoiceDataUrl) return; await pushChatMessage({ type: "audio", mediaData: pendingVoiceDataUrl, fileName: "vocal.webm", text: "" }, "🎤 Message vocal"); pendingVoiceDataUrl = ""; closeVoicePanel(); };
-    micOrSendBtn.onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else startVoiceRecording(); };
-
-    const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo"), shutterBtn = document.getElementById("shutterBtn"), camRecBadge = document.getElementById("camRecBadge");
-    async function startCameraStream() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: camMode !== "photo" }); cameraVideo.srcObject = camStream; }
-    async function openCameraModal() { cameraScreen.classList.add("open"); try { await startCameraStream(); } catch (_) { alert("Caméra indisponible."); cameraScreen.classList.remove("open"); } }
-    document.getElementById("closeCameraBtn").onclick = () => { if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); };
-    document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
-    document.getElementById("toggleFlashBtn").onclick = async () => { camFlashOn = !camFlashOn; const track = camStream?.getVideoTracks()?.[0]; if (track?.getCapabilities?.().torch) { try { await track.applyConstraints({ advanced: [{ torch: camFlashOn }] }); } catch (_) {} } };
-    document.querySelectorAll(".cam-mode-btn").forEach(btn => { btn.onclick = async () => { camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); await startCameraStream(); }; });
-    shutterBtn.onclick = () => { if (!camStream) return; if (camMode === "photo") { const c = document.createElement("canvas"); c.width = cameraVideo.videoWidth || 720; c.height = cameraVideo.videoHeight || 960; c.getContext("2d").drawImage(cameraVideo, 0, 0, c.width, c.height); const dataUrl = c.toDataURL("image/jpeg", 0.72); camStream.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) openImageCaptionModal(dataUrl, "photo.jpg"); return; } if (!camRecorder || camRecorder.state === "inactive") { camChunks = []; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); }; camRecorder.onstop = () => { clearInterval(camRecTimer); camRecBadge.style.display = "none"; shutterBtn.classList.remove("recording"); const blob = new Blob(camChunks, { type: "video/webm" }); const reader = new FileReader(); reader.onload = async () => { camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); if (statusComposerMode) { pendingStatusItems.push({ src: reader.result, type: "video" }); openStatusComposer(document.getElementById("statusCaptionInput").value || ""); } else if (activeChatId) await pushChatMessage({ type: "video", mediaData: reader.result, fileName: "video.webm", text: "" }, "🎥 Vidéo"); }; reader.readAsDataURL(blob); }; camRecorder.start(); camRecSec = 0; camRecBadge.style.display = "inline-block"; shutterBtn.classList.add("recording"); camRecTimer = setInterval(() => { camRecSec += 1; camRecBadge.textContent = `REC ${formatVoiceTime(camRecSec)}`; }, 1000); } else camRecorder.stop(); };
-
-    /* ---------- SÉLECTION MULTIPLE & RÉACTIONS SUR MESSAGES ---------- */
-    (function initDoozSelectionAndReactions() {
-      const messagesContainer = document.getElementById("chatMessages");
-      const selBar = document.getElementById("dooz-selection-bar");
-      const selCount = document.getElementById("sel-count");
-      const rxBar = document.getElementById("dooz-reaction-bar");
-      if (!messagesContainer || !selBar || !rxBar) return;
-
-      const selectedIds = new Set();
-      let longPressTimer = null;
-      let activeReactionMsgId = null;
-
-      function getBubble(el) {
-        return el.closest(".msg-bubble") || el.closest("[data-msg-id]");
+    function toggleSelectMessage(msg, bubbleEl) {
+      if (!msg || !msg.id) return;
+      if (selectedMsgs.has(msg.id)) {
+        selectedMsgs.delete(msg.id);
+        bubbleEl?.classList.remove("selected");
+      } else {
+        selectedMsgs.set(msg.id, msg);
+        bubbleEl?.classList.add("selected");
       }
-
-      function updateSelectionUI() {
-        const count = selectedIds.size;
-        selCount.textContent = String(count);
-        selBar.classList.toggle("hidden", count === 0);
-        messagesContainer.querySelectorAll(".msg-bubble, [data-msg-id]").forEach(el => {
-          const id = el.dataset.msgId;
-          el.classList.toggle("selected", Boolean(id && selectedIds.has(id)));
-        });
-      }
-
-      function hideReactionBar() {
+      updateSelectionUI();
+      if (selectedMsgs.size === 1) {
+        const onlyId = [...selectedMsgs.keys()][0];
+        activeReactionMsgId = onlyId;
+        const targetBubble = chatMessages.querySelector(`.msg-bubble[data-msg-id="${CSS.escape(onlyId)}"]`);
+        positionReactionBar(targetBubble || bubbleEl);
+      } else {
         rxBar.classList.add("hidden");
         activeReactionMsgId = null;
       }
+    }
 
-      function showReactionBar(bubbleEl, msgId) {
-        activeReactionMsgId = msgId;
-        const rect = bubbleEl.getBoundingClientRect();
-        rxBar.classList.remove("hidden");
-        const barW = rxBar.offsetWidth || 280;
-        const left = Math.max(12, Math.min(window.innerWidth - barW - 12, rect.left));
-        const top = Math.max(64, rect.top - 56);
-        rxBar.style.left = `${left}px`;
-        rxBar.style.top = `${top}px`;
+    function exitSelectionMode() { selectedMsgs.clear(); updateSelectionUI(); }
+
+    document.getElementById("sel-close").onclick = exitSelectionMode;
+    document.getElementById("sel-reply").onclick = () => { const first = [...selectedMsgs.values()][0]; exitSelectionMode(); if (first) setReplyTarget(first); };
+    document.getElementById("sel-copy").onclick = () => { const txt = [...selectedMsgs.values()].map(m => m.text || "").filter(Boolean).join("\n"); if (txt) navigator.clipboard?.writeText(txt).catch(() => {}); exitSelectionMode(); };
+    document.getElementById("sel-forward").onclick = () => { const list = [...selectedMsgs.values()]; if (!list.length) return; openForwardScreen(list); };
+    document.getElementById("sel-salon").onclick = async () => { const list = [...selectedMsgs.values()]; exitSelectionMode(); for (const m of list) { activeMenuMsg = m; await forwardMsgToSalon(); } };
+    document.getElementById("sel-delete").onclick = async () => {
+      const list = [...selectedMsgs.values()];
+      exitSelectionMode();
+      for (const m of list) {
+        currentMessages = currentMessages.filter(x => x.id !== m.id);
+        try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", m.id)); } catch (_) {}
       }
+      renderMessages();
+    };
 
-      function toggleSelect(msgId) {
-        if (!msgId) return;
-        if (selectedIds.has(msgId)) selectedIds.delete(msgId);
-        else selectedIds.add(msgId);
-        updateSelectionUI();
-      }
+    /* Réactions émojis persistantes + compteur par personne */
+    async function applyReactionToMessage(msgId, emoji) {
+      if (!activeChatId || !msgId || !emoji) return;
+      const m = currentMessages.find(x => x.id === msgId);
+      const prevMap = { ...(m?.reactions || {}) };
+      const currentEmoji = prevMap[currentPhoneKey];
+      const nextMap = { ...prevMap };
+      if (currentEmoji === emoji) delete nextMap[currentPhoneKey];
+      else nextMap[currentPhoneKey] = emoji;
 
-      async function setReaction(msgId, emoji) {
-        if (!msgId || !activeChatId || !currentPhoneKey) return;
-        const m = currentMessages.find(x => x.id === msgId);
-        const currentRx = (m?.reactions && m.reactions[currentPhoneKey]) || "";
-        const nextRx = currentRx === emoji ? "" : emoji;
+      // Mise à jour optimiste locale immédiate
+      currentMessages = currentMessages.map(x => x.id === msgId ? { ...x, reactions: nextMap } : x);
+      renderMessages();
+
+      try {
+        await updateDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), {
+          [`reactions.${currentPhoneKey}`]: currentEmoji === emoji ? null : emoji
+        });
+      } catch (_) {
         try {
-          await updateDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), {
-            [`reactions.${currentPhoneKey}`]: nextRx
-          });
+          await setDoc(doc(db, "dooz_chats", activeChatId, "messages", msgId), { reactions: nextMap }, { merge: true });
         } catch (_) {}
       }
+    }
 
-      messagesContainer.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button, a, audio, video, .toggle-more-btn")) return;
-        const bubble = getBubble(e.target);
-        if (!bubble) return;
-        const msgId = bubble.dataset.msgId;
-        if (!msgId) return;
-        clearTimeout(longPressTimer);
-        longPressTimer = setTimeout(() => {
-          toggleSelect(msgId);
-          showReactionBar(bubble, msgId);
-        }, 420);
+    window.toggleMsgReaction = async (msgId, emoji) => {
+      await applyReactionToMessage(msgId, emoji);
+    };
+
+    rxBar.querySelectorAll(".rx-btn[data-emoji]").forEach(btn => {
+      btn.onclick = async () => {
+        const targetId = activeReactionMsgId || [...selectedMsgs.keys()][0];
+        const emoji = btn.dataset.emoji;
+        exitSelectionMode();
+        if (targetId && emoji) await applyReactionToMessage(targetId, emoji);
+      };
+    });
+
+    document.getElementById("rx-plus").onclick = () => {
+      const targetId = activeReactionMsgId || [...selectedMsgs.keys()][0];
+      if (!targetId) return;
+      reactingMsgId = targetId;
+      emojiPickerForReaction = true;
+      rxBar.classList.add("hidden");
+      emojiDrawer.classList.add("open");
+    };
+
+    function renderReactionsHtml(reactions, msgId) {
+      const entries = Object.entries(reactions || {}).filter(([, v]) => Boolean(v));
+      if (!entries.length) return "";
+      const counts = new Map();
+      const mineSet = new Set();
+      entries.forEach(([phone, emoji]) => {
+        counts.set(emoji, (counts.get(emoji) || 0) + 1);
+        if (canonicalPhone(phone) === currentPhoneKey) mineSet.add(emoji);
       });
+      return `<div class="msg-reactions">${[...counts.entries()].map(([emoji, count]) => {
+        const isMine = mineSet.has(emoji);
+        return `<button type="button" class="msg-rx-chip ${isMine ? "mine" : ""}" onclick="event.stopPropagation(); window.toggleMsgReaction('${escapeHtml(msgId)}', '${escapeHtml(emoji)}')">${emoji}${count > 1 ? ` <span>${count}</span>` : ""}</button>`;
+      }).join("")}</div>`;
+    }
 
-      ["pointerup", "pointercancel", "pointermove", "scroll"].forEach(evName => {
-        messagesContainer.addEventListener(evName, () => clearTimeout(longPressTimer), { passive: true });
+    function updateComposerMode() { const hasText = msgInput.value.trim().length > 0; document.getElementById("micIcon").style.display = hasText ? "none" : "block"; document.getElementById("sendIcon").style.display = hasText ? "block" : "none"; document.getElementById("micOrSendBtn").title = hasText ? "Envoyer" : "Message vocal"; }
+    function autoResizeComposer() { msgInput.style.height = "auto"; msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px"; }
+    function renderEmojiDrawer() { const rec = JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || '["👍","❤️","😂","🔥"]'); const renderList = (id, arr) => { const el = document.getElementById(id); el.innerHTML = ""; arr.forEach(em => { const b = document.createElement("button"); b.type = "button"; b.className = "emoji-btn"; b.textContent = em; b.onclick = async () => { const r = [em, ...rec.filter(x => x !== em)].slice(0, 8); localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(r)); if (emojiPickerForReaction && reactingMsgId) { const idTarget = reactingMsgId; reactingMsgId = null; emojiPickerForReaction = false; emojiDrawer.classList.remove("open"); exitSelectionMode(); await applyReactionToMessage(idTarget, em); return; } msgInput.value += em; autoResizeComposer(); updateComposerMode(); renderEmojiDrawer(); }; el.appendChild(b); }); }; renderList("emojiRecent", rec); renderList("emojiMain", EMOJIS); }
+    renderEmojiDrawer();
+    document.getElementById("emojiBtn").onclick = () => { emojiPickerForReaction = false; emojiDrawer.classList.toggle("open"); };
+
+    function updateActiveChatHeader() {
+      if (!activeChatId) return;
+      const chatDoc = allChats.find(c => c.id === activeChatId);
+      const isGroup = Boolean(chatDoc?.isGroup);
+      const shopBtn = document.getElementById("activeShopBtn");
+      const visitBtn = document.getElementById("visitUserBtn");
+      const callBtn = document.getElementById("openCallSheetBtn");
+      if (isGroup) {
+        document.getElementById("activeName").textContent = chatDoc.groupName || "Groupe";
+        document.getElementById("activePresenceText").textContent = `${(chatDoc.participants || []).length} membres`;
+        document.getElementById("activePresenceDot").classList.remove("online");
+        document.getElementById("activeAvatarImg").style.display = "none";
+        document.getElementById("activeAvatarFallback").style.display = "grid";
+        document.getElementById("activeAvatarFallback").textContent = "👥";
+        if (shopBtn) shopBtn.style.display = "none";
+        if (visitBtn) visitBtn.style.display = "none";
+        if (callBtn) callBtn.style.display = "none";
+        return;
+      }
+      if (visitBtn) visitBtn.style.display = "grid";
+      if (callBtn) callBtn.style.display = "grid";
+      const info = getUserInfo(activeOtherPhone);
+      document.getElementById("activeName").textContent = info.name;
+      document.getElementById("activePresenceText").textContent = info.online ? "En ligne" : "Hors ligne";
+      document.getElementById("activePresenceDot").classList.toggle("online", info.online);
+      const img = document.getElementById("activeAvatarImg"), fb = document.getElementById("activeAvatarFallback");
+      if (info.photoUrl) { img.src = info.photoUrl; img.style.display = "block"; fb.style.display = "none"; }
+      else { img.style.display = "none"; fb.style.display = "grid"; fb.textContent = info.name.replace(/^\+\d+\s*/, "").slice(0,2).toUpperCase() || "D"; }
+      activeOtherShopUrl = getVandoozShopUrlForPhone(activeOtherPhone);
+      if (shopBtn) { shopBtn.style.display = activeOtherShopUrl ? "grid" : "none"; shopBtn.onclick = () => { if (activeOtherShopUrl) window.open(activeOtherShopUrl, "_blank", "noopener"); }; }
+    }
+
+    function openChat(chatId, otherPhone) {
+      activeChatId = chatId; activeOtherPhone = canonicalPhone(otherPhone); exitSelectionMode(); clearReplyTarget();
+      const chatObj = allChats.find(c => c.id === chatId); markChatRead(chatId, chatObj?.lastTime || "");
+      updateActiveChatHeader();
+      document.getElementById("chatScreen").style.display = "flex"; setPresence(true, chatId);
+      if (unsubMsgs) unsubMsgs();
+      unsubMsgs = onSnapshot(query(collection(db, "dooz_chats", chatId, "messages"), orderBy("createdAt", "asc")), (snap) => {
+        currentMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMessages();
+        const latest = allChats.find(c => c.id === chatId); markChatRead(chatId, latest?.lastTime || "");
       });
+    }
+    document.getElementById("activeNameWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("activeAvatarWrap").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("visitUserBtn").onclick = () => { if (activeOtherPhone) window.openUserProfile(activeOtherPhone); };
+    document.getElementById("closeChatBtn").onclick = () => { exitSelectionMode(); clearReplyTarget(); activeChatId = null; document.getElementById("chatScreen").style.display = "none"; setPresence(true, ""); updateUnreadBadges(); };
 
-      messagesContainer.addEventListener("click", (e) => {
-        if (e.target.closest("button, a, audio, video, .toggle-more-btn")) return;
-        if (selectedIds.size === 0) return;
-        const bubble = getBubble(e.target);
-        if (!bubble) return;
-        e.preventDefault();
-        e.stopPropagation();
-        toggleSelect(bubble.dataset.msgId);
-        hideReactionBar();
-      });
-
-      rxBar.querySelectorAll(".rx-btn[data-emoji]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!activeReactionMsgId) return;
-          await setReaction(activeReactionMsgId, btn.dataset.emoji);
-          hideReactionBar();
+    function renderMessages() {
+      chatMessages.innerHTML = "";
+      currentMessages.forEach(m => {
+        const isMe = canonicalPhone(m.sender) === currentPhoneKey, row = document.createElement("div");
+        row.className = `msg-row ${isMe ? "me" : "other"}`;
+        const bubble = document.createElement("div");
+        bubble.className = `msg msg-bubble ${isMe ? "me" : "other"}${selectedMsgs.has(m.id) ? " selected" : ""}`;
+        bubble.dataset.msgId = m.id;
+        let mediaHtml = "";
+        if (m.type === "image" && m.mediaData) mediaHtml = `<img class="msg-img" src="${m.mediaData}" alt="Image" />`;
+        else if (m.type === "video" && m.mediaData) mediaHtml = `<video class="msg-video" src="${m.mediaData}" controls playsinline preload="metadata"></video>`;
+        else if (m.type === "audio" && m.mediaData) mediaHtml = `<audio class="msg-audio" src="${m.mediaData}" controls preload="metadata"></audio>`;
+        else if (m.type === "file" && m.mediaData) mediaHtml = `<a class="msg-file" href="${m.mediaData}" download="${escapeHtml(m.fileName || "fichier")}">📎 ${escapeHtml(m.fileName || "Fichier")}</a>`;
+        const quoteHtml = renderQuoteHtml(m.replyTo);
+        const textHtml = m.text ? renderExpandableTextHtml(m.text, `msg_${m.id}`, "msg-text") : "";
+        bubble.innerHTML = `${quoteHtml}${mediaHtml}${textHtml}${renderReactionsHtml(m.reactions, m.id)}<span class="msg-time">${escapeHtml(m.time || "")}${isMe ? " ✓✓" : ""}</span>`;
+        let pressTimer = null, longPressed = false;
+        const startLongPress = () => { longPressed = true; toggleSelectMessage(m, bubble); };
+        bubble.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button, a, video, audio")) return;
+          longPressed = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(startLongPress, 420);
         });
+        bubble.addEventListener("pointerup", () => clearTimeout(pressTimer));
+        bubble.addEventListener("pointercancel", () => clearTimeout(pressTimer));
+        bubble.addEventListener("pointermove", () => clearTimeout(pressTimer));
+        bubble.addEventListener("click", (e) => {
+          if (e.target.closest("button, a, video, audio")) return;
+          if (longPressed) { longPressed = false; return; }
+          if (selectedMsgs.size > 0) toggleSelectMessage(m, bubble);
+        });
+        bubble.addEventListener("contextmenu", (e) => { e.preventDefault(); toggleSelectMessage(m, bubble); });
+        row.appendChild(bubble);
+        chatMessages.appendChild(row);
       });
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
 
-      document.getElementById("rx-plus")?.addEventListener("click", () => {
-        if (!activeReactionMsgId) return;
-        reactingMsgId = activeReactionMsgId;
-        hideReactionBar();
-        renderEmojiDrawer();
-        emojiDrawer.classList.add("open");
-      });
+    async function forwardMsgToSalon() { if (!activeMenuMsg) return; const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"); const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text: activeMenuMsg.text || "", link: "", imageUrl: activeMenuMsg.type === "image" ? activeMenuMsg.mediaData : "", likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() }; try { await addDoc(collection(db, "dooz_salon_posts"), postData); } catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); } alert("Publié dans le Salon."); }
+    document.getElementById("ddForwardChat").onclick = () => { const msg = activeMenuMsg; msgDropdown.classList.remove("open"); if (msg) openForwardScreen([msg]); };
+    document.getElementById("ddForwardSalon").onclick = async () => { msgDropdown.classList.remove("open"); await forwardMsgToSalon(); };
+    document.getElementById("ddCopyMsg").onclick = () => { if (activeMenuMsg?.text) navigator.clipboard?.writeText(activeMenuMsg.text).catch(() => {}); msgDropdown.classList.remove("open"); };
+    document.getElementById("ddDeleteMsg").onclick = async () => { if (!activeMenuMsg || !activeChatId) return; const id = activeMenuMsg.id; currentMessages = currentMessages.filter(x => x.id !== id); renderMessages(); try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", id)); } catch (_) {} msgDropdown.classList.remove("open"); };
+    document.addEventListener("click", (e) => { if (!e.target.closest("#msgDropdown") && !e.target.closest(".msg-menu-btn")) msgDropdown.classList.remove("open"); });
 
-      document.addEventListener("dooz:react", async (e) => {
-        const { msgId, emoji } = e.detail || {};
-        if (msgId && emoji) await setReaction(msgId, emoji);
-      });
+    async function pushChatMessage(payload, previewText) {
+      if (!activeChatId) return;
+      const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      const quote = replyingToMsg ? { ...replyingToMsg } : null;
+      const msgDoc = { sender: currentPhoneKey, senderName: getProfileName(myProfile.displayName, currentPhoneKey), ...payload, ...(quote ? { replyTo: quote } : {}), reactions: {}, time, createdAt: serverTimestamp() };
+      await addDoc(collection(db, "dooz_chats", activeChatId, "messages"), msgDoc);
+      await setDoc(doc(db, "dooz_chats", activeChatId), { lastMessage: previewText, lastSender: currentPhoneKey, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      if (activeOtherPhone) triggerServerPush({ toPhone: activeOtherPhone, title: getProfileName(myProfile.displayName, currentPhoneKey), body: previewText, type: "message", roomId: activeChatId });
+      clearReplyTarget();
+    }
 
-      document.getElementById("sel-close")?.addEventListener("click", () => {
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-      });
+    async function sendTextMessage() { const text = msgInput.value.trim(); if (!text || !activeChatId) return; msgInput.value = ""; autoResizeComposer(); updateComposerMode(); setPresence(true, ""); await pushChatMessage({ type: "text", text }, text); }
+    msgInput.addEventListener("input", () => { autoResizeComposer(); updateComposerMode(); setPresence(true, activeChatId || ""); clearTimeout(typingTimeout); typingTimeout = setTimeout(() => setPresence(true, ""), 1800); });
+    msgInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendTextMessage(); } });
+    document.getElementById("micOrSendBtn").onclick = () => { if (msgInput.value.trim()) sendTextMessage(); else startVoiceRecording(); };
 
-      document.getElementById("sel-copy")?.addEventListener("click", () => {
-        const texts = currentMessages
-          .filter(m => selectedIds.has(m.id))
-          .map(m => m.text || "")
-          .filter(Boolean);
-        if (texts.length) navigator.clipboard?.writeText(texts.join("\n")).catch(() => {});
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-      });
+    const voiceWave = document.getElementById("voiceWave"), voicePreviewAudio = document.getElementById("voicePreviewAudio"), voicePauseBtn = document.getElementById("voicePauseBtn");
+    voiceWave.innerHTML = Array.from({ length: 24 }, () => `<span class="voice-bar"></span>`).join("");
+    function setVoiceTimerText(sec) { const m = Math.floor(sec / 60), s = sec % 60; document.getElementById("voiceTimer").textContent = `${m}:${String(s).padStart(2,"0")}`; }
+    async function startVoiceRecording() { if (!activeChatId) return; try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; pendingVoiceDataUrl = ""; mediaRecorder = new MediaRecorder(stream); mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); }; mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(audioChunks, { type: "audio/webm" }), r = new FileReader(); r.onload = () => { pendingVoiceDataUrl = r.result; voicePreviewAudio.src = pendingVoiceDataUrl; voicePreviewAudio.style.display = "block"; }; r.readAsDataURL(blob); }; mediaRecorder.start(); voiceSeconds = 0; setVoiceTimerText(0); voicePreviewAudio.style.display = "none"; voicePauseBtn.textContent = "⏸ Pause"; voicePanel.classList.add("open"); clearInterval(voiceTimerInterval); voiceTimerInterval = setInterval(() => { voiceSeconds += 1; setVoiceTimerText(voiceSeconds); }, 1000); } catch (_) { alert("Micro indisponible."); } }
+    voicePauseBtn.onclick = () => { if (!mediaRecorder) return; if (mediaRecorder.state === "recording") { mediaRecorder.pause(); clearInterval(voiceTimerInterval); voicePauseBtn.textContent = "▶ Reprendre"; } else if (mediaRecorder.state === "paused") { mediaRecorder.resume(); voicePauseBtn.textContent = "⏸ Pause"; voiceTimerInterval = setInterval(() => { voiceSeconds += 1; setVoiceTimerText(voiceSeconds); }, 1000); } };
+    document.getElementById("voiceCancelBtn").onclick = () => { clearInterval(voiceTimerInterval); if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop(); pendingVoiceDataUrl = ""; voicePreviewAudio.style.display = "none"; voicePanel.classList.remove("open"); };
+    document.getElementById("voiceSendBtn").onclick = async () => { clearInterval(voiceTimerInterval); const sendAudio = async (dataUrl) => { if (!dataUrl) return; await pushChatMessage({ type: "audio", mediaData: dataUrl, text: "" }, "Message vocal"); voicePanel.classList.remove("open"); voicePreviewAudio.style.display = "none"; pendingVoiceDataUrl = ""; }; if (mediaRecorder && mediaRecorder.state !== "inactive") { const orig = mediaRecorder.onstop; mediaRecorder.onstop = () => { orig(); setTimeout(() => sendAudio(pendingVoiceDataUrl), 120); }; mediaRecorder.stop(); } else await sendAudio(pendingVoiceDataUrl); };
 
-      document.getElementById("sel-reply")?.addEventListener("click", () => {
-        const firstId = [...selectedIds][0];
-        const m = currentMessages.find(x => x.id === firstId);
-        if (m) {
-          const quote = (m.text || m.fileName || "Message").slice(0, 60);
-          msgInput.value = `↩ "${quote}" — ` + msgInput.value;
-          autoResizeComposer();
-          syncComposerButton();
-          msgInput.focus();
-        }
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-      });
+    const imageCaptionModal = document.getElementById("imageCaptionModal"), captionPreviewImg = document.getElementById("captionPreviewImg"), captionTextInput = document.getElementById("captionTextInput");
+    function openImageCaptionModal(dataUrl) { pendingImagePayload = dataUrl; captionPreviewImg.src = dataUrl; captionTextInput.value = ""; imageCaptionModal.classList.add("open"); }
+    document.getElementById("cancelCaptionBtn").onclick = () => { pendingImagePayload = null; imageCaptionModal.classList.remove("open"); };
+    document.getElementById("sendCaptionBtn").onclick = async () => { if (!pendingImagePayload || !activeChatId) return; const caption = captionTextInput.value.trim(); await pushChatMessage({ type: "image", mediaData: pendingImagePayload, text: caption }, caption || "Photo"); pendingImagePayload = null; imageCaptionModal.classList.remove("open"); };
 
-      document.getElementById("sel-forward")?.addEventListener("click", () => {
-        const firstId = [...selectedIds][0];
-        const m = currentMessages.find(x => x.id === firstId);
-        if (!m) return;
-        forwardingMsg = m;
-        const rows = allChats.filter(c => c.id !== activeChatId).map(c => {
-          const other = (c.participants || []).map(p => canonicalPhone(p)).find(p => p !== currentPhoneKey) || "";
-          const label = c.isGroup ? (c.groupName || "Groupe") : getUserInfo(other).name;
-          return `<button class="forward-target" onclick="window.confirmForwardToChat('${escapeHtml(c.id)}')">${escapeHtml(label)}</button>`;
-        }).join("");
-        document.getElementById("forwardTargets").innerHTML = rows || `<div class="empty-block">Aucune autre discussion.</div>`;
-        forwardModal.classList.add("open");
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-      });
+    const chatFileInput = document.getElementById("chatFileInput"), chatGalleryInput = document.getElementById("chatGalleryInput");
+    document.getElementById("attachFileBtn").onclick = () => chatFileInput.click();
+    chatFileInput.onchange = () => { const f = chatFileInput.files?.[0]; if (!f || !activeChatId) return; if (f.size > 900000) { alert("Fichier trop volumineux (max ~900 Ko)."); return; } const r = new FileReader(); r.onload = async () => { await pushChatMessage({ type: "file", mediaData: r.result, fileName: f.name, text: "" }, `Fichier : ${f.name}`); }; r.readAsDataURL(f); chatFileInput.value = ""; };
+    chatGalleryInput.onchange = () => { const f = chatGalleryInput.files?.[0]; if (!f || !activeChatId) return; if (f.type.startsWith("video/")) readVideoDataUrl(f, async (src) => { await pushChatMessage({ type: "video", mediaData: src, text: "" }, "Vidéo"); }); else compressImageFile(f, 900, 0.72, (d) => openImageCaptionModal(d)); chatGalleryInput.value = ""; };
 
-      document.getElementById("sel-salon")?.addEventListener("click", async () => {
-        const msgs = currentMessages.filter(m => selectedIds.has(m.id));
-        if (!msgs.length) return;
-        const now = new Date(), time = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-        const text = msgs.map(m => m.text || "").filter(Boolean).join("\n");
-        const firstImg = msgs.find(m => m.type === "image" && m.mediaData)?.mediaData || "";
-        const postData = { authorPhone: currentPhoneKey, authorName: getProfileName(myProfile.displayName, currentPhoneKey), authorPhoto: myProfile.photoUrl || "", text, link: "", imageUrl: firstImg, likes: [], comments: [], sharesCount: 0, time, createdAt: serverTimestamp() };
-        try { await addDoc(collection(db, "dooz_salon_posts"), postData); }
-        catch (_) { useSalonLocalFallback = true; salonPosts.unshift({ id: "local_"+Date.now(), ...postData }); saveSalonLocal(); renderSalonFeed(); renderProfilePage(); }
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-        alert("Publié dans le Salon.");
-      });
+    const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo"), shutterBtn = document.getElementById("shutterBtn"), camRecBadge = document.getElementById("camRecBadge");
+    async function openCameraModal() { try { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: camMode !== "photo" }); cameraVideo.srcObject = camStream; cameraScreen.classList.add("open"); } catch (_) { chatGalleryInput.click(); } }
+    function closeCameraModal() { clearInterval(camRecTimer); if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop(); camStream?.getTracks().forEach(t => t.stop()); camStream = null; camRecBadge.style.display = "none"; shutterBtn.classList.remove("recording"); cameraScreen.classList.remove("open"); }
+    document.getElementById("cameraBtn").onclick = () => { statusComposerMode = false; openCameraModal(); };
+    document.getElementById("closeCameraBtn").onclick = closeCameraModal; document.getElementById("camGalleryBtn").onclick = () => { closeCameraModal(); chatGalleryInput.click(); };
+    document.getElementById("switchCameraBtn").onclick = () => { camFacing = camFacing === "environment" ? "user" : "environment"; openCameraModal(); };
+    document.getElementById("toggleFlashBtn").onclick = async () => { camFlashOn = !camFlashOn; const track = camStream?.getVideoTracks()?.[0]; try { await track?.applyConstraints({ advanced: [{ torch: camFlashOn }] }); } catch (_) {} };
+    document.querySelectorAll(".cam-mode-btn").forEach(btn => { btn.onclick = () => { camMode = btn.dataset.mode; document.querySelectorAll(".cam-mode-btn").forEach(b => b.classList.toggle("active", b === btn)); }; });
+    shutterBtn.onclick = () => {
+      if (camMode === "photo") {
+        const canvas = document.createElement("canvas"); canvas.width = cameraVideo.videoWidth || 640; canvas.height = cameraVideo.videoHeight || 480; canvas.getContext("2d").drawImage(cameraVideo, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL("image/jpeg", 0.78); closeCameraModal();
+        if (statusComposerMode) { pendingStatusItems.push({ src: dataUrl, type: "image" }); statusComposerMode = false; openStatusComposer(""); } else openImageCaptionModal(dataUrl);
+        return;
+      }
+      if (!camRecorder || camRecorder.state === "inactive") {
+        camChunks = []; camRecorder = new MediaRecorder(camStream); camRecorder.ondataavailable = (e) => { if (e.data.size > 0) camChunks.push(e.data); };
+        camRecorder.onstop = () => { const blob = new Blob(camChunks, { type: "video/webm" }), r = new FileReader(); r.onload = async () => { closeCameraModal(); if (statusComposerMode) { pendingStatusItems.push({ src: r.result, type: "video" }); statusComposerMode = false; openStatusComposer(""); } else await pushChatMessage({ type: "video", mediaData: r.result, text: "" }, camMode === "note" ? "Note vidéo" : "Vidéo"); }; r.readAsDataURL(blob); };
+        camRecorder.start(); shutterBtn.classList.add("recording"); camRecSec = 0; camRecBadge.style.display = "inline-block"; camRecBadge.textContent = "REC 0:00"; camRecTimer = setInterval(() => { camRecSec += 1; camRecBadge.textContent = `REC ${Math.floor(camRecSec/60)}:${String(camRecSec%60).padStart(2,"0")}`; }, 1000);
+      } else camRecorder.stop();
+    };
 
-      document.getElementById("sel-delete")?.addEventListener("click", async () => {
-        if (!activeChatId || !selectedIds.size) return;
-        if (!confirm(`Supprimer ${selectedIds.size} message(s) ?`)) return;
-        const ids = [...selectedIds];
-        for (const id of ids) {
-          const m = currentMessages.find(x => x.id === id);
-          if (m && canonicalPhone(m.sender) === currentPhoneKey) {
-            try { await deleteDoc(doc(db, "dooz_chats", activeChatId, "messages", id)); } catch (_) {}
-          }
-        }
-        selectedIds.clear();
-        updateSelectionUI();
-        hideReactionBar();
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#dooz-reaction-bar, .msg-bubble, [data-msg-id]")) hideReactionBar();
-      });
-    })();
-
-    /* ---------- NAVIGATION ---------- */
-    const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine Vandooz" };
+    /* Navigation */
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
         document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
-        document.getElementById("tab-" + tab).classList.add("active");
-        document.getElementById("headerTitle").textContent = titles[tab];
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        const titles = { chats: "Dooz", salon: "Salon", calls: "Appels", profile: "Profil", vitrine: "Vitrine Vandooz" };
+        document.getElementById("headerTitle").textContent = titles[tab] || "Dooz";
         document.getElementById("searchWrap").style.display = tab === "chats" ? "block" : "none";
         document.getElementById("newChatBtn").style.display = tab === "chats" ? "grid" : "none";
-        if (tab === "vitrine") loadVandoozVitrine();
-        if (tab === "salon") { renderSalonStories(); renderSalonFeed(); }
         if (tab === "profile") { if (!keepVisitorProfile) viewingProfilePhone = ""; renderProfilePage(); }
-        if (tab === "calls") renderCallsList();
+        if (tab === "salon") { renderSalonStories(); renderSalonFeed(); }
+        if (tab === "vitrine") loadVandoozVitrine(false);
       };
     });
     updateSalonLockUI();
