@@ -3018,5 +3018,28 @@
   };
   $("profileOwnerCtas").after(btn);
     </script>
+<!-- À coller dans la page de DOOZ (pas Vandooz), juste avant </body> -->
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get("msg")) sessionStorage.setItem("dz_msg", q.get("msg"));
+  else if (q.get("n")) sessionStorage.removeItem("dz_msg");
+
+  const attente = setInterval(() => {
+    const msg = sessionStorage.getItem("dz_msg");
+    if (!msg) return clearInterval(attente);
+    const champ = [...document.querySelectorAll('input,textarea,[contenteditable="true"]')].find(e =>
+      e.offsetParent && /^message\W*$/i.test(e.getAttribute("placeholder") || e.dataset.placeholder || e.getAttribute("aria-label") || ""));
+    if (!champ) return; // discussion pas encore ouverte
+    if (champ.isContentEditable) champ.textContent = msg;
+    else champ.value = msg;
+    champ.dispatchEvent(new Event("input", { bubbles: true }));
+    champ.focus();
+    sessionStorage.removeItem("dz_msg");
+    clearInterval(attente);
+  }, 500);
+})();
+</script>
+
 </body>
 </html>
