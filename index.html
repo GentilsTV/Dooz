@@ -2839,6 +2839,136 @@
       .catch(() => alert("La zone n'a pas pu être enregistrée."));
   }, true);
 </script>
+<!-- DOOZ CORRECTIONS : coller juste avant </body>, sous tous les autres blocs -->
+<style>
+  /* Contacts / Abonnés en menu déroulant */
+  .fr-head { cursor:pointer; margin-bottom:0 !important; min-height:36px; }
+  .fr-head h3::after { content:" ▾"; color:var(--muted); }
+  .fr-open .fr-head h3::after { content:" ▴"; }
+  #profileFriendsGrid { display:none; }
+  .fr-open #profileFriendsGrid { display:block; max-height:340px; overflow-y:auto; margin-top:8px; }
+  #profileFriendsGrid .profile-friend-card { flex-direction:row; gap:12px; padding:8px 0; text-align:left; border-bottom:1px solid var(--border); }
+  #profileFriendsGrid .avatar { width:44px !important; height:44px !important; flex-shrink:0; }
+  #profileFriendsGrid .profile-friend-name { font-size:15px; }
+  /* Réactions */
+  .salon-act-btn { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .rx-pick { position:fixed; z-index:1000; display:flex; gap:4px; padding:6px 8px; border-radius:30px; background:#202c33; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .rx-pick button { width:42px; height:42px; border:0; background:none; font-size:25px; }
+  .post-reactions-right { font-size:17px; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, updateDoc, collection, query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const feeds = [$("salonFeed"), $("profileMyPostsList")];
+  const idOf = el => el.getAttribute("onclick")?.match(/toggleSalonLike\('(.+)'\)/)?.[1];
+  let posts = {}, me = "", off = null;
+
+  function decorate() {
+    feeds.forEach(feed => feed.querySelectorAll("article").forEach(card => {
+      const btn = card.querySelector('[onclick*="toggleSalonLike"]');
+      const id = btn && idOf(btn), post = posts[id];
+
+      /* Bouton Booster aussi sur le profil (le clic est géré par le bloc BOOST) */
+      const actions = card.querySelector(".post-owner-actions");
+      if (actions && !actions.querySelector(".dz-boost")) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "post-mini-btn dz-boost"; b.textContent = "🚀 Booster";
+        actions.append(b);
+      }
+      if (!post) return;
+
+      const map = post.reactions || {};
+      const all = [...new Set([...(post.likes || []), ...Object.keys(map)])].map(p => map[p] || "👍");
+      const sign = me + all.join("") + (map[me] || "");
+      if (card.dataset.rx === sign) return;
+      card.dataset.rx = sign;
+
+      card.querySelector(".post-reactions-right").textContent = [...new Set(all)].slice(0, 3).join("");
+      btn.querySelector("span").textContent = all.length;
+      if (map[me] && map[me] !== "👍") {
+        btn.querySelector("svg").style.display = "none";
+        btn.prepend(map[me]);
+      }
+    }));
+  }
+  feeds.forEach(f => new MutationObserver(decorate).observe(f, { childList: true, subtree: true }));
+
+  onAuthStateChanged(auth, user => {
+    off?.(); posts = {}; me = user ? user.email.split("@")[0] : "";
+    if (user) off = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), snap => {
+      posts = {}; snap.forEach(d => posts[d.id] = d.data()); decorate();
+    });
+  });
+
+  /* emoji = null : retirer ma réaction */
+  function react(id, emoji) {
+    updateDoc(doc(db, "dooz_salon_posts", id), {
+      ["reactions." + me]: emoji || deleteField(),
+      likes: emoji ? arrayUnion(me) : arrayRemove(me)
+    }).catch(() => alert("Réaction non enregistrée."));
+  }
+  window.toggleSalonLike = id => {
+    const p = posts[id];
+    if (p) react(id, (p.likes || []).includes(me) ? null : "👍");
+  };
+
+  /* Appui long sur le pouce */
+  let timer = null, held = false, pick = null, x = 0, y = 0;
+  const closePick = () => { pick?.remove(); pick = null; };
+  const likeBtn = e => e.target.closest?.('[onclick*="toggleSalonLike"]');
+  document.addEventListener("pointerdown", e => {
+    held = false;
+    if (pick && !pick.contains(e.target)) closePick();
+    const btn = likeBtn(e);
+    if (!btn) return;
+    const id = idOf(btn), r = btn.getBoundingClientRect();
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => {
+      held = true;
+      navigator.vibrate?.(25);
+      pick = document.createElement("div");
+      pick.className = "rx-pick";
+      ["👍", "❤️", "😂", "😮", "😢", "🙏"].forEach(em => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = em;
+        b.onclick = () => { react(id, em); closePick(); };
+        pick.append(b);
+      });
+      pick.style.left = "12px";
+      pick.style.top = Math.max(60, r.top - 62) + "px";
+      document.body.append(pick);
+    }, 450);
+  }, true);
+  const cancel = () => clearTimeout(timer);
+  document.addEventListener("pointerup", cancel, true);
+  document.addEventListener("pointercancel", cancel, true);
+  document.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 12) cancel(); }, true);
+  document.addEventListener("contextmenu", e => { if (likeBtn(e)) e.preventDefault(); }, true);
+  addEventListener("click", e => { if (held && likeBtn(e)) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+  /* Menu déroulant des contacts */
+  const section = $("profileFriendsGrid").parentElement, head = section.querySelector(".profile-section-header");
+  head.classList.add("fr-head");
+  head.onclick = () => section.classList.toggle("fr-open");
+  /* Corrige l'affichage « +225 225… » */
+  const clean = () => section.querySelectorAll(".profile-friend-name").forEach(n => {
+    const t = n.textContent.replace(/^\+225 225(?=\d{10}$)/, "+225 ");
+    if (t !== n.textContent) n.textContent = t;
+  });
+  new MutationObserver(clean).observe($("profileFriendsGrid"), { childList: true });
+
+  /* Contacts du téléphone : afficher la vraie cause de l'échec */
+  if (navigator.contacts?.select) {
+    const select = navigator.contacts.select.bind(navigator.contacts);
+    navigator.contacts.select = (...args) => select(...args).catch(err => {
+      setTimeout(() => alert("Contacts : " + err.name + ". Ouvrez le site en https directement dans Chrome."), 100);
+      throw err;
+    });
+  }
+</script>
 
 </body>
 </html>
