@@ -2111,5 +2111,225 @@
   });
 })();
 </script>
+<!-- DOOZ SELECTION : coller juste avant </body>, sous les autres blocs -->
+<style>
+  .msg-menu-wrap, #msgDropdown { display:none !important; }
+  #chatScreen .chat-messages, #chatScreen .chat-messages *, #dooz-selection-bar, #dooz-reaction-bar {
+    -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none;
+  }
+  .msg img { -webkit-user-drag:none; }
+</style>
+<script>
+(() => {
+  const list = document.getElementById("chatMessages");
+
+  /* Pas de menu du navigateur pendant un appui long */
+  list.addEventListener("contextmenu", e => e.preventDefault());
+
+  /* Appui long aussi sur les vidéos, vocaux et fichiers */
+  list.addEventListener("pointerdown", e => {
+    const bubble = e.target.closest(".msg");
+    if (!bubble || !e.target.closest("video, audio, a, .msg button")) return;
+    if (e.target.closest(".msg-rx-chip, .toggle-more-btn")) return;
+    bubble.dispatchEvent(new PointerEvent("pointerdown", { clientX:e.clientX, clientY:e.clientY }));
+  }, true);
+
+  /* Message déjà en sélection : un toucher sélectionne, sans lancer la lecture */
+  list.addEventListener("click", e => {
+    const media = e.target.closest("video, audio, a, .msg button");
+    if (!media || !document.querySelector(".msg.selected")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    media.closest(".msg").click();
+  }, true);
+
+  /* Rester sur le message au lieu de redescendre */
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+  let anchor = null, lastId = "", atBottom = true;
+  const remember = () => {
+    const msgs = [...list.querySelectorAll(".msg")];
+    if (!msgs.length) return;
+    const top = list.getBoundingClientRect().top;
+    const first = msgs.find(m => m.getBoundingClientRect().bottom > top);
+    if (first) anchor = { id:first.dataset.msgId, y:first.getBoundingClientRect().top - top };
+    atBottom = list.scrollHeight - desc.get.call(list) - list.clientHeight < 80;
+  };
+  const restore = () => {
+    const m = anchor && list.querySelector(`.msg[data-msg-id="${CSS.escape(anchor.id)}"]`);
+    if (m) desc.set.call(list, desc.get.call(list) + m.getBoundingClientRect().top - list.getBoundingClientRect().top - anchor.y);
+  };
+  list.addEventListener("scroll", remember, { passive:true });
+  Object.defineProperty(list, "scrollTop", {
+    get() { return desc.get.call(list); },
+    set(value) {
+      const msgs = list.querySelectorAll(".msg");
+      const id = msgs.length ? msgs[msgs.length - 1].dataset.msgId : "";
+      if (id !== lastId || atBottom || !anchor) {
+        desc.set.call(list, value);
+        atBottom = true;
+      } else {
+        restore();
+        requestAnimationFrame(restore);
+      }
+      lastId = id;
+    }
+  });
+})();
+</script>
+<!-- DOOZ DIRECT : coller juste avant </body>, sous tous les autres blocs -->
+<style>
+  .dl-bar { position:fixed; left:12px; right:12px; top:calc(var(--safe-t) + 70px); z-index:300; background:#0f4a3b; color:#fff; border-radius:14px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+  .dl-bar button, .dl-top button { border:0; border-radius:16px; padding:8px 14px; background:#ea4c5f; color:#fff; font-weight:600; }
+  .dl-view { position:fixed; inset:0; z-index:400; background:var(--bg); display:flex; flex-direction:column; }
+  .dl-top { display:flex; justify-content:space-between; align-items:center; padding:calc(var(--safe-t) + 10px) 14px 10px; font-size:14px; }
+  .dl-map { flex:1; }
+  .dl-choice { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.5); display:flex; flex-direction:column; justify-content:flex-end; gap:8px; padding:16px; }
+  .dl-choice button { height:52px; border:0; border-radius:26px; background:#1f2c34; color:#e9edef; font-size:15px; font-weight:600; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* Vocaux : lecture depuis un fichier en mémoire, un seul à la fois */
+  const play = HTMLMediaElement.prototype.play, playing = new Set();
+  HTMLMediaElement.prototype.play = function () {
+    if (!this.src.startsWith("data:audio")) return play.call(this);
+    playing.forEach(a => a !== this && a.pause());
+    playing.add(this);
+    return fetch(this.src).then(r => r.blob()).then(b => { this.src = URL.createObjectURL(b); playing.add(this); return play.call(this); });
+  };
+  document.addEventListener("play", e => document.querySelectorAll("audio.msg-audio").forEach(a => a !== e.target && a.pause()), true);
+
+  /* Appels : évite le son en double, et bascule haut-parleur / écouteur */
+  $("remoteVideo").muted = true;
+  let stream = null, pc = null, speaker = true;
+  const getMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = async c => {
+    const s = await getMedia(c);
+    if (c.audio && $("callModal").classList.contains("open")) { stream = s; speaker = true; $("speakerBtn").classList.add("active"); }
+    return s;
+  };
+  const Peer = window.RTCPeerConnection;
+  window.RTCPeerConnection = class extends Peer { constructor(...a) { super(...a); pc = this; } };
+  document.addEventListener("click", async e => {
+    if (!e.target.closest("#speakerBtn")) return;
+    e.stopPropagation();
+    const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+    const wanted = inputs.find(d => (speaker ? /earpiece|écouteur|combiné/i : /speakerphone|haut-parleur/i).test(d.label));
+    const old = stream?.getAudioTracks()[0];
+    if (!wanted || !old) return alert("Ce téléphone ne permet pas de changer de sortie ici.");
+    try {
+      const track = (await getMedia({ audio: { deviceId: { exact: wanted.deviceId }, echoCancellation: true, noiseSuppression: true } })).getAudioTracks()[0];
+      track.enabled = old.enabled;
+      await pc?.getSenders().find(s => s.track?.kind === "audio")?.replaceTrack(track);
+      old.stop();
+      stream.removeTrack(old);
+      stream.addTrack(track);
+      speaker = !speaker;
+      $("speakerBtn").classList.toggle("active", speaker);
+    } catch (_) { alert("Impossible de changer de sortie."); }
+  }, true);
+})();
+</script>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, collection, addDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  const db = getFirestore(getApp()), auth = getAuth(getApp()), $ = id => document.getElementById(id);
+  let share = null, pass = false;
+
+  async function stop() {
+    if (!share) return;
+    const s = share; share = null;
+    navigator.geolocation.clearWatch(s.watch);
+    clearTimeout(s.timer);
+    s.bar.remove();
+    s.lock?.release().catch(() => {});
+    if (s.ref) await updateDoc(s.ref, { until: 0, lat: deleteField(), lng: deleteField() }).catch(() => {});
+  }
+
+  function start() {
+    if (share) return alert("Un partage est déjà en cours.");
+    const chat = $("activeName").textContent, until = Date.now() + 3600000;
+    const bar = document.createElement("div");
+    bar.className = "dl-bar";
+    bar.innerHTML = `<span>📍 Position en direct (1 h)</span><button type="button">Arrêter</button>`;
+    bar.lastChild.onclick = stop;
+    document.body.append(bar);
+    const s = share = { bar, last: 0, ref: null, busy: false, timer: setTimeout(stop, 3600000) };
+    navigator.wakeLock?.request("screen").then(l => s.lock = l).catch(() => {});
+    s.watch = navigator.geolocation.watchPosition(async p => {
+      if (share !== s || s.busy || Date.now() - s.last < 8000) return;
+      s.busy = true;
+      const pos = { lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() };
+      try {
+        if (s.ref) await updateDoc(s.ref, pos);
+        else {
+          if ($("activeName").textContent !== chat || $("chatScreen").style.display === "none") return stop();
+          s.ref = await addDoc(collection(db, "dooz_locations"), { owner: auth.currentUser.uid, until, ...pos });
+          $("msgInput").value = `📍 Position en direct (touchez pour suivre)\nlive:${s.ref.id}`;
+          $("msgInput").dispatchEvent(new Event("input"));
+          $("micOrSendBtn").click();
+        }
+        s.last = Date.now();
+      } catch (_) { alert("Partage refusé : publiez les nouvelles règles Firebase."); stop(); }
+      s.busy = false;
+    }, () => { alert("Autorisez la localisation."); stop(); }, { enableHighAccuracy: true });
+  }
+
+  /* Choix : position actuelle ou en direct */
+  document.addEventListener("click", e => {
+    const btn = e.target.closest('.at-item[data-k="loc"]');
+    if (!btn || pass) return;
+    e.stopPropagation();
+    const box = document.createElement("div");
+    box.className = "dl-choice";
+    box.innerHTML = `<button type="button">Envoyer ma position actuelle</button><button type="button">Partager en direct pendant 1 h</button><button type="button">Annuler</button>`;
+    const [now, live] = box.children;
+    box.onclick = ev => {
+      box.remove();
+      if (ev.target === now) { pass = true; btn.click(); pass = false; }
+      if (ev.target === live) { document.querySelector(".at-back")?.remove(); start(); }
+    };
+    document.body.append(box);
+  }, true);
+
+  /* Suivre une position */
+  const load = () => window.L ? Promise.resolve() : new Promise((ok, ko) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    const js = document.createElement("script");
+    js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    js.onload = ok; js.onerror = ko;
+    document.head.append(css, js);
+  });
+  $("chatMessages").addEventListener("click", async e => {
+    const id = e.target.closest(".msg-text")?.textContent.match(/live:([A-Za-z0-9]{20})/)?.[1];
+    if (!id || document.querySelector(".msg.selected")) return;
+    await load();
+    const view = document.createElement("div");
+    view.className = "dl-view";
+    view.innerHTML = `<div class="dl-top"><span>Recherche…</span><button type="button">Fermer</button></div><div class="dl-map"></div>`;
+    document.body.append(view);
+    const info = view.querySelector("span"), map = L.map(view.querySelector(".dl-map")).setView([5.35, -4.0], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+    let marker = null, data = null;
+    const label = () => {
+      if (!data) return;
+      info.textContent = data.until < Date.now() ? "Partage terminé" : `En direct • mis à jour il y a ${Math.round((Date.now() - data.at) / 1000)} s`;
+    };
+    const off = onSnapshot(doc(db, "dooz_locations", id), snap => {
+      data = snap.data();
+      if (data?.lat != null && data.until > Date.now()) {
+        const at = [data.lat, data.lng];
+        if (marker) { marker.setLatLng(at); map.panTo(at); }
+        else { marker = L.circleMarker(at, { radius: 10, color: "#fff", fillColor: "#10b981", fillOpacity: 1 }).addTo(map); map.setView(at, 16); }
+      }
+      label();
+    }, () => info.textContent = "Partage terminé ou indisponible");
+    const timer = setInterval(label, 5000);
+    view.querySelector("button").onclick = () => { off(); clearInterval(timer); map.remove(); view.remove(); };
+  });
+</script>
 </body>
 </html>
