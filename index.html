@@ -1060,7 +1060,7 @@
     const doozConfig = { apiKey: "AIzaSyDYQ5djtamYRXkzL_tYKYO8-LVnz3QerFw", authDomain: "dooz-59d92.firebaseapp.com", projectId: "dooz-59d92", storageBucket: "dooz-59d92.firebasestorage.app", messagingSenderId: "534453601884", appId: "1:534453601884:web:21f21faca4fa0e475c4899" };
     const vandoozConfig = { apiKey: "AIzaSyA07oCQ-NkLzrxP1ISXHI6WyMLw8SxvNVI", authDomain: "vandooz-v8.firebaseapp.com", projectId: "vandooz-v8", storageBucket: "vandooz-v8.firebasestorage.app", messagingSenderId: "860110097705", appId: "1:860110097705:web:82d27121a6eb20b7fdfb38" };
 
-    const FCM_VAPD_KEY = "REMPLACE_PAR_TA_CLE_VAPID";
+    const FCM_VAPD_KEY = "BMMSjlTTDQ7LYjQDikykTlxjSz2aAiXmvBb4Q_EZNuXgG3flwTT1p0FFGLsjWM89XkBenm9duMrAxWeskJ-P0OU" ;
     const PUSH_SERVER_URL = "https://REMPLACE_PAR_TON_SERVEUR_RENDER.onrender.com/push";
 
     const doozApp = getApps().length ? getApp() : initializeApp(doozConfig);
@@ -1960,53 +1960,7 @@
       };
     });
   </script>
-<!-- DOOZ TROMBONE : coller juste avant </body>, sous les autres blocs -->
-<style>
-  .at-back { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
-  .at-sheet { width:100%; max-height:75dvh; overflow-y:auto; background:#111b21; color:#e9edef; border-radius:26px 26px 0 0; padding:10px 0 var(--safe-b); }
-  .at-handle { width:44px; height:5px; border-radius:9px; background:#8696a0; margin:0 auto 18px; }
-  .at-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px 4px; padding:0 8px 18px; }
-  .at-item { background:none; border:0; color:#8696a0; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:8px; }
-  .at-item span { width:64px; height:46px; border:1px solid #33434d; border-radius:23px; display:grid; place-items:center; font-size:21px; }
-  .at-gal { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
-  .at-gal button { aspect-ratio:1; border:0; background:#1f2c34; color:#aebac1; font-size:13px; overflow:hidden; padding:0; }
-  .at-gal img, .at-gal video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
-  .at-empty { text-align:center; color:#8696a0; font-size:13px; padding:8px 16px 24px; }
-  .at-form { display:flex; flex-direction:column; gap:10px; padding:0 16px 16px; }
-  .at-form input, .at-form button { height:48px; border-radius:14px; border:0; padding:0 14px; font-size:15px; background:#1f2c34; color:#e9edef; text-align:left; }
-  .at-form button.ok { background:var(--green); color:var(--on-accent); font-weight:700; text-align:center; }
-</style>
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const picked = [];
-  let back = null;
-  const close = () => { back?.remove(); back = null; };
-
-  const picker = document.createElement("input");
-  picker.type = "file";
-  picker.accept = "image/*,video/*";
-  picker.multiple = true;
-  picker.hidden = true;
-  document.body.append(picker);
-
-  /* Les dernières images choisies restent dans la grille */
-  const db = new Promise((ok, ko) => {
-    const r = indexedDB.open("dooz_galerie", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("s");
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => ko(r.error);
-  });
-  const store = mode => db.then(d => d.transaction("s", mode).objectStore("s"));
-  const save = () => store("readwrite").then(s => s.put(picked.map(p => p.file), "recent")).catch(() => {});
-  store("readonly").then(s => {
-    const r = s.get("recent");
-    r.onsuccess = () => (r.result || []).forEach(file => picked.push({ file, url: URL.createObjectURL(file) }));
-  }).catch(() => {});
-
-  function sendText(text) {
-    close();
-    const input = $("msgInput");
+input = $("msgInput");
     input.value = text;
     input.dispatchEvent(new Event("input"));
     $("micOrSendBtn").click();
@@ -2067,48 +2021,175 @@
       back.querySelector(".at-gal").append(b);
     });
   }
+<!-- DOOZ TROMBONE : coller juste avant </body> (remplace l'ancien) -->
+<style>
+  .at-back { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
+  .at-sheet { width:100%; max-height:80dvh; overflow-y:auto; background:#111b21; color:#e9edef; border-radius:26px 26px 0 0; padding:10px 0 var(--safe-b); }
+  .at-handle { width:44px; height:5px; border-radius:9px; background:#8696a0; margin:0 auto 16px; }
+  .at-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 4px; padding:0 8px 16px; }
+  .at-item { background:none; border:0; color:#aebac1; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .at-item span { width:66px; height:46px; border:1px solid #33434d; border-radius:23px; display:grid; place-items:center; }
+  .at-item svg { width:24px; height:24px; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .at-gal { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+  .at-gal button { aspect-ratio:1; border:0; padding:0; background:#1f2c34; color:#aebac1; font-size:13px; overflow:hidden; }
+  .at-gal img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .at-form { display:flex; flex-direction:column; gap:10px; padding:0 16px 16px; }
+  .at-form input, .at-form button { height:48px; border:0; border-radius:14px; padding:0 14px; font-size:15px; background:#1f2c34; color:#e9edef; }
+  .lc { position:fixed; inset:0; z-index:250; background:var(--bg); display:flex; flex-direction:column; }
+  .lc-top { display:flex; align-items:center; gap:18px; padding:calc(var(--safe-t) + 14px) 16px 14px; font-size:19px; }
+  .lc-top button { background:none; border:0; color:inherit; font-size:24px; }
+  .lc-map { height:42%; }
+  .lc-row { display:flex; align-items:center; gap:16px; padding:14px 18px; background:none; border:0; border-bottom:1px solid var(--border); color:var(--text); font-size:16px; text-align:left; }
+  .lc-row i { width:44px; height:44px; border-radius:50%; background:var(--green); display:grid; place-items:center; font-style:normal; flex-shrink:0; }
+  .lc-row small { display:block; color:var(--muted); }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let back = null, recent = [];
+  const close = () => { back?.remove(); back = null; };
+  const picker = document.createElement("input");
+  picker.type = "file"; picker.accept = "image/*,video/*"; picker.multiple = true; picker.hidden = true;
+  document.body.append(picker);
 
-  /* Photos réduites avant envoi : un message Firestore est limité à 1 Mo */
-  async function send(file) {
+  const db = new Promise((ok, ko) => {
+    const r = indexedDB.open("dooz_galerie2", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("s");
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  });
+  const store = m => db.then(d => d.transaction("s", m).objectStore("s"));
+  store("readonly").then(s => { const r = s.get("r"); r.onsuccess = () => recent = r.result || []; }).catch(() => {});
+
+  function sendText(text) {
     close();
-    if (file.type.startsWith("image/")) {
-      const bmp = await createImageBitmap(file);
-      const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
-      const c = document.createElement("canvas");
-      c.width = bmp.width * k;
-      c.height = bmp.height * k;
-      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .7));
-      file = new File([blob], "photo.jpg", { type:"image/jpeg" });
-    }
-    if (file.size > 700 * 1024) return alert("Fichier trop lourd (700 Ko maximum).");
+    $("msgInput").value = text;
+    $("msgInput").dispatchEvent(new Event("input"));
+    $("micOrSendBtn").click();
+  }
+  function give(file) {
+    close();
     const dt = new DataTransfer();
     dt.items.add(file);
     $("chatGalleryInput").files = dt.files;
-    $("chatGalleryInput").dispatchEvent(new Event("change"));
+    $("chatGalleryInput").dispatchEvent(new Event("change", { bubbles:true }));
   }
-
-  picker.onchange = () => {
-    picked.unshift(...[...picker.files].map(file => ({ file, url: URL.createObjectURL(file) })));
+  const shrink = file => new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", .7));
+    };
+    img.onerror = ko;
+    img.src = URL.createObjectURL(file);
+  });
+  picker.onchange = async () => {
+    const files = [...picker.files];
     picker.value = "";
-    picked.splice(24);
-    save();
+    const video = files.find(f => f.type.startsWith("video/"));
+    if (video) return video.size > 700 * 1024 ? alert("Vidéo trop lourde (700 Ko maximum).") : give(video);
+    for (const f of files.reverse()) { try { recent.unshift(await shrink(f)); } catch (_) { alert("Image illisible."); } }
+    recent = recent.slice(0, 24);
+    store("readwrite").then(s => s.put(recent, "r")).catch(() => {});
     menu();
   };
 
+  function open(html) {
+    close();
+    back = document.createElement("div");
+    back.className = "at-back";
+    back.innerHTML = `<div class="at-sheet"><div class="at-handle"></div>${html}</div>`;
+    back.onclick = e => { if (e.target === back) close(); };
+    document.body.append(back);
+  }
+  function form(fields, build) {
+    open(`<div class="at-form">${fields.map(f => `<input placeholder="${f}">`).join("")}<button type="button">Envoyer</button></div>`);
+    back.querySelector("button").onclick = () => {
+      const v = [...back.querySelectorAll("input")].map(i => i.value.trim());
+      if (!v[0] || !v[1]) return alert("Remplissez les deux premiers champs.");
+      sendText(build(v));
+    };
+  }
+
+  function location() {
+    close();
+    const v = document.createElement("div");
+    v.className = "lc";
+    v.innerHTML = `<div class="lc-top"><button type="button">←</button>Envoyer la localisation</div><div class="lc-map"></div>
+      <button type="button" class="lc-row"><i>📡</i>Partager localisation en direct</button>
+      <button type="button" class="lc-row"><i>🙋</i>Demander la localisation</button>
+      <button type="button" class="lc-row"><i>◎</i><span>Envoyer votre localisation actuelle<small>Recherche…</small></span></button>`;
+    document.body.append(v);
+    const [live, ask, now] = v.querySelectorAll(".lc-row");
+    let pos = null, map = null;
+    const quit = () => { map?.remove(); v.remove(); };
+    v.querySelector(".lc-top button").onclick = quit;
+    live.onclick = () => { quit(); window.doozLive ? window.doozLive() : alert("Ajoutez le nouveau bloc DOOZ DIRECT."); };
+    ask.onclick = () => { quit(); sendText("📍 Peux-tu partager ta localisation ?"); };
+    now.onclick = () => {
+      if (!pos) return alert("Position pas encore trouvée.");
+      quit(); sendText(`📍 Ma position\nhttps://maps.google.com/?q=${pos.latitude},${pos.longitude}`);
+    };
+    navigator.geolocation.getCurrentPosition(p => {
+      if (!v.isConnected) return;
+      pos = p.coords;
+      now.querySelector("small").textContent = `Précis à ${Math.round(pos.accuracy)} mètres`;
+      const draw = () => {
+        if (!v.isConnected) return;
+        const at = [pos.latitude, pos.longitude];
+        map = L.map(v.querySelector(".lc-map")).setView(at, 16);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"© OpenStreetMap" }).addTo(map);
+        L.circleMarker(at, { radius:9, color:"#fff", fillColor:"#3b82f6", fillOpacity:1 }).addTo(map);
+      };
+      if (window.L) return draw();
+      const css = document.createElement("link"), js = document.createElement("script");
+      css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+      js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+      js.onload = draw;
+      document.head.append(css, js);
+    }, () => now.querySelector("small").textContent = "Autorisez la localisation", { enableHighAccuracy:true, timeout:15000 });
+  }
+
+  const actions = [
+    ["Document", "#7f66ff", "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7", () => { close(); $("chatFileInput").click(); }],
+    ["Paiements", "#02a698", "M3 6h18v12H3zM12 10a2 2 0 1 0 .1 0M6 9v6M18 9v6", () => form(["Montant (FCFA)", "Motif", "Numéro mobile money"], v => `💵 Demande de paiement : ${v[0]} FCFA\n${v[1]}${v[2] ? "\nÀ envoyer au " + v[2] : ""}`)],
+    ["Catalogue", "#54656f", "M4 10l2-6h12l2 6M5 10v10h14V10M10 20v-5h4v5", () => { close(); $("closeChatBtn").click(); document.querySelector('.nav-btn[data-tab="vitrine"]').click(); }],
+    ["Réponse rapide", "#ffbc38", "M13 2L5 13h6l-1 9 9-12h-6z", () => {
+      open(`<div class="at-form">${["Bonjour, comment puis-je vous aider ?", "Bien reçu, merci.", "Je vous rappelle dans un instant."].map(x => `<button type="button">${x}</button>`).join("")}</div>`);
+      back.querySelectorAll(".at-form button").forEach(b => b.onclick = () => sendText(b.textContent));
+    }],
+    ["Localisation", "#06cf9c", "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8a2 2 0 1 0 .1 0", location],
+    ["Contact", "#009de2", "M12 4a4 4 0 1 0 .1 0M5 20c0-4 3-6 7-6s7 2 7 6", async () => {
+      if (!navigator.contacts?.select) return form(["Nom", "Numéro"], v => `👤 ${v[0]}\n${v[1]}`);
+      close();
+      try { const [c] = await navigator.contacts.select(["name", "tel"]); if (c) sendText(`👤 ${c.name?.[0] || "Contact"}\n${c.tel?.[0] || ""}`); }
+      catch (_) { alert("Accès aux contacts impossible."); }
+    }],
+    ["Sondage", "#ffbc38", "M5 6h11M5 12h15M5 18h7", () => form(["Question", "Choix 1", "Choix 2"], v => `📊 ${v[0]}\n1. ${v[1]}${v[2] ? "\n2. " + v[2] : ""}`)],
+    ["Événement", "#ff2e74", "M4 5h16v15H4zM4 10h16M8 3v4M16 3v4", () => form(["Titre", "Date et heure", "Lieu"], v => `📅 ${v[0]}\n🕒 ${v[1]}${v[2] ? "\n📍 " + v[2] : ""}`)]
+  ];
+
+  function menu() {
+    open(`<div class="at-grid">${actions.map(([n, c, d]) => `<button type="button" class="at-item"><span><svg viewBox="0 0 24 24" style="stroke:${c}"><path d="${d}"/></svg></span>${n}</button>`).join("")}</div><div class="at-gal"><button type="button" data-cam>📷<br>Caméra</button><button type="button" data-pick>🖼️<br>Galerie</button></div>`);
+    back.querySelector("[data-cam]").onclick = () => { close(); $("cameraBtn").click(); };
+    back.querySelector("[data-pick]").onclick = () => picker.click();
+    back.querySelectorAll(".at-item").forEach((b, i) => b.onclick = () => actions[i][3]());
+    recent.forEach(src => {
+      const b = document.createElement("button"), img = document.createElement("img");
+      b.type = "button"; img.src = src; b.append(img);
+      b.onclick = async () => give(new File([await (await fetch(src)).blob()], "photo.jpg", { type:"image/jpeg" }));
+      back.querySelector(".at-gal").append(b);
+    });
+  }
+
   document.addEventListener("click", e => {
     if (!e.target.closest("#attachFileBtn")) return;
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     $("msgInput").blur();
     menu();
   }, true);
-
-  /* Ouvrir la carte en touchant une position reçue */
-  $("chatMessages").addEventListener("click", e => {
-    const url = e.target.closest(".msg-text")?.textContent.match(/https:\/\/maps\.google\.com\/\?q=[-\d.,]+/);
-    if (url && !document.querySelector(".msg.selected")) window.open(url[0], "_blank", "noopener");
-  });
 })();
 </script>
 <!-- DOOZ SELECTION : coller juste avant </body>, sous les autres blocs -->
@@ -2185,6 +2266,13 @@
   .dl-map { flex:1; }
   .dl-choice { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.5); display:flex; flex-direction:column; justify-content:flex-end; gap:8px; padding:16px; }
   .dl-choice button { height:52px; border:0; border-radius:26px; background:#1f2c34; color:#e9edef; font-size:15px; font-weight:600; }
+  .mc { position:relative; width:250px; max-width:100%; height:150px; overflow:hidden; border-radius:8px; background:#1f2c34; cursor:pointer; white-space:normal; }
+  .mc img.t { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none; filter:invert(1) hue-rotate(180deg) brightness(.85); }
+  .mc b { position:absolute; left:50%; top:50%; transform:translate(-50%,-90%); font-size:30px; }
+  .mc b.av { transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; border:3px solid #fff; background:#0f4a3b; overflow:hidden; display:grid; place-items:center; font-size:22px; }
+  .mc b img { width:100%; height:100%; object-fit:cover; }
+  .mc small { position:absolute; right:4px; bottom:2px; font-size:9px; color:#aebac1; }
+  .mc-foot { font-size:13px; color:#aebac1; padding:6px 2px 0; }
 </style>
 <script>
 (() => {
@@ -2232,9 +2320,17 @@
 })();
 </script>
 <script type="module">
-  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
   import { getFirestore, doc, collection, addDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  /* Attend que le script principal ait créé l'application Firebase */
+  const wait = setInterval(() => {
+    if (!getApps().some(a => a.name === "[DEFAULT]")) return;
+    clearInterval(wait);
+    run();
+  }, 300);
+
+  function run() {
   const db = getFirestore(getApp()), auth = getAuth(getApp()), $ = id => document.getElementById(id);
   let share = null;
 
@@ -2267,7 +2363,7 @@
         else {
           if ($("activeName").textContent !== chat || $("chatScreen").style.display === "none") return stop();
           s.ref = await addDoc(collection(db, "dooz_locations"), { owner: auth.currentUser.uid, until, ...pos });
-          $("msgInput").value = `📍 Position en direct (touchez pour suivre)\nlive:${s.ref.id}`;
+          $("msgInput").value = `📍 Position en direct (touchez pour suivre)\nlive:${s.ref.id}\n@${pos.lat.toFixed(5)},${pos.lng.toFixed(5)}`;
           $("msgInput").dispatchEvent(new Event("input"));
           $("micOrSendBtn").click();
         }
@@ -2279,6 +2375,60 @@
 
   window.doozLive = start;
 
+  /* Cartes dans la discussion */
+  const lives = new Map();
+  function draw(box, lat, lng) {
+    const n = 2 ** 16, r = lat * Math.PI / 180;
+    const x = (lng + 180) / 360 * n * 256, y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n * 256;
+    box.querySelectorAll("img.t").forEach(i => i.remove());
+    for (let tx = Math.floor((x - 125) / 256); tx <= Math.floor((x + 125) / 256); tx++)
+      for (let ty = Math.floor((y - 75) / 256); ty <= Math.floor((y + 75) / 256); ty++) {
+        const img = document.createElement("img");
+        img.className = "t"; img.alt = "Carte";
+        img.src = `https://tile.openstreetmap.org/16/${tx}/${ty}.png`;
+        img.style.left = `calc(50% + ${tx * 256 - x}px)`;
+        img.style.top = `${75 + ty * 256 - y}px`;
+        box.prepend(img);
+      }
+  }
+  function cards() {
+    $("chatMessages").querySelectorAll(".msg-text:not([data-map])").forEach(text => {
+      const raw = text.textContent;
+      const id = raw.match(/live:([A-Za-z0-9]{20})/)?.[1];
+      const at = raw.match(/(?:\?q=|@)(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+      if (!id && !(at && raw.includes("maps.google.com"))) return;
+      text.dataset.map = "1";
+      text.style.display = "none";
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<div class="mc"><b>${id ? "" : "📍"}</b><small>© OpenStreetMap</small></div><div class="mc-foot"></div>`;
+      const box = wrap.firstChild, foot = wrap.lastChild, pin = box.querySelector("b");
+      text.after(wrap);
+      if (at) draw(box, +at[1], +at[2]);
+      if (!id) {
+        foot.remove();
+        box.onclick = () => document.querySelector(".msg.selected") || window.open(`https://maps.google.com/?q=${at[1]},${at[2]}`, "_blank", "noopener");
+        return;
+      }
+      const mine = text.closest(".msg").classList.contains("me");
+      const photo = mine ? document.querySelector("#salonTopAvatar img") : ($("activeAvatarImg").style.display !== "none" ? $("activeAvatarImg") : null);
+      pin.className = "av";
+      if (photo) { const i = document.createElement("img"); i.src = photo.src; i.alt = ""; pin.append(i); } else pin.textContent = "👤";
+      let entry = lives.get(id);
+      if (!entry) {
+        lives.set(id, entry = { data: null, ended: false, paint: null });
+        onSnapshot(doc(db, "dooz_locations", id), s => { entry.data = s.data(); entry.paint?.(); }, () => { entry.ended = true; entry.paint?.(); });
+      }
+      entry.paint = () => {
+        const d = entry.data, on = !entry.ended && d && d.until > Date.now();
+        foot.textContent = on ? "🟢 Localisation en direct" : (entry.ended || d ? "Fin de localisation en direct" : "Chargement…");
+        if (on && d.lat != null) draw(box, d.lat, d.lng);
+      };
+      entry.paint();
+    });
+  }
+  new MutationObserver(cards).observe($("chatMessages"), { childList: true, subtree: true });
+  cards();
+
   /* Suivre une position */
   const load = () => window.L ? Promise.resolve() : new Promise((ok, ko) => {
     const css = document.createElement("link");
@@ -2289,7 +2439,7 @@
     document.head.append(css, js);
   });
   $("chatMessages").addEventListener("click", async e => {
-    const id = e.target.closest(".msg-text")?.textContent.match(/live:([A-Za-z0-9]{20})/)?.[1];
+    const id = e.target.closest(".msg")?.querySelector(".msg-text")?.textContent.match(/live:([A-Za-z0-9]{20})/)?.[1];
     if (!id || document.querySelector(".msg.selected")) return;
     await load();
     const view = document.createElement("div");
@@ -2315,6 +2465,7 @@
     const timer = setInterval(label, 5000);
     view.querySelector("button").onclick = () => { off(); clearInterval(timer); map.remove(); view.remove(); };
   });
+  }
 </script>
 <!-- DOOZ BASE : coller juste avant </body> -->
 <style>
