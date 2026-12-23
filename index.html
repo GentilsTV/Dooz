@@ -1928,7 +1928,18 @@
 
     const cameraScreen = document.getElementById("cameraScreen"), cameraVideo = document.getElementById("cameraVideo"), shutterBtn = document.getElementById("shutterBtn"), camRecBadge = document.getElementById("camRecBadge");
     async function startCameraStream() { if (camStream) camStream.getTracks().forEach(t => t.stop()); const withAudio = camMode !== "photo"; try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: withAudio }); } catch (_) { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false }); } cameraVideo.srcObject = camStream; }
-    async function openCameraModal() { cameraScreen.classList.add("open"); await startCameraStream(); }
+    async function openCameraModal() {
+  cameraScreen.classList.add("open");
+  try { await startCameraStream(); }
+  catch (_) {
+    cameraScreen.classList.remove("open");
+    if (statusComposerMode) openStatusComposer("");
+    const i = document.getElementById(statusComposerMode ? "statusFilesInput" : "chatGalleryInput");
+    i.setAttribute("capture", "environment");
+    i.click();
+    i.removeAttribute("capture");
+  }
+    }
     document.getElementById("cameraBtn").onclick = () => { statusComposerMode = false; openCameraModal(); };
     document.getElementById("closeCameraBtn").onclick = () => { if (camRecorder && camRecorder.state !== "inactive") camRecorder.stop(); clearInterval(camRecTimer); camRecBadge.style.display = "none"; shutterBtn.classList.remove("recording"); camStream?.getTracks().forEach(t => t.stop()); camStream = null; cameraScreen.classList.remove("open"); };
     document.getElementById("switchCameraBtn").onclick = async () => { camFacing = camFacing === "environment" ? "user" : "environment"; await startCameraStream(); };
@@ -1960,67 +1971,6 @@
       };
     });
   </script>
-input = $("msgInput");
-    input.value = text;
-    input.dispatchEvent(new Event("input"));
-    $("micOrSendBtn").click();
-  }
-
-  function open(html) {
-    close();
-    back = document.createElement("div");
-    back.className = "at-back";
-    back.innerHTML = `<div class="at-sheet"><div class="at-handle"></div>${html}</div>`;
-    back.onclick = e => { if (e.target === back) close(); };
-    document.body.append(back);
-  }
-
-  function form(fields, build) {
-    open(`<div class="at-form">${fields.map(f => `<input placeholder="${f}">`).join("")}<button type="button" class="ok">Envoyer</button></div>`);
-    back.querySelector(".ok").onclick = () => {
-      const v = [...back.querySelectorAll("input")].map(i => i.value.trim());
-      if (!v[0] || !v[1]) return alert("Remplissez les deux champs.");
-      sendText(build(v));
-    };
-  }
-
-  const actions = {
-    doc: ["📄", "Document", () => { close(); $("chatFileInput").click(); }],
-    contact: ["👤", "Contact", async () => {
-      if (!navigator.contacts?.select) return form(["Nom", "Numéro"], v => `👤 ${v[0]}\n${v[1]}`);
-      close();
-      try {
-        const [c] = await navigator.contacts.select(["name", "tel"]);
-        if (c) sendText(`👤 ${c.name?.[0] || "Contact"}\n${c.tel?.[0] || ""}`);
-      } catch (_) { alert("Accès aux contacts impossible."); }
-    }],
-    gal: ["🖼️", "Galerie", () => picker.click()],
-    loc: ["📍", "Localisation", () => {
-      close();
-      if (!navigator.geolocation) return alert("Localisation indisponible.");
-      alert("Recherche de votre position…");
-      const chat = $("activeName").textContent;
-      navigator.geolocation.getCurrentPosition(
-        p => { if ($("chatScreen").style.display !== "none" && $("activeName").textContent === chat) sendText(`📍 Ma position\nhttps://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`); },
-        () => alert("Autorisez la localisation."), { enableHighAccuracy:true, timeout:15000 });
-    }],
-    shop: ["🏪", "Vitrine", () => { close(); $("closeChatBtn").click(); document.querySelector('.nav-btn[data-tab="vitrine"]').click(); }]
-  };
-
-  function menu() {
-    open(`<div class="at-grid">${Object.entries(actions).map(([k, a]) => `<button type="button" class="at-item" data-k="${k}"><span>${a[0]}</span>${a[1]}</button>`).join("")}</div>
-      <div class="at-gal"></div>${picked.length ? "" : '<p class="at-empty">Touchez Galerie pour ajouter vos photos ici.</p>'}`);
-    back.querySelectorAll("[data-k]").forEach(b => b.onclick = () => actions[b.dataset.k][2]());
-    picked.forEach(item => {
-      const b = document.createElement("button");
-      b.type = "button";
-      const m = document.createElement(item.file.type.startsWith("video/") ? "video" : "img");
-      m.src = item.url;
-      b.append(m);
-      b.onclick = () => send(item.file);
-      back.querySelector(".at-gal").append(b);
-    });
-  }
 <!-- DOOZ TROMBONE : coller juste avant </body> (remplace l'ancien) -->
 <style>
   .at-back { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
@@ -2154,7 +2104,7 @@ input = $("msgInput");
 
   const actions = [
     ["Document", "#7f66ff", "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7", () => { close(); $("chatFileInput").click(); }],
-    ["Paiements", "#02a698", "M3 6h18v12H3zM12 10a2 2 0 1 0 .1 0M6 9v6M18 9v6", () => form(["Montant (FCFA)", "Motif", "Numéro mobile money"], v => `💵 Demande de paiement : ${v[0]} FCFA\n${v[1]}${v[2] ? "\nÀ envoyer au " + v[2] : ""}`)],
+    ["Paiements", "#02a698", "M3 6h18v12H3zM12 10a2 2 0 1 0 .1 0M6 9v6M18 9v6", () => form(["Montant (FCFA)", "Motif", "Lien de paiement (https://…)"], v => `💵 Demande de paiement : ${v[0]} FCFA\n${v[1]}${v[2] ? "\n👉 Payer : " + (/^https?:\/\//i.test(v[2]) ? v[2] : "https://" + v[2]) : ""}`)],
     ["Catalogue", "#54656f", "M4 10l2-6h12l2 6M5 10v10h14V10M10 20v-5h4v5", () => { close(); $("closeChatBtn").click(); document.querySelector('.nav-btn[data-tab="vitrine"]').click(); }],
     ["Réponse rapide", "#ffbc38", "M13 2L5 13h6l-1 9 9-12h-6z", () => {
       open(`<div class="at-form">${["Bonjour, comment puis-je vous aider ?", "Bien reçu, merci.", "Je vous rappelle dans un instant."].map(x => `<button type="button">${x}</button>`).join("")}</div>`);
@@ -2165,7 +2115,7 @@ input = $("msgInput");
       if (!navigator.contacts?.select) return form(["Nom", "Numéro"], v => `👤 ${v[0]}\n${v[1]}`);
       close();
       try { const [c] = await navigator.contacts.select(["name", "tel"]); if (c) sendText(`👤 ${c.name?.[0] || "Contact"}\n${c.tel?.[0] || ""}`); }
-      catch (_) { alert("Accès aux contacts impossible."); }
+      catch (_) { form(["Nom", "Numéro"], v => `👤 ${v[0]}\n${v[1]}`); }
     }],
     ["Sondage", "#ffbc38", "M5 6h11M5 12h15M5 18h7", () => form(["Question", "Choix 1", "Choix 2"], v => `📊 ${v[0]}\n1. ${v[1]}${v[2] ? "\n2. " + v[2] : ""}`)],
     ["Événement", "#ff2e74", "M4 5h16v15H4zM4 10h16M8 3v4M16 3v4", () => form(["Titre", "Date et heure", "Lieu"], v => `📅 ${v[0]}\n🕒 ${v[1]}${v[2] ? "\n📍 " + v[2] : ""}`)]
