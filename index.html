@@ -910,7 +910,7 @@
         <div id="activeName" style="font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
         <div id="activePresenceText" style="font-size:12px; color:var(--muted);">Hors ligne</div>
       </div>
-      <button class="icon-btn" id="activeShopBtn" title="Boutique Vandooz" style="display:none;" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M3 9h18M9 20v-6h6v6"/></svg></button>
+      <button class="icon-btn" id="activeShopBtn" title="Boutique Vandooz" style="display:none;color:var(--green-badge);" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0"/></svg></button>
       <button class="icon-btn" id="visitUserBtn" title="Profil utilisateur" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
       <button class="icon-btn" id="openCallSheetBtn" title="Appeler" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/><path d="M19 4v6M16 7h6"/></svg></button>
     </div>
@@ -1148,10 +1148,10 @@
     }
 
     async function registerPushToken() {
-      if (!currentUser || !messaging || FCM_VAPID_KEY.startsWith("REMPLACE_")) return;
+      if (!currentUser || !messaging || FCM_VAPD_KEY.startsWith("REMPLACE_")) return;
       try {
         const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
-        const token = await getToken(messaging, { vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+        const token = await getToken(messaging, { vapidKey: FCM_VAPD_KEY, serviceWorkerRegistration: reg });
         if (token && token !== currentFcmToken) { currentFcmToken = token; await setDoc(doc(db, "users", currentUser.uid), { fcmToken: token, fcmUpdatedAt: Date.now() }, { merge: true }); }
       } catch (_) {}
     }
@@ -1272,14 +1272,15 @@
       };
     }
 
-    function getVandoozShopUrlForPhone(phoneKey) {
-      const canon = canonicalPhone(phoneKey); if (!canon) return "";
-      const u = getUserInfo(canon), candidates = [u.shopUrl, u.link].filter(Boolean);
-      for (const raw of candidates) { const clean = String(raw).trim(); if (/^https?:\/\/(www\.)?vandooz\.online/i.test(clean)) return clean; }
-      const cached = loadVitrineCache(), item = cached.find(p => canonicalPhone(p.sellerPhone || p.telephone || p.phone || "") === canon);
-      if (item) { const rawUrl = String(item.shopUrl || item.storeUrl || item.url || item.link || "").trim(); if (/^https?:\/\/(www\.)?vandooz\.online/i.test(rawUrl)) return rawUrl; if (item.sellerId || item.shopId || item.boutiqueId) return `${VANDOOR_URL}/boutique.html?id=${encodeURIComponent(item.shopId || item.boutiqueId || item.sellerId)}`; }
-      return "";
-    }
+     function getVandoozShopUrlForPhone(phoneKey) {
+  const canon = canonicalPhone(phoneKey); if (!canon) return "";
+  const items = window.doozShops || loadVitrineCache();
+  const item = items.find(p => canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "") === canon);
+  if (item) return getShopUrlFromItem(item);
+  const u = getUserInfo(canon);
+  return [u.shopUrl, u.link].map(x => String(x || "").trim())
+    .find(x => /^https?:\/\/(www\.)?vandooz\.online\/.+/i.test(x)) || "";
+     }
 
     function getContactsAsSubscribers(phoneKey) { const canon = canonicalPhone(phoneKey), set = new Set(); Object.values(usersMap).forEach(u => { const uPhone = canonicalPhone(u?.phoneKey); if (uPhone && uPhone !== canon && Array.isArray(u.following) && u.following.includes(canon)) set.add(uPhone); }); allChats.forEach(c => { const parts = (c.participants || []).map(p => canonicalPhone(p)); if (parts.includes(canon)) parts.forEach(p => { if (p && p !== canon) set.add(p); }); }); return set; }
     function getFollowersCount(phoneKey) { return getContactsAsSubscribers(phoneKey).size; }
@@ -1522,7 +1523,7 @@
 
     /* ---------- VITRINE VANDOOR ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
-    function saveVitrineCache(items) { try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
+    function saveVitrineCache(items) { window.doozShops = items; try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
     function loadVitrineCache() { try { const raw = JSON.parse(localStorage.getItem(VANDOOR_CACHE_KEY) || "null"); return Array.isArray(raw?.items) ? raw.items : []; } catch (_) { return []; } }
     function getShopUrlFromItem(p) {
       const directShop = String(p.shopUrl || p.storeUrl || p.boutiqueUrl || "").trim();
@@ -1541,7 +1542,7 @@
         return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏪 ${escapeHtml(sellerName)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
       }).join("");
     }
-    async function loadVandoozVitrine(forceRemote = false) { const cached = loadVitrineCache(); if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache"); for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(24))); if (!snap.empty) { const items = snap.docs.map(d => ({ id: d.id, ...d.data() })); saveVitrineCache(items); renderVitrineItems(items, "synchronisé(s)"); updateActiveChatHeader(); return; } } catch (_) {} } if (cached.length) renderVitrineItems(cached, "en cache"); else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz"); }
+    async function loadVandoozVitrine(forceRemote = false) { const cached = loadVitrineCache(); if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache"); for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(200))); if (!snap.empty) { const items = snap.docs.map(d => ({ id: d.id, ...d.data() })); saveVitrineCache(items); renderVitrineItems(items, "synchronisé(s)"); updateActiveChatHeader(); return; } } catch (_) {} } if (cached.length) renderVitrineItems(cached, "en cache"); else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz"); }
     window.reloadVitrine = () => loadVandoozVitrine(true);
 
     /* ---------- AUTH ---------- */
@@ -2969,6 +2970,53 @@
     });
   }
 </script>
+<!-- DOOZ LIEN DE CONTACT -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+  const $ = id => document.getElementById(id);
+  const KEY = "dooz_lien";
+
+  /* 1. Lire le lien reçu */
+  const params = new URLSearchParams(location.search);
+  if (params.get("n")) {
+    let n = params.get("n").replace(/\D/g, "");
+    if (n.length === 10 && n.startsWith("0")) n = "225" + n;
+    sessionStorage.setItem(KEY, JSON.stringify({ n, text: params.get("text") || "" }));
+    history.replaceState({}, "", location.pathname);
+  }
+
+  /* 2. Ouvrir la discussion une fois connecté */
+  async function ouvrir() {
+    const data = JSON.parse(sessionStorage.getItem(KEY) || "null");
+    if (!data || $("app").style.display !== "flex" || !window.startChatWith) return;
+    sessionStorage.removeItem(KEY);
+    await window.startChatWith(data.n);
+    if (data.text) {
+      $("msgInput").value = data.text;
+      $("msgInput").dispatchEvent(new Event("input"));
+    }
+  }
+  new MutationObserver(ouvrir).observe($("app"), { attributes: true });
+  ouvrir();
+
+  /* 3. Partager mon lien */
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-secondary";
+  btn.style.cssText = "width:calc(100% - 32px);margin:10px 16px 0";
+  btn.textContent = "🔗 Partager mon lien Dooz";
+  btn.onclick = async () => {
+    const email = getAuth(getApp()).currentUser?.email;
+    if (!email) return;
+    const url = "https://www.vdooz.site/?n=" + email.split("@")[0];
+    try {
+      if (navigator.share) await navigator.share({ title: "Contactez-moi sur Dooz", url });
+      else { await navigator.clipboard.writeText(url); alert("Lien copié : " + url); }
+    } catch (_) {}
+  };
+  $("profileOwnerCtas").after(btn);
+    </script>
 </body>
 </html>
