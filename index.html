@@ -1060,7 +1060,7 @@
     const doozConfig = { apiKey: "AIzaSyDYQ5djtamYRXkzL_tYKYO8-LVnz3QerFw", authDomain: "dooz-59d92.firebaseapp.com", projectId: "dooz-59d92", storageBucket: "dooz-59d92.firebasestorage.app", messagingSenderId: "534453601884", appId: "1:534453601884:web:21f21faca4fa0e475c4899" };
     const vandoozConfig = { apiKey: "AIzaSyA07oCQ-NkLzrxP1ISXHI6WyMLw8SxvNVI", authDomain: "vandooz-v8.firebaseapp.com", projectId: "vandooz-v8", storageBucket: "vandooz-v8.firebasestorage.app", messagingSenderId: "860110097705", appId: "1:860110097705:web:82d27121a6eb20b7fdfb38" };
 
-    const FCM_VAPID_KEY = "REMPLACE_PAR_TA_CLE_VAPID";
+    const FCM_VAPD_KEY = "REMPLACE_PAR_TA_CLE_VAPID";
     const PUSH_SERVER_URL = "https://REMPLACE_PAR_TON_SERVEUR_RENDER.onrender.com/push";
 
     const doozApp = getApps().length ? getApp() : initializeApp(doozConfig);
@@ -2236,7 +2236,7 @@
   import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
   import { getFirestore, doc, collection, addDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
   const db = getFirestore(getApp()), auth = getAuth(getApp()), $ = id => document.getElementById(id);
-  let share = null, pass = false;
+  let share = null;
 
   async function stop() {
     if (!share) return;
@@ -2277,22 +2277,7 @@
     }, () => { alert("Autorisez la localisation."); stop(); }, { enableHighAccuracy: true });
   }
 
-  /* Choix : position actuelle ou en direct */
-  document.addEventListener("click", e => {
-    const btn = e.target.closest('.at-item[data-k="loc"]');
-    if (!btn || pass) return;
-    e.stopPropagation();
-    const box = document.createElement("div");
-    box.className = "dl-choice";
-    box.innerHTML = `<button type="button">Envoyer ma position actuelle</button><button type="button">Partager en direct pendant 1 h</button><button type="button">Annuler</button>`;
-    const [now, live] = box.children;
-    box.onclick = ev => {
-      box.remove();
-      if (ev.target === now) { pass = true; btn.click(); pass = false; }
-      if (ev.target === live) { document.querySelector(".at-back")?.remove(); start(); }
-    };
-    document.body.append(box);
-  }, true);
+  window.doozLive = start;
 
   /* Suivre une position */
   const load = () => window.L ? Promise.resolve() : new Promise((ok, ko) => {
@@ -2330,6 +2315,103 @@
     const timer = setInterval(label, 5000);
     view.querySelector("button").onclick = () => { off(); clearInterval(timer); map.remove(); view.remove(); };
   });
+</script>
+<!-- DOOZ BASE : coller juste avant </body> -->
+<style>
+  .busy { opacity:.6; pointer-events:none; }
+  .msg-text a, .salon-text a, .salon-comment-item a, .profile-bio-line a { color:#53bdeb; text-decoration:underline; word-break:break-all; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const err = $("authError");
+  let fault = "", busyBtn = null, label = "", timer = null;
+
+  function done() {
+    if (!busyBtn) return;
+    busyBtn.textContent = label;
+    busyBtn.classList.remove("busy");
+    busyBtn = null;
+    clearTimeout(timer);
+  }
+  const report = m => { fault = String(m); };
+  addEventListener("error", e => e.message && report(e.message + " (ligne " + e.lineno + ")"), true);
+  addEventListener("unhandledrejection", e => {
+    report(e.reason?.message || e.reason);
+    if ($("chatScreen").style.display === "flex") alert("Envoi refusé : " + (e.reason?.code || fault));
+  });
+
+  /* État "en cours" et diagnostic */
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("#loginBtn, #signupBtn");
+    if (!btn) return;
+    if (!btn.onclick) { err.textContent = "L'application n'a pas démarré. " + (fault || "Vérifiez la connexion Internet."); return; }
+    if (btn.id === "signupBtn" && $("signupNameField").classList.contains("hidden-field")) return;
+    done();
+    setTimeout(() => {
+      if (err.textContent) return;
+      busyBtn = btn; label = btn.textContent;
+      btn.textContent = btn.id === "loginBtn" ? "Connexion en cours…" : "Création du compte…";
+      btn.classList.add("busy");
+      timer = setTimeout(() => { done(); err.textContent = "Pas de réponse. Vérifiez Internet et réessayez."; }, 20000);
+    });
+  }, true);
+  new MutationObserver(() => err.textContent && done()).observe(err, { childList:true });
+  new MutationObserver(() => $("app").style.display === "flex" && done()).observe($("app"), { attributes:true });
+  addEventListener("load", () => setTimeout(() => {
+    if (!$("loginBtn").onclick) err.textContent = "Erreur de démarrage : " + (fault || "scripts Firebase non chargés.");
+  }, 6000));
+
+  /* Images trop lourdes : réduites avant envoi */
+  document.addEventListener("change", async e => {
+    const input = e.target;
+    if (input.id !== "chatGalleryInput" && input.id !== "chatFileInput") return;
+    const file = input.files?.[0];
+    if (!file || !file.type.startsWith("image/") || file.size <= 500 * 1024) return;
+    e.stopPropagation();
+    try {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      await img.decode();
+      let side = 1280, blob;
+      do {
+        const k = Math.min(1, side / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = img.width * k; c.height = img.height * k;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        blob = await new Promise(r => c.toBlob(r, "image/jpeg", .7));
+        side *= .75;
+      } while (blob.size > 500 * 1024);
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], "photo.jpg", { type:"image/jpeg" }));
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change", { bubbles:true }));
+    } catch (_) { alert("Impossible de lire cette image."); }
+  }, true);
+
+  /* Liens cliquables */
+  const sel = ".msg-text, .salon-text, .salon-comment-item, .profile-bio-line";
+  const re = /((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)"'])/g;
+  function linkify() {
+    document.querySelectorAll(sel).forEach(el => {
+      [...el.childNodes].forEach(node => {
+        if (node.nodeType !== 3) return;
+        const parts = node.textContent.split(re);
+        if (parts.length < 2) return;
+        node.replaceWith(...parts.map((p, i) => {
+          if (!(i % 2)) return document.createTextNode(p);
+          const a = document.createElement("a");
+          a.href = p.startsWith("www.") ? "https://" + p : p;
+          a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = p;
+          return a;
+        }));
+      });
+    });
+  }
+  new MutationObserver(linkify).observe(document.body, { childList:true, subtree:true });
+  linkify();
+})();
 </script>
 </body>
 </html>
