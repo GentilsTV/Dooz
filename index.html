@@ -1960,5 +1960,156 @@
       };
     });
   </script>
+<!-- DOOZ TROMBONE : coller juste avant </body>, sous les autres blocs -->
+<style>
+  .at-back { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
+  .at-sheet { width:100%; max-height:75dvh; overflow-y:auto; background:#111b21; color:#e9edef; border-radius:26px 26px 0 0; padding:10px 0 var(--safe-b); }
+  .at-handle { width:44px; height:5px; border-radius:9px; background:#8696a0; margin:0 auto 18px; }
+  .at-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px 4px; padding:0 8px 18px; }
+  .at-item { background:none; border:0; color:#8696a0; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .at-item span { width:64px; height:46px; border:1px solid #33434d; border-radius:23px; display:grid; place-items:center; font-size:21px; }
+  .at-gal { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+  .at-gal button { aspect-ratio:1; border:0; background:#1f2c34; color:#aebac1; font-size:13px; overflow:hidden; padding:0; }
+  .at-gal img, .at-gal video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .at-empty { text-align:center; color:#8696a0; font-size:13px; padding:8px 16px 24px; }
+  .at-form { display:flex; flex-direction:column; gap:10px; padding:0 16px 16px; }
+  .at-form input, .at-form button { height:48px; border-radius:14px; border:0; padding:0 14px; font-size:15px; background:#1f2c34; color:#e9edef; text-align:left; }
+  .at-form button.ok { background:var(--green); color:var(--on-accent); font-weight:700; text-align:center; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const picked = [];
+  let back = null;
+  const close = () => { back?.remove(); back = null; };
+
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/*,video/*";
+  picker.multiple = true;
+  picker.hidden = true;
+  document.body.append(picker);
+
+  /* Les dernières images choisies restent dans la grille */
+  const db = new Promise((ok, ko) => {
+    const r = indexedDB.open("dooz_galerie", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("s");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  });
+  const store = mode => db.then(d => d.transaction("s", mode).objectStore("s"));
+  const save = () => store("readwrite").then(s => s.put(picked.map(p => p.file), "recent")).catch(() => {});
+  store("readonly").then(s => {
+    const r = s.get("recent");
+    r.onsuccess = () => (r.result || []).forEach(file => picked.push({ file, url: URL.createObjectURL(file) }));
+  }).catch(() => {});
+
+  function sendText(text) {
+    close();
+    const input = $("msgInput");
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+    $("micOrSendBtn").click();
+  }
+
+  function open(html) {
+    close();
+    back = document.createElement("div");
+    back.className = "at-back";
+    back.innerHTML = `<div class="at-sheet"><div class="at-handle"></div>${html}</div>`;
+    back.onclick = e => { if (e.target === back) close(); };
+    document.body.append(back);
+  }
+
+  function form(fields, build) {
+    open(`<div class="at-form">${fields.map(f => `<input placeholder="${f}">`).join("")}<button type="button" class="ok">Envoyer</button></div>`);
+    back.querySelector(".ok").onclick = () => {
+      const v = [...back.querySelectorAll("input")].map(i => i.value.trim());
+      if (!v[0] || !v[1]) return alert("Remplissez les deux champs.");
+      sendText(build(v));
+    };
+  }
+
+  const actions = {
+    doc: ["📄", "Document", () => { close(); $("chatFileInput").click(); }],
+    contact: ["👤", "Contact", async () => {
+      if (!navigator.contacts?.select) return form(["Nom", "Numéro"], v => `👤 ${v[0]}\n${v[1]}`);
+      close();
+      try {
+        const [c] = await navigator.contacts.select(["name", "tel"]);
+        if (c) sendText(`👤 ${c.name?.[0] || "Contact"}\n${c.tel?.[0] || ""}`);
+      } catch (_) { alert("Accès aux contacts impossible."); }
+    }],
+    gal: ["🖼️", "Galerie", () => picker.click()],
+    loc: ["📍", "Localisation", () => {
+      close();
+      if (!navigator.geolocation) return alert("Localisation indisponible.");
+      alert("Recherche de votre position…");
+      const chat = $("activeName").textContent;
+      navigator.geolocation.getCurrentPosition(
+        p => { if ($("chatScreen").style.display !== "none" && $("activeName").textContent === chat) sendText(`📍 Ma position\nhttps://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`); },
+        () => alert("Autorisez la localisation."), { enableHighAccuracy:true, timeout:15000 });
+    }],
+    shop: ["🏪", "Vitrine", () => { close(); $("closeChatBtn").click(); document.querySelector('.nav-btn[data-tab="vitrine"]').click(); }]
+  };
+
+  function menu() {
+    open(`<div class="at-grid">${Object.entries(actions).map(([k, a]) => `<button type="button" class="at-item" data-k="${k}"><span>${a[0]}</span>${a[1]}</button>`).join("")}</div>
+      <div class="at-gal"></div>${picked.length ? "" : '<p class="at-empty">Touchez Galerie pour ajouter vos photos ici.</p>'}`);
+    back.querySelectorAll("[data-k]").forEach(b => b.onclick = () => actions[b.dataset.k][2]());
+    picked.forEach(item => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const m = document.createElement(item.file.type.startsWith("video/") ? "video" : "img");
+      m.src = item.url;
+      b.append(m);
+      b.onclick = () => send(item.file);
+      back.querySelector(".at-gal").append(b);
+    });
+  }
+
+  /* Photos réduites avant envoi : un message Firestore est limité à 1 Mo */
+  async function send(file) {
+    close();
+    if (file.type.startsWith("image/")) {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = bmp.width * k;
+      c.height = bmp.height * k;
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .7));
+      file = new File([blob], "photo.jpg", { type:"image/jpeg" });
+    }
+    if (file.size > 700 * 1024) return alert("Fichier trop lourd (700 Ko maximum).");
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    $("chatGalleryInput").files = dt.files;
+    $("chatGalleryInput").dispatchEvent(new Event("change"));
+  }
+
+  picker.onchange = () => {
+    picked.unshift(...[...picker.files].map(file => ({ file, url: URL.createObjectURL(file) })));
+    picker.value = "";
+    picked.splice(24);
+    save();
+    menu();
+  };
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#attachFileBtn")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    $("msgInput").blur();
+    menu();
+  }, true);
+
+  /* Ouvrir la carte en touchant une position reçue */
+  $("chatMessages").addEventListener("click", e => {
+    const url = e.target.closest(".msg-text")?.textContent.match(/https:\/\/maps\.google\.com\/\?q=[-\d.,]+/);
+    if (url && !document.querySelector(".msg.selected")) window.open(url[0], "_blank", "noopener");
+  });
+})();
+</script>
 </body>
 </html>
