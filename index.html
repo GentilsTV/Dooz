@@ -3040,6 +3040,158 @@
   }, 500);
 })();
 </script>
+<!-- DOOZ PROFIL VISITEUR -->
+<script>
+(() => {
+  const banner = document.getElementById("visitorBanner");
+  const hero = document.querySelector("#tab-profile .profile-hero");
+  const update = () => hero.querySelectorAll("button, a").forEach(b => {
+    if (/lien Dooz|Dooz Pro|Lien copié/i.test(b.textContent))
+      b.style.display = banner.classList.contains("open") ? "none" : "";
+  });
+  new MutationObserver(update).observe(banner, { attributes: true });
+  new MutationObserver(update).observe(hero, { childList: true, subtree: true });
+  update();
+})();
+</script>
+<!-- DOOZ VIDEOS : coller juste avant </body>, sous tous les autres blocs -->
+<style>
+  nav { grid-template-columns:repeat(6,1fr) !important; }
+  .nav-btn { font-size:10px; min-width:0; }
+  .nav-icon-wrap { width:44px; }
+  #tab-reels { position:fixed; inset:0 0 calc(68px + var(--safe-b)) 0; z-index:24; background:#000; color:#fff; }
+  .rv-top { position:absolute; z-index:2; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:center; padding:calc(var(--safe-t) + 12px) 16px 8px; font-size:22px; font-weight:700; text-shadow:0 1px 4px #000; }
+  .rv-top button { border:0; border-radius:20px; padding:9px 16px; background:var(--green); color:var(--on-accent); font-weight:700; }
+  .rv-feed { height:100%; overflow-y:auto; scroll-snap-type:y mandatory; }
+  .rv { position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; }
+  .rv video { width:100%; height:100%; object-fit:contain; }
+  .rv-side { position:absolute; right:8px; bottom:24px; display:flex; flex-direction:column; gap:16px; }
+  .rv-side button { border:0; background:none; color:#fff; font-size:28px; text-shadow:0 1px 4px #000; }
+  .rv-side small { display:block; font-size:12px; }
+  .rv-info { position:absolute; left:14px; right:70px; bottom:20px; font-size:14px; text-shadow:0 1px 4px #000; }
+  .rv-empty { position:absolute; top:45%; width:100%; text-align:center; color:#aaa; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  /* À REMPLIR avec votre compte Cloudinary */
+  const CLOUD_NAME = "z2hemy7t";
+  const UPLOAD_PRESET = "vandooz_dooz_unsigned";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const button = (text, fn) => { const b = el("button", "", text); b.type = "button"; b.onclick = fn; return b; };
+  let me = "", off = null, muted = false;
+
+  /* Onglet et icône */
+  const view = el("section", "tab-view"); view.id = "tab-reels";
+  const top = el("div", "rv-top"), feed = el("div", "rv-feed"), empty = el("div", "rv-empty", "Aucune vidéo pour le moment.");
+  const input = el("input"); input.type = "file"; input.accept = "video/*"; input.hidden = true;
+  const publish = button("+ Publier", () => input.click());
+  top.append(el("span", "", "Vidéos"), publish);
+  view.append(feed, top, empty, input);
+  document.querySelector("main").append(view);
+
+  const nav = el("button", "nav-btn");
+  nav.type = "button"; nav.dataset.tab = "reels";
+  nav.innerHTML = `<div class="nav-icon-wrap"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5M10 11.500v6l5-3z"/></svg></div><span>Vidéos</span>`;
+  document.querySelector('.nav-btn[data-tab="chats"]').after(nav);
+  nav.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === nav));
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v === view));
+    $("searchWrap").style.display = $("newChatBtn").style.display = "none";
+    watch();
+  };
+
+  /* Lecture : uniquement la vidéo visible */
+  const seen = new IntersectionObserver(list => list.forEach(x => {
+    const v = x.target;
+    if (x.intersectionRatio < .6 || !view.classList.contains("active")) return v.pause();
+    v.muted = muted;
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  }), { threshold: [0, .6] });
+  const watch = () => feed.querySelectorAll("video").forEach(v => { seen.unobserve(v); seen.observe(v); });
+  new MutationObserver(() => view.classList.contains("active") || feed.querySelectorAll("video").forEach(v => v.pause())).observe(view, { attributes: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? feed.querySelectorAll("video").forEach(v => v.pause()) : watch());
+
+  function card(id, d) {
+    const box = el("div", "rv"), video = el("video"), side = el("div", "rv-side"), info = el("div", "rv-info");
+    box.dataset.id = id;
+    video.src = d.url.replace("/upload/", "/upload/q_auto,w_720,c_limit/");
+    video.poster = d.url.replace("/upload/", "/upload/so_0/").replace(/\.\w+$/, ".jpg");
+    video.loop = video.playsInline = true; video.preload = "none";
+    video.onclick = () => video.paused ? video.play() : video.pause();
+    const like = button("", () => updateDoc(doc(db, "dooz_videos", id), { likes: box.liked ? arrayRemove(me) : arrayUnion(me) }).catch(() => alert("J'aime non enregistré.")));
+    like.className = "rv-like";
+    side.append(like,
+      button("🔊", () => { muted = !muted; feed.querySelectorAll("video").forEach(v => v.muted = muted); }),
+      button("↗", () => navigator.share ? navigator.share({ url: d.url }).catch(() => {}) : navigator.clipboard.writeText(d.url)));
+    if (d.authorPhone === me) side.append(button("🗑", () => {
+      /* second toucher pour confirmer */
+      if (box.sure) return deleteDoc(doc(db, "dooz_videos", id)).catch(() => alert("Suppression refusée."));
+      box.sure = true; alert("Touchez encore la corbeille pour supprimer.");
+      setTimeout(() => box.sure = false, 4000);
+    }));
+    const name = el("b", "", d.authorName);
+    name.onclick = () => window.openUserProfile(d.authorPhone);
+    info.append(name, el("div", "", d.caption));
+    box.append(video, side, info);
+    return box;
+  }
+  function likes(box, list = []) {
+    box.liked = list.includes(me);
+    const b = box.querySelector(".rv-like");
+    b.textContent = box.liked ? "❤️" : "🤍";
+    b.append(el("small", "", String(list.length)));
+  }
+
+  onAuthStateChanged(auth, user => {
+    off?.(); feed.textContent = ""; me = user ? user.email.split("@")[0] : "";
+    if (!user) return;
+    off = onSnapshot(query(collection(db, "dooz_videos"), orderBy("createdAt", "desc"), limit(20)), snap => {
+      snap.docChanges().forEach(c => {
+        let box = feed.querySelector(`[data-id="${c.doc.id}"]`);
+        if (c.type === "removed") return box?.remove();
+        if (!box) { box = card(c.doc.id, c.doc.data()); feed.insertBefore(box, feed.children[c.newIndex] || null); }
+        likes(box, c.doc.data().likes);
+      });
+      empty.hidden = !snap.empty;
+      watch();
+    }, () => alert("Vidéos inaccessibles : publiez les nouvelles règles Firebase."));
+  });
+
+  /* Envoi vers Cloudinary, puis enregistrement dans Firebase */
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (CLOUD_NAME.startsWith("VOTRE")) return alert("Renseignez d'abord Cloudinary dans le code.");
+    if (file.size > 50 * 1024 * 1024) return alert("Vidéo trop lourde (50 Mo maximum).");
+    const caption = (prompt("Légende (facultative)") || "").slice(0, 200);
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", UPLOAD_PRESET);
+    const done = () => { publish.disabled = false; publish.textContent = "+ Publier"; };
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`);
+    publish.disabled = true;
+    xhr.upload.onprogress = e => publish.textContent = Math.round(e.loaded / e.total * 100) + " %";
+    xhr.onerror = () => { done(); alert("Envoi interrompu."); };
+    xhr.onload = async () => {
+      try {
+        const res = JSON.parse(xhr.responseText);
+        if (!res.secure_url) throw new Error(res.error?.message);
+        const user = (await getDoc(doc(db, "users", auth.currentUser.uid))).data() || {};
+        await addDoc(collection(db, "dooz_videos"), { owner: auth.currentUser.uid, authorPhone: me, authorName: user.displayName || "Membre", url: res.secure_url, caption, likes: [], createdAt: serverTimestamp() });
+        alert("Vidéo publiée.");
+      } catch (err) { alert("Publication impossible : " + err.message); }
+      done();
+    };
+    xhr.send(data);
+  };
+</script>
 
 </body>
 </html>
