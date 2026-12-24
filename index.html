@@ -3565,6 +3565,247 @@
     }));
   });
 </script>
+<!-- DOOZ LIVE + APPELS : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  .vl { position:relative; width:100%; aspect-ratio:3/4; background:#000; border-radius:14px; overflow:hidden; margin-bottom:10px; color:#fff; }
+  .vl video, .sv-full video { width:100%; height:100%; object-fit:cover; }
+  .rv-card.vl { height:100%; aspect-ratio:auto; border-radius:0; margin:0; display:block; }
+  .rv-card.vl > :not(video,.vl-tag,.vl-inv) { display:none; }
+  .vl-tag, .vl-inv { position:absolute; z-index:2; left:12px; border:0; border-radius:20px; padding:7px 13px; background:#fe2c55; color:#fff; font-weight:700; font-size:13px; }
+  .vl-tag { top:64px; } .salon-post .vl-tag { top:12px; }
+  .vl-inv { bottom:14px; background:#000a; }
+  .salon-vid { display:block; width:100%; max-height:420px; background:#000; border-radius:12px; margin-bottom:10px; }
+
+  /* Écran d'appel */
+  #callModal .call-fullscreen { background:#0b141a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='2'%3E%3Ccircle cx='18' cy='18' r='9'/%3E%3Cpath d='M55 10h22v16H63l-8 7zM12 58l9-9 9 9-9 9zM52 62q8-14 16 0t16 0'/%3E%3C/svg%3E"); }
+  #callModal .call-top-bar { justify-content:center; text-align:center; background:none; }
+  #callModal .call-minimize-btn { position:absolute; left:14px; }
+  #callModal .call-right-tools { position:absolute; right:14px; top:calc(var(--safe-t) + 14px); }
+  #callModal .call-contact-name { font-size:22px; }
+  #callModal .call-center-avatar { width:220px; height:220px; border:0; }
+  #callModal #callPlaceholder, #callModal #callInviteRow:not(.show) { display:none !important; }
+  #callModal .call-dock-btn { width:56px; height:56px; background:#202a30; }
+  #callModal .call-dock-btn.active { background:#fff; color:#111; }
+  #callModal .call-dock-btn.hangup { background:#ea0038; color:#fff; }
+  #callModal svg { width:26px; height:26px; fill:currentColor; }
+  .incoming-actions { position:absolute; left:0; right:0; bottom:calc(var(--safe-b) + 30px); justify-content:space-around; gap:0 !important; }
+  .call-act { display:flex; flex-direction:column; align-items:center; gap:8px; width:110px; font-size:13px; color:#aebac1; }
+  .incoming-btn { touch-action:none; } .incoming-btn.message { background:#202a30; }
+  .incoming-btn.decline svg, .call-dock-btn.hangup svg { transform:rotate(135deg); }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const SITE = "https://www.vdooz.site/";
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const button = (text, fn, cls) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+  const params = new URLSearchParams(location.search);
+  let me = "", uid = "", current = null, pending = params.get("live");
+
+  /* Lecteur de direct intégré (un seul à la fois) */
+  function connect(id) {
+    const video = el("video"), pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    const mine = doc(db, "dooz_lives", id, "viewers", uid);
+    let off = null, dead = false;
+    video.autoplay = video.playsInline = video.muted = true;
+    video.onclick = () => { video.muted = !video.muted; video.play(); };
+    pc.ontrack = e => { video.srcObject = e.streams[0]; video.play().catch(() => {}); };
+    const c = { id, video, stop() { dead = true; off?.(); pc.close(); deleteDoc(mine).catch(() => {}); } };
+    (async () => {
+      const live = (await getDoc(doc(db, "dooz_lives", id))).data();
+      if (dead || !live || live.owner === uid) return;
+      pc.addTransceiver("video", { direction: "recvonly" }); pc.addTransceiver("audio", { direction: "recvonly" });
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise(ok => { setTimeout(ok, 3000); pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && ok(); });
+      if (dead) return;
+      await setDoc(mine, { offer: { type: "offer", sdp: pc.localDescription.sdp } });
+      if (dead) return deleteDoc(mine);
+      off = onSnapshot(mine, s => { if (s.data()?.answer && !pc.currentRemoteDescription) pc.setRemoteDescription(s.data().answer); });
+    })().catch(() => {});
+    return c;
+  }
+  const onScreen = box => {
+    const r = box.getBoundingClientRect();
+    return r.width > 0 && box.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  };
+  setInterval(() => {
+    const box = uid && !document.hidden && [...document.querySelectorAll("[data-vl]")].find(onScreen);
+    if (current && (!box || box.dataset.vl !== current.id)) { current.stop(); current.video.remove(); current = null; }
+    if (!box) return;
+    current ||= connect(box.dataset.vl);
+    if (current.video.parentElement !== box) { box.prepend(current.video); current.video.play().catch(() => {}); }
+  }, 1200);
+
+  function player(box, id) {
+    box.dataset.vl = id; box.classList.add("vl");
+    box.append(el("span", "vl-tag", "🔴 EN DIRECT"), button("👥 Inviter", () => invite(id), "vl-inv"));
+  }
+  function fullscreen(child) {
+    const view = el("div", "lv sv-full"), close = button("✕", () => view.remove(), "post-mini-btn");
+    close.style.cssText = "position:absolute;z-index:3;top:calc(var(--safe-t) + 12px);right:12px;font-size:18px";
+    view.append(child, close); document.body.append(view);
+  }
+  const openLive = id => { const box = el("div"); box.style.height = "100%"; player(box, id); box.style.cssText += ";aspect-ratio:auto;border-radius:0"; fullscreen(box); };
+
+  /* Inviter : contacts Dooz ou hors de l'application */
+  async function invite(id) {
+    const link = `${SITE}?live=${id}`, back = el("div", "ds"), box = el("div");
+    back.style.zIndex = 600; back.onclick = e => { if (e.target === back) back.remove(); };
+    box.append(el("h3", "", "Inviter au direct"), button("🔗 Partager hors de Dooz", () => {
+      (navigator.share ? navigator.share({ title: "Direct Dooz", url: link }) : navigator.clipboard.writeText(link).then(() => alert("Lien copié."))).catch(() => {});
+    }, "vp-wide"));
+    back.append(box); document.body.append(back);
+    const [chats, users] = await Promise.all([getDocs(query(collection(db, "dooz_chats"), where("participants", "array-contains", me))), getDocs(collection(db, "users"))]);
+    const names = {}; users.forEach(u => names[u.data().phoneKey] = u.data().displayName);
+    chats.forEach(chat => {
+      const d = chat.data(), other = d.participants.find(p => p !== me);
+      const name = d.isGroup ? d.groupName : names[other] || "+" + other;
+      const send = button("Inviter " + name, async () => {
+        send.disabled = true;
+        const text = `🔴 Rejoins le direct\n${link}`, time = new Date().toTimeString().slice(0, 5);
+        try {
+          await addDoc(collection(chat.ref, "messages"), { sender: me, senderName: names[me] || "Membre", type: "text", text, reactions: {}, time, createdAt: serverTimestamp() });
+          await setDoc(chat.ref, { lastMessage: "🔴 Invitation au direct", lastSender: me, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+          send.textContent = "✓ " + name + " invité";
+        } catch (_) { send.disabled = false; alert("Invitation non envoyée."); }
+      }, "vp-wide");
+      box.append(send);
+    });
+  }
+  addEventListener("click", e => {
+    const link = e.target.closest?.('a[href*="vdooz.site/?live="]');
+    if (!link) return;
+    e.preventDefault(); e.stopPropagation(); openLive(new URL(link.href).searchParams.get("live"));
+  }, true);
+
+  /* Vidéos et directs affichés en mode vidéo */
+  function render() {
+    document.querySelectorAll(".rv[data-live] .rv-card:not([data-vl])").forEach(c => player(c, c.parentElement.dataset.live));
+    $("salonFeed").querySelectorAll("article").forEach(post => {
+      const text = post.querySelector(".salon-text");
+      if (!text) return;
+      text.parentElement.querySelectorAll(":scope > .btn-secondary").forEach(b => b.remove());
+      const live = text.textContent.match(/(?:live-dooz:|\?live=)(\w{20})/)?.[1] || post.dataset.live;
+      const vid = text.textContent.match(/https:\/\/www\.vdooz\.site\/\?v=(\w+)/);
+      if (live && !post.dataset.live) {
+        post.dataset.live = live;
+        const box = el("div"); player(box, live); text.after(box);
+      }
+      if (/live-dooz:\w+/.test(text.textContent)) text.textContent = text.textContent.replace(/live-dooz:\w+/, "").trim();
+      if (vid) {
+        text.textContent = text.textContent.replace(vid[0], "").trim();
+        const video = el("video", "salon-vid"); video.controls = video.playsInline = true; video.preload = "none";
+        text.after(video);
+        getDoc(doc(db, "dooz_videos", vid[1])).then(s => {
+          const d = s.data();
+          if (!d) return video.remove();
+          post.querySelector(".salon-img")?.remove();
+          video.src = d.url; video.poster = d.url.replace("/upload/", "/upload/so_0/").replace(/\.\w+$/, ".jpg");
+          if (!d.sound) return;
+          const audio = new Audio(d.sound); video.muted = true;
+          video.onplay = () => audio.play(); video.onpause = () => audio.pause();
+        });
+      }
+    });
+  }
+  new MutationObserver(render).observe($("salonFeed"), { childList: true, subtree: true });
+  const feed = document.querySelector(".rv-feed");
+  if (feed) new MutationObserver(render).observe(feed, { childList: true });
+
+  /* Story d'une vidéo : lecture directe */
+  new MutationObserver(() => {
+    const id = $("svCaption").querySelector("[data-vp]")?.dataset.vp;
+    if (!id) return;
+    $("svCloseBtn").click(); $("svCaption").textContent = "";
+    getDoc(doc(db, "dooz_videos", id)).then(s => {
+      if (!s.exists()) return alert("Vidéo indisponible.");
+      const video = el("video"); video.src = s.data().url; video.controls = video.autoplay = video.playsInline = true;
+      fullscreen(video);
+    });
+  }).observe($("svCaption"), { childList: true });
+
+  /* Bouton Inviter sur l'écran du diffuseur */
+  new MutationObserver(() => document.querySelectorAll(".lv:not(.sv-full):not([data-inv])").forEach(view => {
+    if (!view.textContent.includes("EN DIRECT")) return;
+    view.dataset.inv = "1";
+    view.querySelectorAll(".lv-bar")[1].append(button("👥 Inviter", async () => {
+      const s = await getDocs(query(collection(db, "dooz_lives"), where("owner", "==", uid)));
+      const newest = s.docs.sort((a, b) => b.data().beat - a.data().beat)[0];
+      if (newest) invite(newest.id);
+    }, "go"));
+  })).observe(document.body, { childList: true });
+
+  /* ---------- APPELS ---------- */
+  const PHONE = "M6.600 10.800a15 15 0 006.600 6.600l2.200-2.200c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.3 0 .7-.2 1z";
+  const icons = { moreCallOptsBtn: "M5 10a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4zm7 0a2 2 0 100 4 2 2 0 000-4z", speakerBtn: "M3 9v6h4l5 5V4L7 9zm13.500 3A4.500 4.500 0 0014 8v8a4.500 4.500 0 002.500-4z", toggleCamBtn: "M3 6h12v4l6-4v12l-6-4v4H3z", toggleMicBtn: "M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.900V21h2v-3.100A7 7 0 0019 11z", hangupCallBtn: PHONE, declineCallBtn: PHONE, acceptCallBtn: PHONE };
+  const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  for (const [id, d] of Object.entries(icons)) $(id).innerHTML = svg(d);
+  $("moreCallOptsBtn").onclick = () => $("callInviteRow").classList.toggle("show");
+  $("speakerBtn").classList.remove("active");
+
+  const incoming = async () => (await getDocs(query(collection(db, "dooz_calls"), where("status", "==", "ringing")))).docs.map(d => d.data()).find(c => c.callee === me);
+  const wrap = (btn, label) => { const w = el("div", "call-act"); btn.before(w); w.append(btn, el("span", "", label)); };
+  wrap($("declineCallBtn"), "Refuser"); wrap($("acceptCallBtn"), "Balayer vers le haut pour accepter");
+  const msg = button("", async () => {
+    const call = await incoming();
+    $("declineCallBtn").click();
+    if (call) window.startChatWith(call.caller);
+  }, "incoming-btn message");
+  msg.innerHTML = svg("M4 4h16v13H8l-4 4zm3 4v2h10V8zm0 4v2h7v-2z");
+  $("incomingCallControls").append(msg); wrap(msg, "Message");
+  let startY = 0;
+  $("acceptCallBtn").addEventListener("pointerdown", e => startY = e.clientY);
+  $("acceptCallBtn").addEventListener("pointerup", e => { if (startY - e.clientY > 50) $("acceptCallBtn").click(); });
+  new MutationObserver(async () => {
+    if ($("incomingCallControls").style.display !== "flex") return;
+    const call = await incoming();
+    if (call) $("callRoomLabel").textContent = "+" + call.caller.replace(/^225/, "225 ");
+  }).observe($("incomingCallControls"), { attributes: true });
+
+  /* Écouteur par défaut, haut-parleur seulement sur demande */
+  let stream = null, peer = null, loud = false;
+  const media = navigator.mediaDevices, previous = media.getUserMedia.bind(media);
+  const route = async speaker => {
+    const list = await media.enumerateDevices();
+    return list.find(d => d.kind === "audioinput" && (speaker ? /speakerphone|haut-parleur/i : /earpiece|écouteur|combiné/i).test(d.label));
+  };
+  const micro = d => previous({ audio: { deviceId: { exact: d.deviceId }, echoCancellation: true, noiseSuppression: true } });
+  media.getUserMedia = async c => {
+    let s = await previous(c);
+    if (!c.audio || !$("callModal").classList.contains("open")) return s;
+    loud = false; $("speakerBtn").classList.remove("active");
+    const ear = await route(false);
+    if (ear) try {
+      const track = (await micro(ear)).getAudioTracks()[0], old = s.getAudioTracks()[0];
+      s.removeTrack(old); old.stop(); s.addTrack(track);
+    } catch (_) {}
+    return stream = s;
+  };
+  const Peer = window.RTCPeerConnection;
+  window.RTCPeerConnection = class extends Peer { constructor(...a) { super(...a); if ($("callModal").classList.contains("open")) peer = this; } };
+  addEventListener("click", async e => {
+    if (!e.target.closest("#speakerBtn")) return;
+    e.stopPropagation();
+    const wanted = await route(!loud), old = stream?.getAudioTracks()[0];
+    if (!wanted || !old) return alert("Ce navigateur ne permet pas de choisir la sortie du son.");
+    try {
+      const track = (await micro(wanted)).getAudioTracks()[0];
+      track.enabled = old.enabled;
+      await peer?.getSenders().find(s => s.track?.kind === "audio")?.replaceTrack(track);
+      stream.removeTrack(old); old.stop(); stream.addTrack(track);
+      loud = !loud; $("speakerBtn").classList.toggle("active", loud);
+    } catch (_) { alert("Impossible de changer la sortie du son."); }
+  }, true);
+
+  onAuthStateChanged(auth, user => {
+    current?.stop(); current?.video.remove(); current = null;
+    uid = user?.uid || ""; me = user ? user.email.split("@")[0] : "";
+    if (user && pending) { const id = pending; pending = null; setTimeout(() => openLive(id), 800); }
+  });
+</script>
 
 </body>
 </html>
