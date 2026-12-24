@@ -3565,6 +3565,319 @@
     }));
   });
 </script>
+<!-- DOOZ DIRECT VIDEO + INVITÉS : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  .lx { position:relative; width:100%; height:420px; margin-bottom:10px; border-radius:14px; overflow:hidden; background:#000; color:#fff; }
+  .lx.full { position:fixed; inset:0; z-index:420; height:auto; margin:0; border-radius:0; }
+  .rv > .lx, .rv > div > .lx { height:100%; margin:0; border-radius:0; }
+  .lx-grid { position:absolute; inset:0; display:grid; grid-auto-rows:1fr; gap:2px; }
+  .lx-grid.n2, .lx-grid.n3 { grid-template-columns:1fr 1fr; }
+  .lx-grid.n3 video:first-child { grid-column:1/-1; }
+  .lx video, .vx { width:100%; height:100%; min-height:0; object-fit:cover; }
+  .lx-top, .lx-bar { position:absolute; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .lx-top { top:10px; justify-content:space-between; font-weight:700; text-shadow:0 1px 4px #000; }
+  .lx.full .lx-top { top:calc(var(--safe-t) + 12px); }
+  .lx-bar { bottom:10px; } .lx.full .lx-bar { bottom:calc(var(--safe-b) + 16px); }
+  .lx button { border:0; border-radius:22px; padding:10px 14px; background:#000a; color:#fff; font-weight:700; }
+  .lx-bar button:first-child { background:#fe2c55; }
+  .lx:not(.full) .lx-bar, .lx:not(.full) .lx-x { display:none; }
+  .vx { height:420px; margin-bottom:10px; border-radius:14px; background:#000; object-fit:contain; }
+  .lx-sheet { position:fixed; inset:0; z-index:520; background:#0009; display:flex; align-items:flex-end; }
+  .lx-sheet > div { width:100%; max-height:75dvh; overflow-y:auto; padding:16px 16px calc(16px + var(--safe-b)); border-radius:22px 22px 0 0; background:var(--surface-2); color:var(--text); }
+  .lx-sheet button { width:100%; margin-top:8px; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); font-weight:600; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+  const btn = (x, f, c) => { const b = el("button", c, x); b.type = "button"; b.onclick = e => { e.stopPropagation(); f(); }; return b; };
+  let uid = "", me = "", posts = {}, off = null, V = null, H = null;
+  const profile = async () => (await getDoc(doc(db, "users", uid))).data() || {};
+  const myName = async () => (await profile()).displayName || "Membre";
+  const gathered = pc => new Promise(ok => { setTimeout(ok, 3000); pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && ok(); });
+  const sdp = pc => ({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
+  const video = muted => { const v = el("video"); v.autoplay = v.playsInline = true; v.muted = muted; return v; };
+  const play = v => v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  const getMedia = () => navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: "user" } });
+
+  function sheet(title, items) {
+    const back = el("div", "lx-sheet"), box = el("div");
+    box.append(el("h3", "", title));
+    items.forEach(([label, fn]) => box.append(btn(label, () => { back.remove(); fn(); })));
+    box.append(btn("Fermer", () => back.remove()));
+    back.append(box); document.body.append(back);
+  }
+
+  /* Scène : une case par personne à l'écran */
+  function stage() {
+    const root = el("div", "lx"), grid = el("div", "lx-grid"), top = el("div", "lx-top"), bar = el("div", "lx-bar"), status = el("span", "", "Connexion…");
+    const x = btn("✕", () => {}, "lx-x");
+    top.append(status, x); root.append(grid, top, bar);
+    return { root, grid, bar, status, x };
+  }
+  function layout(grid, list) {
+    if (list.length !== grid.children.length || list.some((v, i) => grid.children[i] !== v)) grid.replaceChildren(...list);
+    grid.className = "lx-grid n" + list.length;
+    list.forEach(play);
+  }
+
+  /* Partage dans Dooz et hors de Dooz */
+  function share(id, title) {
+    const url = "https://www.vdooz.site/?live=" + id, text = `🔴 Rejoins le direct « ${title} » sur Dooz`;
+    sheet("Inviter à regarder", [
+      ["🔗 Partager hors de Dooz", () => navigator.share ? navigator.share({ title: "Dooz", text, url }).catch(() => {}) : navigator.clipboard.writeText(url).then(() => alert("Lien copié."))],
+      ["🟢 Envoyer sur WhatsApp", () => window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank")],
+      ["💬 Envoyer à un contact Dooz", async () => {
+        const chats = await getDocs(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)));
+        const items = await Promise.all(chats.docs.map(async c => {
+          const d = c.data(), other = d.participants.find(p => p !== me);
+          const u = d.isGroup ? null : (await getDocs(query(collection(db, "users"), where("phoneKey", "==", other)))).docs[0]?.data();
+          return [d.groupName || u?.displayName || "+" + other, async () => {
+            const time = new Date().toTimeString().slice(0, 5), msg = text + "\n" + url;
+            await addDoc(collection(c.ref, "messages"), { sender: me, senderName: await myName(), type: "text", text: msg, reactions: {}, time, createdAt: serverTimestamp() });
+            await setDoc(c.ref, { lastMessage: text, lastSender: me, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+            alert("Invitation envoyée.");
+          }];
+        }));
+        sheet("Choisir un contact", items);
+      }],
+      ["📢 Publier dans le Salon", async () => {
+        const u = await profile();
+        await addDoc(collection(db, "dooz_salon_posts"), { authorPhone: me, authorName: u.displayName || "Membre", authorPhoto: u.photoUrl || "", text: `🔴 En direct : ${title}\nlive-dooz:${id}`, link: "", imageUrl: "", likes: [], comments: [], sharesCount: 0, time: new Date().toTimeString().slice(0, 5), createdAt: serverTimestamp() });
+        alert("Publié dans le Salon.");
+      }]
+    ]);
+  }
+
+  /* ---------- SPECTATEUR ET INVITÉ ---------- */
+  function leave() {
+    const s = V; if (!s) return;
+    V = null; s.subs.forEach(f => f()); s.pc.close(); s.stream?.getTracks().forEach(t => t.stop());
+    s.ui.root.remove(); deleteDoc(s.mine).catch(() => {});
+  }
+  function full(s, on) {
+    s.full = on;
+    s.ui.root.classList.toggle("full", on);
+    if (on) document.body.append(s.ui.root); else if (s.holder?.isConnected) s.holder.replaceChildren(s.ui.root); else return leave();
+    s.vids.forEach((v, i) => { v.muted = !on || i === s.slot; play(v); });
+  }
+  async function watch(id, holder, guest = false, open = false) {
+    if (H || !uid) return;
+    if (V?.id === id && !guest) { V.holder = holder || V.holder; if (!V.full) { if (V.ui.root.parentNode !== V.holder) V.holder?.replaceChildren(V.ui.root); layout(V.ui.grid, V.shown); } else if (open) full(V, true); return; }
+    if (V?.full && !open && !guest) return;
+    leave();
+    const ref = doc(db, "dooz_lives", id), live = (await getDoc(ref)).data();
+    if (!live || Date.now() - live.beat > 60000) { if (holder) holder.textContent = "Ce direct est terminé."; else alert("Ce direct est terminé."); return; }
+    if (live.owner === uid) return;
+    if (V) { if (!guest) return; leave(); }
+    const s = V = { id, holder, guest, slot: -1, ui: stage(), pc: new RTCPeerConnection(ICE), mine: doc(ref, "viewers", uid), subs: [], vids: [video(true), video(true), video(true)], shown: [] };
+    const { ui, pc, vids } = s, streams = vids.map(() => new MediaStream());
+    vids.forEach((v, i) => v.srcObject = streams[i]);
+    s.shown = [vids[0]]; holder?.replaceChildren(ui.root); layout(ui.grid, s.shown);
+    ui.root.onclick = () => s.full ? vids.forEach((v, i) => { v.muted = i === s.slot; play(v); }) : full(s, true);
+    ui.x.onclick = e => { e.stopPropagation(); if (s.guest) { leave(); if (holder?.isConnected) watch(id, holder); } else full(s, false); };
+    if (guest) {
+      try { s.stream = await getMedia(); } catch (_) { alert("Autorisez la caméra et le micro."); return leave(); }
+      if (V !== s) return s.stream.getTracks().forEach(t => t.stop());
+    }
+    /* 3 places fixes : hôte + 2 invités */
+    for (let i = 0; i < 3; i++) for (const kind of ["video", "audio"]) {
+      const track = i === 0 && s.stream?.getTracks().find(t => t.kind === kind);
+      pc.addTransceiver(track || kind, { direction: track ? "sendrecv" : "recvonly" });
+    }
+    pc.ontrack = e => { const i = Math.floor(pc.getTransceivers().indexOf(e.transceiver) / 2); streams[i]?.addTrack(e.track); if (vids[i]) play(vids[i]); };
+    const name = await myName();
+    ui.bar.append(
+      btn(guest ? "Quitter la scène" : "✋ Demander à monter", () => guest ? ui.x.click() : updateDoc(s.mine, { ask: true }).then(() => alert("Demande envoyée."))),
+      btn("📤 Partager", () => share(id, live.title)));
+    await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+    if (V !== s) return;
+    const n = Date.now();
+    await setDoc(s.mine, { offer: sdp(pc), name, guest, n });
+    let asked = false;
+    s.subs.push(onSnapshot(s.mine, snap => {
+      const d = snap.data(); if (!d || d.n !== n) return;
+      if (d.full) { leave(); return alert(guest ? "La scène est complète." : "Ce direct est complet."); }
+      if (d.answer && !pc.currentRemoteDescription) pc.setRemoteDescription(d.answer);
+      if (d.invited && !s.guest && !asked) {
+        asked = true;
+        sheet(`${live.authorName} vous invite dans son direct`, [["Rejoindre avec ma caméra", () => { const h = s.holder; watch(id, h, true).then(() => V && full(V, true)); }]]);
+      }
+    }), onSnapshot(ref, snap => {
+      const d = snap.data();
+      if (!d) { leave(); if (holder) holder.textContent = "Le direct est terminé."; return; }
+      ui.status.textContent = "🔴 " + d.authorName;
+      const guests = d.guests || [];
+      s.shown = [vids[0], ...guests.map(g => {
+        const v = vids[g.slot];
+        if (g.uid === uid) { s.slot = g.slot; v.srcObject = s.stream; v.muted = true; }
+        return v;
+      })];
+      layout(ui.grid, s.shown);
+    }));
+    if (open || guest) full(s, true);
+  }
+
+  /* ---------- HÔTE ---------- */
+  async function host() {
+    if (H) return;
+    leave();
+    const title = prompt("Titre du direct", "Mon direct");
+    if (title === null) return;
+    let stream;
+    try { stream = await getMedia(); } catch (_) { return alert("Autorisez la caméra et le micro."); }
+    const ref = doc(collection(db, "dooz_lives")), name = title.trim() || "Direct", ui = stage(), local = video(true);
+    const peers = new Map(), guests = [null, null];
+    try { await setDoc(ref, { owner: uid, authorPhone: me, authorName: await myName(), title: name, beat: Date.now(), guests: [] }); }
+    catch (_) { stream.getTracks().forEach(t => t.stop()); return alert("Direct refusé par les règles Firebase."); }
+    local.srcObject = stream; ui.root.classList.add("full"); document.body.append(ui.root);
+    H = { ref };
+    const count = () => ui.status.textContent = `🔴 EN DIRECT, ${peers.size} 👁`;
+    function relay() {
+      peers.forEach((p, id) => {
+        const t = p.pc.getTransceivers();
+        [1, 2].forEach(slot => {
+          const g = guests[slot - 1], src = g && g.id !== id ? peers.get(g.id)?.tracks : null;
+          ["video", "audio"].forEach((kind, k) => t[slot * 2 + k]?.sender.replaceTrack(src?.find(x => x.kind === kind) || null).catch(() => {}));
+        });
+      });
+    }
+    function refresh() {
+      layout(ui.grid, [local, ...guests.filter(Boolean).map(g => g.video)]); relay(); count();
+      updateDoc(ref, { guests: guests.map((g, i) => g && { slot: i + 1, uid: g.id, name: g.name }).filter(Boolean) }).catch(() => {});
+    }
+    function drop(id) {
+      const p = peers.get(id); if (!p) return;
+      peers.delete(id); p.pc.close();
+      const i = guests.findIndex(g => g?.id === id);
+      if (i >= 0) guests[i] = null;
+      refresh();
+    }
+    async function accept(c, data) {
+      const id = c.doc.id; drop(id);
+      if (peers.size >= 5 || (data.guest && !guests.includes(null))) return updateDoc(c.doc.ref, { full: true });
+      const pc = new RTCPeerConnection(ICE), p = { pc, n: data.n, name: data.name || "Membre", tracks: [], ref: c.doc.ref };
+      peers.set(id, p);
+      await pc.setRemoteDescription(data.offer);
+      const t = pc.getTransceivers();
+      t.forEach((x, i) => { x.direction = i < 2 && data.guest ? "sendrecv" : "sendonly"; });
+      for (let k = 0; k < 2; k++) await t[k].sender.replaceTrack(stream.getTracks().find(x => x.kind === t[k].receiver.track.kind));
+      if (data.guest) {
+        p.tracks = [t[0].receiver.track, t[1].receiver.track];
+        const v = video(false); v.srcObject = new MediaStream(p.tracks);
+        guests[guests.indexOf(null)] = { id, name: p.name, video: v };
+      }
+      pc.onconnectionstatechange = () => ["failed", "closed"].includes(pc.connectionState) && peers.get(id) === p && drop(id);
+      await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+      await updateDoc(p.ref, { answer: sdp(pc) }).catch(() => {});
+      refresh();
+    }
+    const unsub = onSnapshot(collection(ref, "viewers"), snap => snap.docChanges().forEach(c => {
+      const id = c.doc.id, data = c.doc.data(), p = peers.get(id);
+      if (c.type === "removed") return drop(id);
+      if (data.offer && !data.answer && !data.full && data.n !== p?.n) return accept(c, data);
+      if (data.ask && p && !p.asked) { p.asked = true; sheet(`${p.name} veut monter en direct`, [["Accepter", () => updateDoc(p.ref, { invited: true })]]); }
+    }));
+    const timer = setInterval(() => updateDoc(ref, { beat: Date.now() }).catch(() => {}), 20000);
+    async function stop() {
+      H = null; unsub(); clearInterval(timer); ui.root.remove();
+      peers.forEach(p => p.pc.close()); stream.getTracks().forEach(t => t.stop());
+      const all = await getDocs(collection(ref, "viewers"));
+      await Promise.all(all.docs.map(v => deleteDoc(v.ref)));
+      await deleteDoc(ref);
+    }
+    H.stop = stop;
+    ui.x.onclick = stop;
+    ui.bar.append(
+      btn("➕ Inviter sur scène", () => {
+        const list = [...peers].filter(([id]) => !guests.some(g => g?.id === id));
+        if (!list.length) return alert("Personne à inviter pour le moment. Partagez d'abord le direct.");
+        sheet("Spectateurs", list.map(([, p]) => [p.name, () => updateDoc(p.ref, { invited: true }).then(() => alert("Invitation envoyée."))]));
+      }),
+      btn("📤 Partager", () => share(ref.id, name)));
+    layout(ui.grid, [local]); count();
+  }
+  addEventListener("click", e => {
+    if (!e.target.closest(".rv-live")) return;
+    e.preventDefault(); e.stopPropagation(); host();
+  }, true);
+
+  /* ---------- LECTURE DANS LE FIL ---------- */
+  const seen = new IntersectionObserver(list => list.forEach(x => {
+    const h = x.target;
+    if (h.matches("video")) return x.intersectionRatio >= .6 ? play(h) : h.pause();
+    if (!h.isConnected) return seen.unobserve(h);
+    if (x.intersectionRatio >= .6) watch(h.dataset.id, h);
+    else if (V?.holder === h && !V.full && !V.guest) leave();
+  }), { threshold: [0, .6] });
+
+  function holder(id) { const h = el("div", "lx"); h.dataset.id = id; h.textContent = "Chargement du direct…"; return h; }
+  function decorate() {
+    document.querySelectorAll("#salonFeed article, #profileMyPostsList article").forEach(card => {
+      if (card.dataset.media) return;
+      const id = card.querySelector('[onclick*="toggleSalonLike"]')?.getAttribute("onclick").match(/'(.+)'/)?.[1];
+      const post = posts[id], text = card.querySelector(".salon-text");
+      if (!post || !text) return;
+      const live = post.text?.match(/live-dooz:(\w{20})/)?.[1], vid = post.text?.match(/vdooz\.site\/\?v=(\w+)/)?.[1];
+      if (!live && !vid) return;
+      card.dataset.media = "1";
+      text.textContent = post.text.replace(/live-dooz:\w+|https?:\/\/\S*vdooz\.site\/\?v=\w+/g, "").trim();
+      card.querySelector(".salon-img")?.remove();
+      card.querySelectorAll(".btn-secondary").forEach(b => b.textContent.includes("Regarder le direct") && b.remove());
+      if (live) {
+        if (post.authorPhone === me && H?.ref.id === live) return;
+        const h = holder(live); text.after(h); seen.observe(h);
+        return;
+      }
+      const v = el("video", "vx");
+      v.controls = v.playsInline = v.loop = true; v.muted = true; v.preload = "metadata";
+      text.after(v);
+      getDoc(doc(db, "dooz_videos", vid)).then(s => {
+        const d = s.data();
+        if (!d) return v.replaceWith(el("p", "empty-block", "Cette vidéo n'est plus disponible."));
+        v.src = d.url + "#t=0.1";
+        if (d.sound) {
+          const a = new Audio(d.sound); a.loop = true;
+          v.onplay = () => { if (!v.muted) a.play(); };
+          v.onpause = () => a.pause();
+          v.onvolumechange = () => { if (!v.muted) { v.volume = 0; a.play(); } else a.pause(); };
+        }
+        seen.observe(v);
+      });
+    });
+    /* Onglet Vidéos : le direct se voit sans appuyer sur un bouton */
+    document.querySelectorAll(".rv-feed [data-live]").forEach(box => {
+      if (box.dataset.media) return;
+      box.dataset.media = "1";
+      const h = holder(box.dataset.live); box.replaceChildren(h); seen.observe(h);
+    });
+  }
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; decorate(); });
+  }).observe($("app"), { childList: true, subtree: true });
+
+  /* Lien reçu : ?live=… (gardé jusqu'à la connexion) */
+  const wanted = new URLSearchParams(location.search).get("live");
+  if (wanted) sessionStorage.setItem("dz_live", wanted);
+
+  onAuthStateChanged(auth, user => {
+    off?.(); leave(); H?.stop?.(); posts = {};
+    uid = user?.uid || ""; me = user ? user.email.split("@")[0] : "";
+    if (!user) return;
+    off = onSnapshot(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), snap => {
+      snap.forEach(d => posts[d.id] = d.data()); decorate();
+    });
+    const id = sessionStorage.getItem("dz_live");
+    if (id) { sessionStorage.removeItem("dz_live"); setTimeout(() => watch(id, null, false, true), 1200); }
+  });
+</script>
 
 </body>
 </html>
