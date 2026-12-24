@@ -3341,6 +3341,230 @@
     offs.push(onSnapshot(collection(db, "dooz_lives"), snap => { lives = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderLives(); }, () => {}));
   });
 </script>
+<!-- DOOZ VIDEOS PLUS : coller juste avant </body>, SOUS le bloc DOOZ VIDEOS + LIVE -->
+<style>
+  .rv-top > span { visibility:hidden; }
+  .vp-pub { justify-self:end; white-space:nowrap; border:0; border-radius:22px; padding:10px 16px; background:linear-gradient(135deg,#10b981,#06b6d4) !important; color:#fff; font-weight:800; box-shadow:0 4px 14px #0007; }
+  .rv-top { grid-template-columns:auto 1fr auto !important; }
+  .rv-side span { display:inline-block; min-width:24px; padding:1px 7px; border-radius:10px; background:#000a; }
+  .vp-heart { position:absolute; bottom:90px; right:24px; font-size:30px; pointer-events:none; animation:vpUp 1.8s ease-out forwards; }
+  @keyframes vpUp { to { transform:translate(var(--x),-55vh) scale(1.5); opacity:0; } }
+  .vp-row { display:flex; gap:8px; margin-top:10px; }
+  .ds .vp-wide { width:100%; margin-top:10px; padding:14px; border:0; border-radius:14px; background:var(--surface); color:var(--text); font-weight:700; }
+  #tab-profile.vp-saved :is(#profileTabAll,#profileTabPhotos,#profileTabStories) { display:none !important; }
+  #vpSaved { display:none; } #tab-profile.vp-saved #vpSaved { display:grid; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, getDocs, addDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const SITE = "https://www.vdooz.site/";
+  const CLOUD = "z2hemy7t", PRESET = "vandooz_dooz_unsigned";
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const feed = document.querySelector(".rv-feed"), nav = document.querySelector('.nav-btn[data-tab="reels"]');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const button = (text, fn, cls = "vp-wide") => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+  const data = new Map(), counts = new Map();
+  let me = "", uid = "", offs = [], panel = null, pending = new URLSearchParams(location.search).get("v");
+  const poster = url => url.replace("/upload/", "/upload/so_0/").replace(/\.\w+$/, ".jpg");
+  const profile = async () => (await getDoc(doc(db, "users", uid))).data() || {};
+  const save = (id, change) => updateDoc(doc(db, "dooz_videos", id), change).catch(() => alert("Action refusée."));
+
+  function sheet(title) {
+    const back = el("div", "ds"), box = el("div");
+    box.append(el("h3", "", title)); back.append(box); document.body.append(back);
+    back.onclick = e => { if (e.target === back) back.remove(); };
+    return { back, box };
+  }
+
+  /* Ouvrir une vidéo précise dans Dooz */
+  async function openVideo(id) {
+    if ($("chatScreen").style.display === "flex") $("closeChatBtn").click();
+    $("statusViewer").classList.contains("open") && $("svCloseBtn").click();
+    nav.click();
+    const box = feed.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (box) return box.scrollIntoView();
+    const d = (await getDoc(doc(db, "dooz_videos", id))).data();
+    if (!d) return alert("Cette vidéo n'est plus disponible.");
+    const view = el("div", "lv"), video = el("video");
+    video.src = d.url; video.controls = video.autoplay = video.playsInline = true;
+    const close = button("✕ Fermer", () => view.remove(), "post-mini-btn");
+    close.style.cssText = "position:absolute;top:calc(var(--safe-t) + 12px);right:12px";
+    view.append(video, close); document.body.append(view);
+  }
+  addEventListener("click", e => {
+    const link = e.target.closest?.('a[href*="vdooz.site/?v="], [data-vp]');
+    if (!link) return;
+    e.preventDefault(); e.stopPropagation();
+    openVideo(link.dataset.vp || new URL(link.href).searchParams.get("v"));
+  }, true);
+  new MutationObserver(() => {
+    const cap = $("svCaption"), id = cap.textContent.match(/vdooz\.site\/\?v=(\w+)/)?.[1];
+    if (!id || cap.querySelector("button")) return;
+    cap.textContent = "";
+    cap.append(button("▶ Voir la vidéo", () => {}, "btn-primary"));
+    cap.firstChild.dataset.vp = id;
+  }).observe($("svCaption"), { childList: true });
+
+  /* Partage : Salon, story, extérieur */
+  function share(id) {
+    const d = data.get(id), link = `${SITE}?v=${id}`, image = poster(d.url);
+    const text = `🎬 ${d.caption || "Vidéo de " + d.authorName}\n${link}`;
+    const { back, box } = sheet("Partager la vidéo");
+    const run = async (task, message) => {
+      back.remove();
+      try { await task(); save(id, { shares: increment(1) }); if (message) alert(message); } catch (_) { alert("Partage non effectué."); }
+    };
+    const base = async () => { const u = await profile(); return { authorPhone: me, authorName: u.displayName || "Membre", authorPhoto: u.photoUrl || "", time: new Date().toTimeString().slice(0, 5) }; };
+    box.append(
+      button("📢 Dans le Salon", () => run(async () => addDoc(collection(db, "dooz_salon_posts"), { ...await base(), text, link: "", imageUrl: image, likes: [], comments: [], sharesCount: 0, createdAt: serverTimestamp() }), "Partagé dans le Salon.")),
+      button("◎ Dans ma story", () => run(async () => {
+        const last = await getDocs(query(collection(db, "dooz_statuses"), orderBy("createdAt", "desc"), limit(50)));
+        const old = last.docs.find(s => s.data().authorPhone === me && Date.now() - s.data().createdAt?.toMillis() < 172800000);
+        const media = [{ src: image, type: "image" }, ...(old?.data().media || [])];
+        const story = { ...await base(), text, media, images: media.filter(m => m.type !== "video").map(m => m.src), imageUrl: image };
+        await (old ? updateDoc(old.ref, story) : addDoc(collection(db, "dooz_statuses"), { ...story, createdAt: serverTimestamp() }));
+      }, "Ajouté à votre story.")),
+      button("🔗 Hors de Dooz", () => run(() => navigator.share ? navigator.share({ title: "Dooz", url: link }) : navigator.clipboard.writeText(link).then(() => alert("Lien copié.")))));
+  }
+
+  /* Commentaires en panneau déroulant */
+  function fill() {
+    if (!panel?.back.isConnected) return;
+    const list = data.get(panel.id)?.comments || [];
+    panel.list.replaceChildren(...(list.length ? list.map(c => { const p = el("p"); p.append(el("b", "", c.name + " : "), c.text); return p; }) : [el("p", "", "Aucun commentaire. Lancez la discussion.")]));
+  }
+  function comments(id) {
+    const { back, box } = sheet("Commentaires"), list = el("div"), row = el("div", "vp-row"), field = el("input");
+    list.style.cssText = "max-height:40dvh;overflow-y:auto";
+    field.placeholder = "Ajouter un commentaire"; field.maxLength = 200;
+    row.append(field, button("➤", async () => {
+      const text = field.value.trim();
+      if (!text) return;
+      field.value = "";
+      save(id, { comments: arrayUnion({ name: (await profile()).displayName || "Membre", text, at: Date.now() }) });
+    }, "post-mini-btn"));
+    box.append(list, row); panel = { back, list, id }; fill();
+  }
+
+  /* Publier, avec musique du téléphone ou son d'une vidéo */
+  async function upload(file, onProgress) {
+    if (file.size > 50 * 1024 * 1024) throw new Error("fichier trop lourd (50 Mo maximum)");
+    const form = new FormData(); form.append("file", file); form.append("upload_preset", PRESET);
+    return new Promise((ok, ko) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
+      xhr.upload.onprogress = e => onProgress(Math.round(e.loaded / e.total * 100));
+      xhr.onerror = () => ko(new Error("connexion interrompue"));
+      xhr.onload = () => { const r = JSON.parse(xhr.responseText); r.secure_url ? ok(r.secure_url) : ko(new Error(r.error?.message)); };
+      xhr.send(form);
+    });
+  }
+  const pick = (accept, then) => { const i = el("input"); i.type = "file"; i.accept = accept; i.onchange = () => i.files[0] && then(i.files[0]); i.click(); };
+  function compose(sound) {
+    pick("video/*", file => {
+      const { back, box } = sheet("Nouvelle publication"), video = el("video"), caption = el("input");
+      let music = null;
+      video.src = URL.createObjectURL(file); video.muted = video.autoplay = video.loop = video.playsInline = true;
+      caption.placeholder = "Ajoutez une légende…"; caption.maxLength = 200;
+      const add = button(sound ? "♫ " + sound.name : "♫ Ajouter une musique du téléphone", () => pick("audio/*", f => { music = f; sound = null; add.textContent = "♫ " + f.name; }));
+      const go = button("Publier", async () => {
+        go.disabled = true;
+        try {
+          const audio = music ? { url: await upload(music, n => go.textContent = `Musique ${n} %`), name: music.name } : sound;
+          const url = await upload(file, n => go.textContent = `Vidéo ${n} %`);
+          await addDoc(collection(db, "dooz_videos"), { owner: uid, authorPhone: me, authorName: (await profile()).displayName || "Membre", url, caption: caption.value.trim(), likes: [], createdAt: serverTimestamp(), ...(audio ? { sound: audio.url, soundName: audio.name } : {}) });
+          back.remove(); alert("Vidéo publiée.");
+        } catch (e) { go.disabled = false; go.textContent = "Publier"; alert("Publication impossible : " + e.message); }
+      }, "btn-primary");
+      box.append(video, caption, add, go);
+    });
+  }
+  const top = document.querySelector(".rv-top");
+  top.lastElementChild.replaceWith(button("＋ Publier", () => compose(), "vp-pub"));
+
+  /* Compléter chaque vidéo */
+  function decorate() {
+    feed.querySelectorAll("[data-id]").forEach(box => {
+      const id = box.dataset.id, d = data.get(id);
+      if (!d || box.dataset.plus) return;
+      box.dataset.plus = "1";
+      const video = box.querySelector("video");
+      for (const [cls, fn] of [["com", comments], ["share", share]]) {
+        const old = box.querySelector("." + cls), copy = old.cloneNode(true);
+        copy.onclick = () => fn(id); old.replaceWith(copy);
+      }
+      box.querySelector(".rv-disc").onclick = () => compose({ url: d.sound || d.url, name: d.soundName || "Son de " + d.authorName });
+      /* photo : profil, sinon initiale */
+      const imgs = box.querySelectorAll(".rv-av img, .rv-disc img");
+      const show = src => imgs.forEach(i => i.src = src);
+      show("data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#0f4a3b"/><text x="40" y="52" font-size="34" fill="#fff" text-anchor="middle">${(d.authorName || "D")[0].replace(/[<&]/, "D")}</text></svg>`));
+      getDocs(query(collection(db, "users"), where("phoneKey", "==", d.authorPhone))).then(s => {
+        const photo = s.docs.map(x => x.data().photoUrl).find(Boolean) || (d.authorPhone === me && document.querySelector("#salonTopAvatar img")?.src);
+        if (photo) show(photo);
+      });
+      if (d.sound) {
+        const audio = new Audio(d.sound); audio.loop = true;
+        const start = () => { video.muted = true; audio.play().catch(() => {}); };
+        video.addEventListener("play", start);
+        video.addEventListener("pause", () => audio.pause());
+        video.addEventListener("volumechange", () => { if (!video.muted) video.muted = true; });
+        video.onclick = () => video.paused ? video.play() : audio.paused ? start() : video.pause();
+        if (!video.paused) start();
+      }
+    });
+  }
+  new MutationObserver(decorate).observe(feed, { childList: true });
+
+  function hearts(id) {
+    const box = feed.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    for (let i = 0; box && i < 8; i++) setTimeout(() => {
+      const h = el("span", "vp-heart", "❤️");
+      h.style.setProperty("--x", Math.random() * -140 + "px");
+      box.append(h); setTimeout(() => h.remove(), 1800);
+    }, i * 120);
+  }
+
+  /* Enregistrés dans le profil */
+  const grid = el("div", "profile-media-grid"); grid.id = "vpSaved";
+  const tab = button("Enregistrés", async () => {
+    document.querySelectorAll(".profile-filter-btn").forEach(b => b.classList.toggle("active", b === tab));
+    $("tab-profile").classList.add("vp-saved");
+    const tile = src => { const b = button("", () => {}, "profile-media-tile"), i = el("img"); i.src = src; i.alt = ""; b.append(i); grid.append(b); return b; };
+    const videos = await getDocs(query(collection(db, "dooz_videos"), where("saves", "array-contains", me)));
+    const ids = JSON.parse(localStorage.getItem("dooz_saved_posts_v1") || "[]");
+    const posts = await Promise.all(ids.map(i => getDoc(doc(db, "dooz_salon_posts", i))));
+    grid.textContent = "";
+    videos.forEach(v => tile(poster(v.data().url)).dataset.vp = v.id);
+    posts.forEach(p => { const src = p.data()?.imageUrl; if (src) { const b = tile(src); b.onclick = () => window.openImageLightbox(src); } });
+    if (!grid.children.length) grid.append(el("div", "empty-block", "Rien d'enregistré."));
+  }, "profile-filter-btn");
+  document.querySelector(".profile-filter-tabs").append(tab);
+  $("tab-profile").append(grid);
+  const leave = () => { $("tab-profile").classList.remove("vp-saved"); tab.classList.remove("active"); };
+  document.querySelectorAll(".profile-filter-btn").forEach(b => b !== tab && b.addEventListener("click", leave));
+  new MutationObserver(() => {
+    const visitor = $("visitorBanner").classList.contains("open");
+    tab.hidden = visitor; if (visitor) leave();
+  }).observe($("visitorBanner"), { attributes: true });
+
+  onAuthStateChanged(auth, user => {
+    offs.forEach(o => o()); offs = []; data.clear(); counts.clear(); leave();
+    uid = user?.uid || ""; me = user ? user.email.split("@")[0] : "";
+    if (!user) return;
+    offs.push(onSnapshot(query(collection(db, "dooz_videos"), orderBy("createdAt", "desc"), limit(20)), snap => {
+      snap.forEach(s => {
+        const n = (s.data().likes || []).length;
+        data.set(s.id, s.data());
+        if (n > counts.get(s.id)) hearts(s.id);
+        counts.set(s.id, n);
+      });
+      decorate(); fill();
+      if (pending) { const id = pending; pending = null; setTimeout(() => openVideo(id), 600); }
+    }));
+  });
+</script>
 
 </body>
 </html>
