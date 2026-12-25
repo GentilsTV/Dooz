@@ -4944,6 +4944,98 @@
     }));
   });
 </script>
+<!-- DOOZ PROFIL VIDÉOS + VIGNETTE D'APPEL : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  /* Plus d'image cassée sous les vidéos publiées */
+  article:has(.salon-vid, .dv) > :is(.salon-img, .fbg, .mp-grid) { display:none !important; }
+  .dv { display:block; width:100%; max-height:75vh; min-height:200px; margin-bottom:10px; border-radius:12px; background:#000; }
+
+  /* Vignette d'appel : déplaçable, et échange au toucher */
+  #remoteVideo, #localVideo { touch-action:none; }
+  .call-local-pip { z-index:3; }
+  .swap #localVideo { inset:0 !important; width:100% !important; height:100% !important; border:0; border-radius:0; z-index:1; }
+  .swap #remoteVideo { inset:auto; right:16px; top:calc(var(--safe-t) + 190px); width:108px; height:152px; border:2px solid #ffffff40; border-radius:14px; z-index:3; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const db = getFirestore(getApp()), $ = id => document.getElementById(id);
+
+  /* ---------- VIDÉOS SUR LE PROFIL ---------- */
+  const list = $("profileMyPostsList"), kept = new Map();
+  function player(id) {
+    const video = document.createElement("video");
+    video.className = "dv"; video.controls = video.muted = video.playsInline = video.loop = true; video.preload = "metadata";
+    getDoc(doc(db, "dooz_videos", id)).then(s => {
+      const d = s.data();
+      if (!d) return video.remove();
+      video.src = d.url.replace("/upload/", "/upload/q_auto,w_720,c_limit,f_mp4/") + "#t=0.1";
+      if (!d.sound) return;
+      const audio = new Audio(d.sound); audio.loop = true;
+      video.onplay = video.onvolumechange = () => video.muted || video.paused ? audio.pause() : (video.volume = 0, audio.play().catch(() => {}));
+      video.onpause = () => audio.pause();
+    }).catch(() => video.remove());
+    return video;
+  }
+  function render() {
+    list.querySelectorAll(".salon-text").forEach(text => {
+      const link = text.textContent.match(/https:\/\/www\.vdooz\.site\/\?v=(\w+)/);
+      if (!link) return;
+      text.textContent = text.textContent.replace(link[0], "").trim();
+      /* le profil se redessine souvent : on réutilise le même lecteur */
+      if (!kept.has(link[1])) kept.set(link[1], player(link[1]));
+      text.after(kept.get(link[1]));
+    });
+  }
+  new MutationObserver(render).observe(list, { childList: true, subtree: true });
+  render();
+  setInterval(() => kept.forEach(video => {
+    const r = video.getBoundingClientRect();
+    const visible = !document.hidden && r.width > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === video;
+    if (!visible) { if (!video.paused) video.pause(); video.dataset.seen = ""; }
+    else if (!video.dataset.seen) { video.dataset.seen = "1"; video.play().catch(() => {}); }
+  }), 600);
+
+  /* ---------- APPEL VIDÉO ---------- */
+  const screen = document.querySelector("#callModal .call-fullscreen");
+  const local = $("localVideo"), remote = $("remoteVideo");
+  const small = () => screen.classList.contains("swap") ? remote : local;
+  const reset = () => [local, remote].forEach(v => ["left", "top", "right"].forEach(p => v.style.removeProperty(p)));
+  let drag = null;
+  [local, remote].forEach(video => {
+    video.addEventListener("pointerdown", e => {
+      if (video !== small()) return;
+      const r = video.getBoundingClientRect();
+      drag = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+      video.setPointerCapture(e.pointerId);
+    });
+    video.addEventListener("pointermove", e => {
+      if (!drag || video !== small()) return;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+      if (!drag.moved) return;
+      const area = screen.getBoundingClientRect(), r = video.getBoundingClientRect();
+      const x = Math.min(area.width - r.width - 8, Math.max(8, e.clientX - drag.dx - area.left));
+      const y = Math.min(area.height - r.height - 100, Math.max(8, e.clientY - drag.dy - area.top));
+      video.style.setProperty("left", x + "px", "important");
+      video.style.setProperty("top", y + "px", "important");
+      video.style.setProperty("right", "auto", "important");
+    });
+    video.addEventListener("pointerup", () => {
+      /* simple toucher : la petite image devient grande */
+      if (drag && !drag.moved && video === small() && remote.style.display === "block") {
+        reset(); screen.classList.toggle("swap");
+      }
+      drag = null;
+    });
+    video.addEventListener("pointercancel", () => drag = null);
+  });
+  new MutationObserver(() => {
+    if ($("callModal").classList.contains("open") && remote.style.display === "block") return;
+    screen.classList.remove("swap");
+    if (!$("callModal").classList.contains("open")) reset();
+  }).observe($("callModal"), { attributes: true, attributeFilter: ["class"] });
+</script>
 
 </body>
 </html>
