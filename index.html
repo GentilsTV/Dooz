@@ -5420,5 +5420,257 @@
     }, () => out.textContent = "Autorisez la localisation", { timeout: 15000 });
   };
 </script>
+<!-- DOOZ CHANGER DE COMPTE : coller juste avant </body> -->
+<style>
+  .dz-switch-btn {
+    position: relative;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: var(--green-badge);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .25s ease, background .2s ease;
+    animation: dzSwitchPulse 2.8s ease-in-out infinite;
+  }
+  .dz-switch-btn:active {
+    transform: scale(0.9) rotate(180deg);
+    background: rgba(16, 185, 129, 0.25);
+  }
+  .dz-switch-btn svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @keyframes dzSwitchPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+    50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+  }
+
+  .dz-acc-back {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .dz-acc-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 16px calc(20px + var(--safe-b));
+    border-top: 1px solid var(--border);
+  }
+  .dz-acc-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: #4b5563;
+    margin: 0 auto 14px;
+  }
+  .dz-acc-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .dz-acc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 45dvh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .dz-acc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .dz-acc-item.active {
+    border-color: var(--green);
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .dz-acc-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--green-badge);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .dz-acc-info { flex: 1; min-width: 0; }
+  .dz-acc-name {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dz-acc-phone { font-size: 12px; color: var(--muted); }
+  .dz-acc-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-badge);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+  }
+  .dz-acc-del {
+    background: none;
+    border: none;
+    color: #f87171;
+    font-size: 16px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+</style>
+<script type="module">
+  import { getApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  const KEY = "dooz_saved_accounts_v1";
+
+  const wait = setInterval(() => {
+    if (!getApps().some(a => a.name === "[DEFAULT]")) return;
+    clearInterval(wait);
+    init();
+  }, 300);
+
+  function loadAccounts() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch (_) { return []; }
+  }
+  function saveAccounts(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 6))); } catch (_) {}
+  }
+
+  function init() {
+    const auth = getAuth(getApp());
+    const actions = document.querySelector("header .header-actions");
+    if (!actions || document.getElementById("dzSwitchAccountBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "dzSwitchAccountBtn";
+    btn.type = "button";
+    btn.className = "dz-switch-btn";
+    btn.title = "Changer de compte";
+    btn.setAttribute("aria-label", "Changer de compte");
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>`;
+    actions.prepend(btn);
+
+    let currentPhone = "";
+    onAuthStateChanged(auth, (user) => {
+      if (!user) { currentPhone = ""; return; }
+      currentPhone = (user.email || "").split("@")[0];
+      setTimeout(() => {
+        const nameEl = document.getElementById("profilePageName");
+        const imgEl = document.querySelector("#salonTopAvatar img");
+        const list = loadAccounts().filter(a => a.phone !== currentPhone);
+        list.unshift({
+          phone: currentPhone,
+          name: (nameEl && nameEl.textContent.trim()) || "+" + currentPhone,
+          photo: (imgEl && imgEl.src) || ""
+        });
+        saveAccounts(list);
+      }, 1500);
+    });
+
+    btn.onclick = () => openSheet(auth, currentPhone);
+  }
+
+  function openSheet(auth, currentPhone) {
+    const back = document.createElement("div");
+    back.className = "dz-acc-back";
+    const list = loadAccounts();
+
+    const rowsHtml = list.length
+      ? list.map(a => {
+          const isCur = a.phone === currentPhone;
+          const av = a.photo
+            ? `<img class="dz-acc-avatar" src="${a.photo}" alt="" />`
+            : `<div class="dz-acc-avatar">${(a.name || "D").slice(0, 2).toUpperCase()}</div>`;
+          return `
+            <div class="dz-acc-item ${isCur ? "active" : ""}" data-phone="${a.phone}">
+              ${av}
+              <div class="dz-acc-info">
+                <div class="dz-acc-name">${a.name || "+" + a.phone}</div>
+                <div class="dz-acc-phone">+${a.phone}</div>
+              </div>
+              ${isCur
+                ? `<span class="dz-acc-badge">Actif</span>`
+                : `<button type="button" class="dz-acc-del" data-del="${a.phone}" title="Retirer">✕</button>`}
+            </div>`;
+        }).join("")
+      : `<div class="empty-block">Aucun autre compte enregistré.</div>`;
+
+    back.innerHTML = `
+      <div class="dz-acc-sheet">
+        <div class="dz-acc-handle"></div>
+        <div class="dz-acc-title">Changer de compte</div>
+        <div class="dz-acc-list">${rowsHtml}</div>
+        <button type="button" class="btn-primary" id="dzAddAccountBtn" style="margin-top:0;">+ Ajouter / Basculer vers un autre compte</button>
+        <button type="button" class="btn-secondary" id="dzCloseAccSheet">Fermer</button>
+      </div>`;
+
+    back.onclick = (e) => {
+      if (e.target === back || e.target.id === "dzCloseAccSheet") back.remove();
+    };
+
+    back.querySelectorAll(".dz-acc-del").forEach(del => {
+      del.onclick = (e) => {
+        e.stopPropagation();
+        const p = del.dataset.del;
+        saveAccounts(loadAccounts().filter(a => a.phone !== p));
+        back.remove();
+        openSheet(auth, currentPhone);
+      };
+    });
+
+    back.querySelectorAll(".dz-acc-item").forEach(item => {
+      item.onclick = async () => {
+        const target = item.dataset.phone;
+        if (target === currentPhone) { back.remove(); return; }
+        back.remove();
+        await signOut(auth);
+        const inp = document.getElementById("phoneInput");
+        const pass = document.getElementById("passwordInput");
+        if (inp) inp.value = target.replace(/^225/, "");
+        if (pass) pass.focus();
+      };
+    });
+
+    back.querySelector("#dzAddAccountBtn").onclick = async () => {
+      back.remove();
+      await signOut(auth);
+      const inp = document.getElementById("phoneInput");
+      if (inp) { inp.value = ""; inp.focus(); }
+    };
+
+    document.body.append(back);
+  }
+</script>
+
 </body>
 </html>
