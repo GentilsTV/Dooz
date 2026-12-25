@@ -1157,7 +1157,7 @@
     }
 
     async function triggerServerPush({ toPhone, title, body, type = "message", roomId = "" }) {
-      const target = canonicalPhone(toPhone);
+      const target = function canonicalPhone(raw, defaultCode = "225") { let d = String(raw || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("00")) d = d.slice(2); if (d.length >= 11) return d; return (String(defaultCode).replace(/\D/g, "") || "225") + d; }
       if (!target || PUSH_SERVER_URL.includes("REMPLACE_")) return;
       try { await fetch(PUSH_SERVER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toPhone: target, title, body, type, roomId }) }); } catch (_) {}
     }
@@ -2547,7 +2547,7 @@
       let s = String(raw || "").trim(), d = s.replace(/\D/g, "");
       if (s.startsWith("+")) return d;
       if (d.startsWith("00")) return d.slice(2);
-      return d.startsWith("225") && d.length >= 11 ? d : "225" + d;
+      return d.length >= 11 ? d : "225" + d;
     };
     const norm = z => String(z || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     let me = "", users = {}, posts = {}, offs = [];
@@ -5339,6 +5339,86 @@
     }));
   });
 </script>
+<!-- DOOZ FINITIONS -->
+<style>
+  .icon-btn[hidden] { display:none !important; }
+  .ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .pf { padding:22px 16px 30px; text-align:center; font-size:14px; color:var(--muted); line-height:1.6; }
+  .pf button, .pf a { background:none; border:0; color:#1a73e8; font-size:14px; text-decoration:none; padding:8px; cursor:pointer; }
+  #tab-profile:has(#visitorBanner.open) .pf { display:none; }
+</style>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const svg = d => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
+  /* 1. Icônes épurées */
+  const PHONE = "M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z";
+  const VIDEO = "M3 7a1 1 0 011-1h11a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1zM16 10l5-3v10l-5-3";
+  const icons = {
+    "📞": PHONE, "🎥": VIDEO,
+    "👤": "M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    "🔗": "M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.500 1.500M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.500-1.500",
+    "📅": "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
+    "◎": "M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z",
+    "⤴": "M12 15V3M7 8l5-5 5 5M5 13v8h14v-8",
+    "🔍": "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"
+  };
+  const clean = () => document.querySelectorAll(".gs .gx-row > i, .gx-actions i").forEach(i => {
+    const d = icons[i.textContent.trim()];
+    if (d) i.innerHTML = svg(d);
+  });
+  new MutationObserver(clean).observe(document.body, { childList: true, subtree: true });
+  const call = document.querySelector('button[title="Appeler le groupe"]');
+  if (call) call.innerHTML = svg(VIDEO);
+
+  /* 2. Indicatif automatique selon le pays de connexion */
+  const codes = { CI:"225", SN:"221", ML:"223", BF:"226", TG:"228", BJ:"229", CM:"237", GA:"241", CG:"242", CD:"243", GN:"224", NE:"227", FR:"33", BE:"32", CH:"41", US:"1", CA:"1" };
+  const selects = [$("countryCode"), $("newChatCountryCode")];
+  selects.forEach(s => {
+    s.add(new Option("🇬🇳 +224", "224"));
+    s.add(new Option("🇳🇪 +227", "227"));
+    s.addEventListener("change", () => s.dataset.manual = "1");
+  });
+  let country = "";
+  try { country = (await (await fetch("https://api.country.is/", { signal: AbortSignal.timeout(5000) })).json()).country; }
+  catch (_) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    country = { "Africa/Abidjan":"CI", "Africa/Dakar":"SN", "Africa/Bamako":"ML", "Africa/Ouagadougou":"BF", "Africa/Lome":"TG", "Africa/Porto-Novo":"BJ", "Africa/Douala":"CM", "Europe/Paris":"FR" }[zone] || "";
+  }
+  if (codes[country]) selects.forEach(s => { if (!s.dataset.manual) s.value = codes[country]; });
+
+  /* 3. Pied de profil */
+  const foot = document.createElement("div");
+  foot.className = "pf";
+  foot.innerHTML = `<b></b><div class="pf-place"></div><button type="button" data-a="pos">Mettre à jour ma position</button><br>
+    <button type="button" data-a="theme"></button><a data-a="help" target="_blank" rel="noopener">Aide</a><br>
+    <a data-a="send" target="_blank" rel="noopener">Envoyer des commentaires</a>`;
+  $("tab-profile").append(foot);
+  const q = s => foot.querySelector(s);
+  q("b").textContent = country ? new Intl.DisplayNames(["fr"], { type: "region" }).of(country) : "Pays inconnu";
+  q(".pf-place").textContent = localStorage.getItem("dooz_place") || "Position non définie";
+  q('[data-a="help"]').href = "https://wa.me/2250173110743?text=" + encodeURIComponent("Bonjour, j’ai besoin d’aide sur Dooz.");
+  q('[data-a="send"]').href = "https://wa.me/2250173110743?text=" + encodeURIComponent("Mon avis sur Dooz : ");
+
+  const label = () => q('[data-a="theme"]').textContent = "Thème sombre : " + (document.documentElement.dataset.theme === "light" ? "désactivé" : "activé");
+  label();
+  new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  q('[data-a="theme"]').onclick = () => document.querySelector('.header-actions button[title^="Thème"]')?.click();
+
+  q('[data-a="pos"]').onclick = () => {
+    const out = q(".pf-place");
+    out.textContent = "Recherche…";
+    navigator.geolocation.getCurrentPosition(async p => {
+      try {
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=fr&zoom=16&lat=${p.coords.latitude}&lon=${p.coords.longitude}`)).json();
+        const a = r.address || {};
+        const place = [a.suburb || a.neighbourhood || a.quarter || a.village, a.city || a.town].filter(Boolean).join(", ");
+        out.textContent = place ? place + " - d’après votre position" : "Lieu introuvable";
+        if (place) localStorage.setItem("dooz_place", out.textContent);
+        if (a.country) q("b").textContent = a.country;
+      } catch (_) { out.textContent = "Lieu introuvable"; }
+    }, () => out.textContent = "Autorisez la localisation", { timeout: 15000 });
+  };
+</script>
 </body>
 </html>
