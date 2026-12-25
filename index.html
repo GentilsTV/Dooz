@@ -5036,6 +5036,309 @@
     if (!$("callModal").classList.contains("open")) reset();
   }).observe($("callModal"), { attributes: true, attributeFilter: ["class"] });
 </script>
+<!-- DOOZ GROUPES V2 : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  .gx { position:fixed; inset:0; z-index:135; background:var(--bg); color:var(--text); overflow-y:auto; padding:calc(var(--safe-t) + 10px) 0 30px; text-align:center; }
+  .gx button, .gs button { font-size:15px; color:inherit; background:none; border:0; cursor:pointer; }
+  .gx-top { display:flex; justify-content:space-between; padding:0 8px; }
+  .gx-top button { min-width:44px; height:44px; font-size:22px; }
+  .gx-photo { width:112px; height:112px; margin:0 auto 10px; border-radius:50%; background:var(--surface-2) center/cover; display:grid; place-items:center; font-size:44px; }
+  .gx h2 { font-size:24px; padding:0 16px; }
+  .gx-sub { color:var(--muted); font-size:13px; margin:5px 16px; white-space:pre-wrap; }
+  .gx-actions { display:grid; grid-template-columns:repeat(4,1fr); margin:14px 8px; font-size:13px; }
+  .gx .gx-actions button { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; }
+  .gx-actions i { font-style:normal; font-size:20px; width:64px; height:44px; border-radius:22px; background:var(--surface-2); display:grid; place-items:center; }
+  .gx-tabs { display:flex; border-bottom:1px solid var(--border); }
+  .gx .gx-tabs button { flex:1; padding:13px 0; color:var(--muted); border-bottom:3px solid transparent; }
+  .gx .gx-tabs button.on { color:var(--text); border-color:var(--green); font-weight:700; }
+  .gx .gx-row, .gs .gx-row { display:flex; align-items:center; gap:14px; width:100%; padding:11px 18px; text-align:left; }
+  .gx-row i { width:44px; height:44px; flex-shrink:0; border-radius:50%; background:var(--surface-2) center/cover; display:grid; place-items:center; font-style:normal; }
+  .gx-row span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .gx-row small, .gx-badge { background:var(--surface-2); color:var(--green-badge); border-radius:8px; padding:3px 8px; font-size:11px; font-weight:600; }
+  .gx-badge { display:table; margin-bottom:3px; }
+  .gx .red, .gs .red { color:#ef4444; }
+  .gx-media { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .gx-media > * { width:100%; aspect-ratio:1; object-fit:cover; }
+  .gs { position:fixed; inset:0; z-index:700; background:#0008; display:flex; align-items:flex-end; justify-content:center; }
+  .gs > div { width:100%; max-width:520px; max-height:88dvh; overflow-y:auto; background:var(--bg); color:var(--text); border-radius:22px 22px 0 0; padding:18px 0 calc(18px + var(--safe-b)); }
+  .gs h3, .gs p { padding:0 18px; margin-bottom:10px; }
+  .gs p { font-size:14px; overflow-wrap:anywhere; }
+  .gs input, .gs textarea { display:block; width:calc(100% - 36px); margin:0 18px 10px; padding:13px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:16px; }
+  .gs .main { display:block; width:calc(100% - 36px); margin:6px 18px; padding:13px; border-radius:24px; background:var(--green); color:var(--on-accent); font-weight:700; }
+  .gs .qr { width:232px; margin:0 auto 12px; padding:16px; background:#fff; border-radius:12px; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const SITE = "https://www.vdooz.site/", ROLES = ["Administrateur", "Modérateur", "Secrétaire", "Trésorier"];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const btn = (text, fn, cls) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+  const bg = (e, url) => { if (url) { e.textContent = ""; e.style.backgroundImage = `url("${url}")`; } return e; };
+
+  /* Thème blanc par défaut (une seule fois), puis le choix de l'utilisateur est gardé */
+  if (!localStorage.getItem("dooz_theme_v2")) {
+    document.querySelector('button[title="Thème clair"]')?.click();
+    localStorage.setItem("dooz_theme_v2", "1");
+  }
+
+  let me = "", users = {}, chats = new Map(), offs = [], view = null, tab = "Membres", msgs = [], msgId = "", offMsgs = null;
+  const gid = () => window.doozChatId;
+  const group = () => $("chatScreen").style.display === "flex" && chats.get(gid())?.isGroup ? chats.get(gid()) : null;
+  const name = p => p === me ? "Vous" : users[p]?.displayName || "Utilisateur Dooz";
+  const admins = c => [...new Set([c.createdBy, ...(c.admins || [])])].filter(p => p && c.participants.includes(p));
+  const isAdmin = c => admins(c).includes(me);
+  const badge = (c, p) => admins(c).includes(p) ? c.roles?.[p] || "Admin du groupe" : c.roles?.[p] || "";
+  const change = (data, id = gid()) => updateDoc(doc(db, "dooz_chats", id), data).catch(() => alert("Modification refusée."));
+
+  function sheet(title, ...children) {
+    const back = el("div", "gs"), box = el("div");
+    back.onclick = e => { if (e.target === back) back.remove(); };
+    box.append(el("h3", "", title), ...children); back.append(box); document.body.append(back);
+    return back;
+  }
+  const item = (icon, label, fn, cls = "", photo, tag) => {
+    const b = btn("", fn, "gx-row " + cls);
+    b.append(bg(el("i", "", icon), photo), el("span", "", label));
+    if (tag) b.append(el("small", "", tag));
+    return b;
+  };
+  /* Remplace les boîtes « site indique » */
+  function ask(title, value, done, long) {
+    const field = el(long ? "textarea" : "input");
+    field.value = value || ""; field.maxLength = long ? 500 : 40; if (long) field.rows = 4;
+    const s = sheet(title, field, btn("Enregistrer", () => { s.remove(); done(field.value.trim()); }, "main"));
+    field.focus();
+  }
+  const sure = (title, done) => { const s = sheet(title, btn("Confirmer", () => { s.remove(); done(); }, "main"), btn("Annuler", () => s.remove(), "main")); };
+
+  async function send(text) {
+    const id = gid(), time = new Date().toTimeString().slice(0, 5);
+    try {
+      await addDoc(collection(db, "dooz_chats", id, "messages"), { sender: me, senderName: users[me]?.displayName || "Membre", type: "text", text, reactions: {}, time, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "dooz_chats", id), { lastMessage: text.split("\n")[0], lastSender: me, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+    } catch (_) { alert("Envoi impossible."); }
+  }
+
+  /* ---------- APPELS ---------- */
+  const room = video => `https://meet.jit.si/dooz-${crypto.randomUUID()}${video ? "" : "#config.startWithVideoMuted=true"}`;
+  function groupCall(video) {
+    const url = room(video);
+    window.open(url, "_blank", "noopener");
+    send(`${video ? "🎥 Appel vidéo" : "📞 Appel vocal"} du groupe, rejoignez :\n${url}`);
+  }
+  function callMenu() {
+    const c = group(); if (!c) return;
+    const pick = (i, l, f) => item(i, l, () => { s.remove(); f(); });
+    const s = sheet("Appeler le groupe",
+      pick("📞", "Appel vocal", () => groupCall(false)),
+      pick("🎥", "Appel vidéo", () => groupCall(true)),
+      pick("👤", "Sélectionner des personnes", () => sheet("Appeler un membre", ...c.participants.filter(p => p !== me).map(p =>
+        item("👤", name(p), async e => {
+          e.currentTarget.closest(".gs").remove(); view?.remove(); view = null;
+          const before = gid();
+          await window.startChatWith(p);
+          if (gid() !== before) $("sheetAudioBtn").click();
+        }, "", users[p]?.photoUrl)))),
+      pick("🔗", "Envoyer le lien d’appel", () => send(`🔗 Lien d’appel du groupe :\n${room(true)}`)),
+      pick("📅", "Planifier un appel", () => {
+        const when = el("input"); when.type = "datetime-local";
+        const p = sheet("Planifier un appel", when, btn("Envoyer au groupe", () => {
+          if (!when.value) return;
+          p.remove(); send(`📅 Appel prévu le ${new Date(when.value).toLocaleString("fr-FR")}\n${room(true)}`);
+        }, "main"));
+      }));
+  }
+  const callBtn = btn("", callMenu, "icon-btn");
+  callBtn.textContent = "🎥▾"; callBtn.title = "Appeler le groupe"; callBtn.hidden = true;
+  $("openCallSheetBtn").before(callBtn);
+
+  /* ---------- LIEN ET QR CODE ---------- */
+  function linkScreen() {
+    const c = group(), id = gid();
+    if (!isAdmin(c)) return alert("Seuls les admins ont accès au lien.");
+    const code = c.linkCode || crypto.randomUUID().slice(0, 12);
+    if (!c.linkCode) change({ linkCode: code });
+    const url = `${SITE}?g=${id}&k=${code}`, qr = el("div", "qr");
+    const copy = () => navigator.clipboard.writeText(url).then(() => alert("Lien copié."));
+    const s = sheet("Lien du groupe", el("p", "", c.groupName + "\n" + url), qr,
+      item("⧉", "Copier le lien", copy),
+      item("↪", "Transférer le lien via Dooz", () => {
+        s.remove();
+        sheet("Envoyer à", ...[...chats].filter(([k]) => k !== id).map(([k, x]) => {
+          const other = x.participants.find(p => p !== me);
+          return item("💬", x.isGroup ? x.groupName : name(other), async e => {
+            e.currentTarget.disabled = true;
+            const time = new Date().toTimeString().slice(0, 5), text = `Rejoins le groupe « ${c.groupName} » :\n${url}`;
+            await addDoc(collection(db, "dooz_chats", k, "messages"), { sender: me, senderName: users[me]?.displayName || "Membre", type: "text", text, reactions: {}, time, createdAt: serverTimestamp() });
+            await setDoc(doc(db, "dooz_chats", k), { lastMessage: "Invitation au groupe", lastSender: me, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+            alert("Lien envoyé.");
+          });
+        }));
+      }),
+      item("✉", "Envoyer le lien par SMS", () => location.href = "sms:?body=" + encodeURIComponent(url)),
+      item("⤴", "Partager le lien", () => navigator.share ? navigator.share({ url }).catch(() => {}) : copy()),
+      item("⊖", "Réinitialiser le lien", () => { s.remove(); change({ linkCode: crypto.randomUUID().slice(0, 12) }); alert("Ancien lien désactivé."); }, "red"),
+      el("p", "gx-sub", "Les nouveaux membres doivent être approuvés par un admin."));
+    const draw = () => new window.QRCode(qr, { text: url, width: 200, height: 200 });
+    if (window.QRCode) return draw();
+    const js = el("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; js.onload = draw; document.head.append(js);
+  }
+
+  /* ---------- MEMBRES ET RÔLES ---------- */
+  function roleSheet(p, adding) {
+    const c = group(), id = gid(), owner = c.createdBy === me;
+    const save = role => {
+      s.remove();
+      const data = { ["roles." + p]: role || deleteField(), admins: role ? arrayUnion(p, me) : arrayRemove(p) };
+      if (adding) Object.assign(data, { participants: arrayUnion(p), requests: arrayRemove(p) });
+      if (!owner) { delete data.admins; delete data["roles." + p]; }
+      change(data, id);
+    };
+    const choices = [item("👤", adding ? "Ajouter comme simple membre" : "Simple membre", () => save(""))];
+    if (owner) choices.push(...ROLES.map(r => item("★", r, () => save(r))),
+      item("✎", "Autre rôle", () => { s.remove(); ask("Nom du rôle", "", v => v && save(v)); }));
+    if (!adding) choices.push(item("💬", "Envoyer un message", () => { s.remove(); view?.remove(); view = null; window.startChatWith(p); }));
+    if (!adding && isAdmin(c) && p !== c.createdBy) choices.push(item("−", "Retirer du groupe", () => {
+      s.remove(); sure("Retirer " + name(p) + " ?", () => change({ participants: arrayRemove(p), admins: arrayRemove(p), ["roles." + p]: deleteField() }, id));
+    }, "red"));
+    const s = sheet(name(p), ...choices);
+  }
+  function addMembers() {
+    const c = group();
+    const s = sheet("Ajouter des membres", ...Object.keys(users).filter(p => p !== "undefined" && !c.participants.includes(p)).map(p =>
+      item("＋", name(p), () => { s.remove(); roleSheet(p, true); }, "", users[p].photoUrl)));
+  }
+
+  /* ---------- INFOS DU GROUPE ---------- */
+  function photoPick() {
+    const id = gid(), input = el("input"); input.type = "file"; input.accept = "image/*";
+    input.onchange = async () => {
+      const img = new Image(); img.src = URL.createObjectURL(input.files[0]); await img.decode();
+      const c = el("canvas"), side = Math.min(img.width, img.height); c.width = c.height = 300;
+      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 300, 300);
+      change({ groupPhoto: c.toDataURL("image/jpeg", .7) }, id);
+    };
+    input.click();
+  }
+  function render() {
+    if (!view) return;
+    const c = group();
+    if (!c) { view.remove(); view = null; return; }
+    const admin = isAdmin(c), y = view.scrollTop;
+    const top = el("div", "gx-top");
+    top.append(btn("←", () => { view.remove(); view = null; }), btn("▦ QR", linkScreen));
+    const photo = bg(btn("👥", () => admin ? photoPick() : c.groupPhoto && window.openImageLightbox(c.groupPhoto), "gx-photo"), c.groupPhoto);
+    const actions = el("div", "gx-actions");
+    [["🎥", "Appeler", callMenu],
+     ["◎", "Statut", () => { view.remove(); view = null; $("closeChatBtn").click(); $("profileAddStoryBtn")?.click(); }],
+     ["⤴", "Partager", linkScreen],
+     ["🔍", "Rechercher", () => ask("Rechercher un membre", "", q => sheet("Résultats", ...c.participants.filter(p => name(p).toLowerCase().includes(q.toLowerCase())).map(p => item("👤", name(p), () => p !== me && roleSheet(p), "", users[p]?.photoUrl, badge(c, p)))))]
+    ].forEach(([i, l, f]) => { const b = btn("", f); b.append(el("i", "", i), el("span", "", l)); actions.append(b); });
+    const desc = c.groupDesc || "";
+    const about = btn(desc.length > 60 ? desc.slice(0, 60) + "… Voir plus" : desc, () => sheet("Description", el("p", "", desc)), "gx-sub");
+    const tabs = el("div", "gx-tabs"), body = el("div");
+    ["Membres", "Médias", "Paramètres"].forEach(t => tabs.append(btn(t, () => { tab = t; render(); }, t === tab ? "on" : "")));
+    const date = parseInt(gid().slice(4), 36);
+    view.replaceChildren(top, photo, el("h2", "", c.groupName), el("div", "gx-sub", `Groupe • ${c.participants.length} membres`), about,
+      el("div", "gx-sub", `Créé ${c.createdBy ? "par " + name(c.createdBy) + " " : ""}le ${new Date(date).toLocaleDateString("fr-FR")} • ${admins(c).length} administrateur(s)`), actions, tabs, body);
+
+    if (tab === "Membres") {
+      if (!c.createdBy && !c.admins?.length) body.append(item("★", "Je suis le créateur de ce groupe", () => sure("Confirmer que vous avez créé ce groupe ?", () => change({ createdBy: me, admins: arrayUnion(me) }))));
+      if (admin) {
+        body.append(item("＋", "Ajouter des membres", addMembers));
+        (c.requests || []).forEach(p => body.append(item("?", name(p) + " demande à rejoindre", () => roleSheet(p, true), "", users[p]?.photoUrl, "Approuver")));
+      }
+      c.participants.forEach(p => body.append(item(name(p)[0], name(p), () => p !== me && roleSheet(p), "", users[p]?.photoUrl, badge(c, p))));
+    } else if (tab === "Médias") {
+      const grid = el("div", "gx-media");
+      msgs.filter(m => m.mediaData && ["image", "video"].includes(m.type)).forEach(m => {
+        const x = el(m.type === "image" ? "img" : "video"); x.src = m.mediaData;
+        if (m.type === "video") x.controls = true; else x.onclick = () => window.openImageLightbox(m.mediaData);
+        grid.append(x);
+      });
+      body.append(grid.children.length ? grid : el("p", "gx-sub", "Aucune photo ni vidéo."));
+    } else {
+      if (admin) body.append(
+        item("✎", "Modifier le nom", () => ask("Nom du groupe", c.groupName, v => v && change({ groupName: v }))),
+        item("≡", "Modifier la description", () => ask("Description du groupe", c.groupDesc, v => change({ groupDesc: v }), true)));
+      body.append(item("⎋", "Quitter le groupe", () => sure("Quitter ce groupe ?", () => {
+        const id = gid(), rest = c.participants.filter(p => p !== me);
+        const next = admins(c).filter(p => p !== me);
+        view.remove(); view = null; $("closeChatBtn").click();
+        change({ participants: arrayRemove(me), admins: next.length ? next : rest.slice(0, 1) }, id);
+      }), "red"));
+    }
+    view.scrollTop = y;
+  }
+
+  /* L'en-tête d'un groupe ouvre le nouvel écran */
+  addEventListener("click", e => {
+    if (!e.target.closest("#activeNameWrap, #activeAvatarWrap") || !group()) return;
+    e.stopImmediatePropagation();
+    view?.remove(); tab = "Membres"; view = el("div", "gx"); document.body.append(view); render();
+  }, true);
+
+  /* Badges dans la conversation */
+  function badges() {
+    const c = group(); if (!c) return;
+    $("chatMessages").querySelectorAll(".msg").forEach(bubble => {
+      const m = msgs.find(x => x.id === bubble.dataset.msgId), text = m && badge(c, m.sender);
+      let tag = bubble.querySelector(".gx-badge");
+      if (!text) return tag?.remove();
+      if (!tag) {
+        tag = el("span", "gx-badge");
+        const author = bubble.querySelector(".g-author");
+        author ? author.after(tag) : bubble.prepend(tag);
+      }
+      tag.textContent = "★ " + text;
+    });
+  }
+  function follow() {
+    const id = group() ? gid() : "";
+    callBtn.hidden = !id;
+    if (id !== msgId) {
+      msgId = id; msgs = []; offMsgs?.(); offMsgs = null;
+      if (id) offMsgs = onSnapshot(query(collection(db, "dooz_chats", id, "messages"), orderBy("createdAt", "desc"), limit(120)), s => {
+        msgs = s.docs.map(d => ({ id: d.id, ...d.data() })); badges(); if (tab === "Médias") render();
+      });
+    }
+    badges();
+  }
+  new MutationObserver(follow).observe($("chatMessages"), { childList: true, subtree: true });
+  new MutationObserver(follow).observe($("chatScreen"), { attributes: true, attributeFilter: ["style"] });
+
+  /* Arrivée par le lien ou le QR code */
+  const params = new URLSearchParams(location.search);
+  if (params.get("g")) sessionStorage.setItem("dooz_join", JSON.stringify([params.get("g"), params.get("k")]));
+  async function join() {
+    const [id, code] = JSON.parse(sessionStorage.getItem("dooz_join") || "[]");
+    if (!id) return;
+    sessionStorage.removeItem("dooz_join");
+    try {
+      const c = (await getDoc(doc(db, "dooz_chats", id))).data();
+      if (c?.participants.includes(me)) return alert("Vous êtes déjà dans ce groupe.");
+      if (!c || c.linkCode !== code) return alert("Ce lien n’est plus valable.");
+      sure("Demander à rejoindre « " + c.groupName + " » ?", () => updateDoc(doc(db, "dooz_chats", id), { requests: arrayUnion(me) })
+        .then(() => alert("Demande envoyée à l’admin."), () => alert("Demande refusée par les règles Firebase.")));
+    } catch (_) { alert("Accès refusé par les règles Firebase."); }
+  }
+
+  onAuthStateChanged(auth, user => {
+    offs.forEach(o => o()); offs = []; offMsgs?.(); msgId = ""; msgs = []; users = {}; chats = new Map(); view?.remove(); view = null;
+    me = user ? user.email.split("@")[0] : "";
+    if (!user) return;
+    join();
+    offs.push(onSnapshot(collection(db, "users"), s => { users = {}; s.forEach(d => users[d.data().phoneKey] = d.data()); render(); }));
+    offs.push(onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => {
+      chats = new Map(s.docs.map(d => [d.id, d.data()]));
+      chats.forEach((c, id) => { if (c.isGroup && !c.createdBy && c.lastMessage === "Groupe créé" && c.lastSender === me) change({ createdBy: me, admins: arrayUnion(me) }, id); });
+      follow(); render();
+    }));
+  });
+</script>
 
 </body>
 </html>
