@@ -5858,6 +5858,79 @@
     if (user) offUsers = onSnapshot(collection(db, "users"), s => { s.forEach(d => users[d.data().phoneKey] = d.data()); dots(); });
   });
 </script>
+<!-- DOOZ ÉPINGLE + TRI : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  #chatList { display:flex; flex-direction:column; }
+  #chatList > * { flex-shrink:0; }
+  #chatList [data-chat-id] { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #chatList [data-pinned] .chat-time::before { content:"📌 "; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), list = document.getElementById("chatList");
+  let me = "", times = {}, off = null;
+  const key = () => "dooz_pinned_" + me;
+  const pins = () => { try { return JSON.parse(localStorage.getItem(key()) || "[]"); } catch (_) { return []; } };
+
+  /* Épinglées d'abord, puis du message le plus récent au plus ancien */
+  function sort() {
+    const pinned = pins();
+    list.querySelectorAll("[data-chat-id]").forEach(row => {
+      const id = row.dataset.chatId, pin = pinned.indexOf(id);
+      row.style.order = pin >= 0 ? -2100000000 + pin : -(times[id] || 0);
+      row.toggleAttribute("data-pinned", pin >= 0);
+    });
+  }
+  new MutationObserver(sort).observe(list, { childList: true });
+
+  function menu(id) {
+    const pinned = pins().includes(id), back = document.createElement("div"), box = document.createElement("div");
+    back.className = "ds";
+    back.onclick = e => { if (e.target === back) back.remove(); };
+    const add = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "vp-wide"; b.textContent = label;
+      b.onclick = () => { back.remove(); fn?.(); };
+      box.append(b);
+    };
+    add(pinned ? "📌 Désépingler" : "📌 Épingler la discussion", () => {
+      const next = pins().filter(x => x !== id);
+      if (!pinned) next.unshift(id);
+      localStorage.setItem(key(), JSON.stringify(next));
+      sort();
+    });
+    add("Annuler");
+    back.append(box); document.body.append(back);
+  }
+
+  /* Appui long sur une discussion */
+  let timer = null, held = false, x = 0, y = 0;
+  const cancel = () => clearTimeout(timer);
+  list.addEventListener("pointerdown", e => {
+    const row = e.target.closest("[data-chat-id]");
+    held = false; cancel();
+    if (!row) return;
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => { held = true; navigator.vibrate?.(25); menu(row.dataset.chatId); }, 500);
+  });
+  list.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+  ["pointerup", "pointercancel"].forEach(n => list.addEventListener(n, cancel));
+  list.addEventListener("contextmenu", e => e.preventDefault());
+  /* l'appui long n'ouvre pas la discussion */
+  list.addEventListener("click", e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+  onAuthStateChanged(auth, user => {
+    off?.(); times = {};
+    me = user ? user.email.split("@")[0] : "";
+    if (user) off = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => {
+      s.forEach(d => times[d.id] = d.data({ serverTimestamps: "estimate" }).updatedAt?.seconds || 0);
+      sort();
+    });
+  });
+</script>
 
 </body>
 </html>
