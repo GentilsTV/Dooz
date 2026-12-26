@@ -5671,6 +5671,193 @@
     document.body.append(back);
   }
 </script>
+<!-- DOOZ VOYANT + SUGGESTIONS + APERÇU GROUPE : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  #cpContactsList .cp-contact-item:not(.iv-hide) { display:flex !important; }
+  .gf-cover { position:absolute; left:0; right:0; top:0; height:170px; background:linear-gradient(135deg,#0d8a5a,#10261e) center/cover; }
+  .g-screen.gf { padding-top:calc(var(--safe-t) + 100px); }
+  .g-screen.gf .g-photo { position:relative; border:4px solid var(--bg); }
+  .g-screen.gf .g-tabs { display:none; }
+  .gf-tabs { display:flex; gap:6px; overflow-x:auto; padding:10px 14px; border-block:1px solid var(--border); scrollbar-width:none; }
+  .g-screen .gf-tabs button { flex:none; padding:8px 15px; border-radius:20px; color:var(--muted); font-weight:600; }
+  .g-screen .gf-tabs button.on { background:#10b98129; color:var(--green-badge); }
+  .gf-panel { text-align:left; }
+  .gf-post { padding:12px 16px; border-bottom:6px solid var(--surface); }
+  .gf-post header { display:flex; gap:10px; align-items:center; padding:0; margin-bottom:8px; background:none; justify-content:flex-start; }
+  .gf-post header img, .gf-post header i { width:40px; height:40px; border-radius:50%; object-fit:cover; background:var(--surface-2); display:grid; place-items:center; font-style:normal; }
+  .gf-post small { display:block; color:var(--muted); }
+  .gf-post p { white-space:pre-wrap; word-break:break-word; margin-bottom:8px; }
+  .gf-post > img, .gf-post > video { display:block; width:calc(100% + 32px); margin:0 -16px; max-height:75vh; object-fit:contain; background:#000; }
+  .g-screen .gf-wide { display:block; width:calc(100% - 32px); margin:12px 16px; padding:13px; border-radius:22px; background:var(--surface-2); text-align:center; font-weight:700; }
+  .gf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+  .gf-grid img { width:100%; aspect-ratio:1; object-fit:cover; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const button = (text, fn, cls) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+  let me = "", users = {}, off = null;
+
+  /* ---------- VOYANT : vert seulement si l'application est vraiment ouverte ---------- */
+  const online = p => {
+    const u = users[p];
+    return Boolean(u?.online) && Date.now() - Math.max(u.beat || 0, u.lastSeen?.toMillis?.() || 0) < 60000;
+  };
+  function dots() {
+    $("chatList").querySelectorAll("[data-chat-id]").forEach(row => {
+      const dot = row.querySelector(".presence-dot"), other = row.dataset.chatId.split("_").find(p => p !== me);
+      if (dot) dot.classList.toggle("online", online(other));
+    });
+    document.querySelectorAll("#salonFeed article, #profileMyPostsList article").forEach(card => {
+      const phone = card.querySelector('[onclick*="openUserProfile"]')?.getAttribute("onclick").match(/'(\d+)'/)?.[1];
+      const pill = card.querySelector(".status-pill"), on = online(phone);
+      if (!pill) return;
+      card.querySelector(".presence-dot")?.classList.toggle("online", on);
+      pill.classList.toggle("online", on); pill.classList.toggle("offline", !on);
+      const label = on ? "En ligne" : "Hors ligne";
+      if (pill.textContent !== label) pill.textContent = label;
+    });
+  }
+  setInterval(dots, 1500);
+  ["chatList", "salonFeed"].forEach(id => new MutationObserver(dots).observe($(id), { childList: true }));
+
+  /* ---------- NOUVELLE DISCUSSION : personnes que vous pourriez connaître ---------- */
+  const source = document.querySelector(".pk");
+  if (source) {
+    const copy = el("div", "pk"), row = source.querySelector(".pk-row");
+    $("cpContactsList").after(copy);
+    const sync = () => {
+      copy.innerHTML = source.innerHTML;
+      copy.hidden = source.hidden || $("cpBody").classList.contains("cp-group-mode");
+    };
+    new MutationObserver(sync).observe(source, { childList: true, subtree: true, attributes: true });
+    new MutationObserver(sync).observe($("cpBody"), { attributes: true, attributeFilter: ["class"] });
+    /* les boutons de la copie actionnent ceux d'origine */
+    copy.addEventListener("click", e => {
+      const target = e.target.closest("button, .pk-photo");
+      if (!target) return;
+      const index = [...copy.querySelectorAll("button, .pk-photo")].indexOf(target);
+      if (target.classList.contains("pk-photo")) $("contactPickerScreen").classList.remove("open");
+      row.parentElement.querySelectorAll("button, .pk-photo")[index]?.click();
+    });
+    sync();
+  }
+  new MutationObserver(() => {
+    if ($("cpBody").classList.contains("cp-group-mode")) return;
+    const n = $("cpContactsList").querySelectorAll("[data-phone]:not(.iv-hide)").length;
+    $("cpSubtitle").textContent = n + " contact" + (n > 1 ? "s" : "");
+  }).observe($("cpContactsList"), { childList: true });
+
+  /* ---------- APERÇU DU GROUPE ---------- */
+  let tab = "all", msgs = [], id = "";
+  const nameOf = p => users[p]?.displayName || "Membre";
+  const dooz = (text, key) => text?.match(new RegExp("vdooz\\.site/\\?" + key + "=(\\w+)"))?.[1];
+
+  function video(m) {
+    const v = el("video"); v.controls = v.playsInline = true; v.preload = "metadata";
+    if (m.type === "video") v.src = m.mediaData;
+    else getDoc(doc(db, "dooz_videos", dooz(m.text, "v"))).then(s => s.exists() ? v.src = s.data().url + "#t=0.1" : v.remove());
+    return v;
+  }
+  function photo(m) {
+    const i = el("img"); i.src = m.mediaData; i.alt = "Photo"; return i;
+  }
+  function post(m) {
+    const box = el("div", "gf-post"), head = el("header"), who = el("div"), pic = users[m.sender]?.photoUrl;
+    const av = el(pic ? "img" : "i", "", pic ? "" : nameOf(m.sender)[0]); if (pic) { av.src = pic; av.alt = ""; }
+    const date = m.createdAt?.toDate?.();
+    who.append(el("b", "", nameOf(m.sender)), el("small", "", date ? date.toLocaleDateString("fr-FR") + " à " + date.toTimeString().slice(0, 5) : ""));
+    head.append(av, who); box.append(head);
+    const text = (m.text || "").replace(/https:\/\/www\.vdooz\.site\/\?(v|live)=\w+/g, "").trim();
+    if (text) box.append(el("p", "", text));
+    if (m.type === "image") box.append(photo(m));
+    if (m.type === "video" || dooz(m.text, "v")) box.append(video(m));
+    const live = dooz(m.text, "live");
+    if (live) {
+      const link = el("a", "gf-wide", "Direct terminé"); box.append(link);
+      getDoc(doc(db, "dooz_lives", live)).then(s => {
+        if (s.exists() && Date.now() - s.data().beat < 60000) { link.href = "https://www.vdooz.site/?live=" + live; link.textContent = "🔴 Regarder le direct"; }
+      });
+    }
+    return box;
+  }
+  const leaveScreen = () => document.querySelector(".g-screen .g-back")?.click();
+
+  function fill(panel) {
+    const photos = msgs.filter(m => m.type === "image" && m.mediaData);
+    const videos = msgs.filter(m => (m.type === "video" && m.mediaData) || dooz(m.text, "v"));
+    const lives = msgs.filter(m => dooz(m.text, "live"));
+    const nodes = [];
+    if (tab === "all") {
+      nodes.push(button("✎ Quoi de neuf ?", () => { leaveScreen(); $("msgInput").focus(); }, "gf-wide"));
+      nodes.push(...msgs.filter(m => m.text || m.type === "image" || m.type === "video").slice(0, 30).map(post));
+    } else if (tab === "photos") {
+      const grid = el("div", "gf-grid"); photos.forEach(m => grid.append(photo(m))); nodes.push(grid);
+    } else if (tab === "videos") nodes.push(...videos.map(post));
+    else {
+      nodes.push(button("🔴 Démarrer un direct", () => {
+        leaveScreen(); $("closeChatBtn").click();
+        document.querySelector('.nav-btn[data-tab="reels"]')?.click();
+        document.querySelector(".rv-live")?.click();
+        alert("Une fois en direct, touchez Inviter puis choisissez le groupe.");
+      }, "gf-wide"), ...lives.map(post));
+    }
+    const empty = { photos: !photos.length && "Aucune photo.", videos: !videos.length && "Aucune vidéo.", live: !lives.length && "Aucun direct partagé." }[tab];
+    if (empty) nodes.push(el("p", "g-sub", empty));
+    panel.replaceChildren(...nodes);
+  }
+
+  const labels = { all: "Tous", photos: "Photos", videos: "Vidéos", live: "Direct", members: "Membres", settings: "Paramètres" };
+  function apply(screen) {
+    const original = screen.querySelector(".g-tabs"), mine = tab !== "members" && tab !== "settings";
+    original.nextElementSibling.style.display = mine ? "none" : "";
+    screen.querySelectorAll(".gf-tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+    const panel = screen.querySelector(".gf-panel");
+    panel.style.display = mine ? "" : "none";
+    if (mine) fill(panel);
+  }
+  function choose(key) {
+    tab = key;
+    const screen = document.querySelector(".g-screen");
+    const wanted = key === "members" ? "Membres" : key === "settings" ? "Paramètres" : "";
+    if (wanted) [...screen.querySelectorAll(".g-tabs button")].find(b => b.textContent === wanted)?.click();
+    if (screen.querySelector(".gf-tabs")) apply(screen); else build();
+  }
+  function build() {
+    const screen = document.querySelector(".g-screen");
+    if (!screen) { if (id) { off?.(); off = null; id = ""; tab = "all"; msgs = []; } return; }
+    const original = screen.querySelector(".g-tabs");
+    if (!original || screen.querySelector(".gf-tabs")) return;
+    const tabs = el("div", "gf-tabs"), cover = el("div", "gf-cover"), pic = screen.querySelector(".g-photo img");
+    Object.entries(labels).forEach(([key, label]) => { const b = button(label, () => choose(key)); b.dataset.t = key; tabs.append(b); });
+    if (pic) cover.style.backgroundImage = `linear-gradient(#0003,#0008),url("${pic.src}")`;
+    screen.classList.add("gf");
+    screen.prepend(cover);
+    original.before(tabs);
+    screen.append(el("div", "gf-panel"));
+    if (id !== window.doozChatId) {
+      off?.(); id = window.doozChatId; msgs = [];
+      off = onSnapshot(query(collection(db, "dooz_chats", id, "messages"), orderBy("createdAt", "desc"), limit(60)), s => {
+        msgs = s.docs.map(d => d.data());
+        const open = document.querySelector(".g-screen");
+        if (open?.querySelector(".gf-panel")) apply(open);
+      });
+    }
+    apply(screen);
+  }
+  new MutationObserver(build).observe(document.body, { childList: true, subtree: true });
+
+  let offUsers = null;
+  onAuthStateChanged(auth, user => {
+    offUsers?.(); off?.(); off = null; id = ""; users = {};
+    me = user ? user.email.split("@")[0] : "";
+    if (user) offUsers = onSnapshot(collection(db, "users"), s => { s.forEach(d => users[d.data().phoneKey] = d.data()); dots(); });
+  });
+</script>
 
 </body>
 </html>
