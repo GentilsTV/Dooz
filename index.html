@@ -5931,6 +5931,82 @@
     });
   });
 </script>
+<!-- DOOZ COCHES + RECONNEXION : coller juste avant </body>, SOUS tous les autres blocs -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, updateDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, disableNetwork, enableNetwork } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const ms = t => t?.toMillis?.() || 0;
+  let me = "", chats = new Map(), times = new Map(), marked = {}, openId = null, off = null, offMsgs = null;
+
+  /* ✓ envoyé, ✓✓ gris reçu, ✓✓ bleu vu */
+  function state(chat, time) {
+    const others = (chat?.participants || []).filter(p => p !== me);
+    const all = field => time > 0 && others.length > 0 && others.every(p => ms(chat[field]?.[p]) >= time);
+    if (all("read")) return ["✓✓", "#1d9bf0"];
+    return [all("delivered") || all("read") ? "✓✓" : "✓", "#8b949e"];
+  }
+  function apply(tick, [text, color]) {
+    if (!tick) return;
+    if (tick.textContent !== text) tick.textContent = text;
+    if (tick.dataset.c !== color || !tick.style.getPropertyPriority("color")) {
+      tick.dataset.c = color;
+      tick.style.setProperty("color", color, "important");
+    }
+  }
+  function paint() {
+    $("chatMessages").querySelectorAll(".msg-row.me .msg").forEach(msg =>
+      apply(msg.querySelector(".msg-time span"), state(chats.get(openId), times.get(msg.dataset.msgId))));
+    $("chatList").querySelectorAll("[data-chat-id]").forEach(row => {
+      const chat = chats.get(row.dataset.chatId);
+      apply(row.querySelector(".ticks"), state(chat, ms(chat?.updatedAt)));
+    });
+  }
+  setInterval(() => {
+    const id = $("chatScreen").style.display === "flex" ? window.doozChatId : null;
+    if (me && id !== openId) {
+      openId = id; offMsgs?.(); offMsgs = null; times = new Map();
+      if (id) offMsgs = onSnapshot(query(collection(db, "dooz_chats", id, "messages"), orderBy("createdAt", "desc"), limit(120)), s => {
+        s.forEach(d => times.set(d.id, ms(d.data().createdAt)));
+        paint();
+      });
+    }
+    paint();
+  }, 600);
+  ["chatMessages", "chatList"].forEach(id => new MutationObserver(paint).observe($(id), { childList: true }));
+
+  /* Relancer la connexion au retour dans l'application ou quand Internet revient */
+  let hiddenAt = 0, busy = false;
+  async function reconnect() {
+    if (busy) return;
+    busy = true;
+    try { await disableNetwork(db); } finally { await enableNetwork(db); busy = false; }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 5000) reconnect();
+  });
+  addEventListener("online", reconnect);
+
+  onAuthStateChanged(auth, user => {
+    off?.(); offMsgs?.(); openId = null; chats = new Map(); marked = {};
+    me = user ? user.email.split("@")[0] : "";
+    if (!user) return;
+    off = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => {
+      chats = new Map(s.docs.map(d => [d.id, d.data()]));
+      /* signaler à l'expéditeur que le message est arrivé */
+      chats.forEach((c, id) => {
+        const last = ms(c.updatedAt);
+        if (c.lastSender === me || last <= (marked[id] || 0) || last <= ms(c.delivered?.[me])) return;
+        marked[id] = last;
+        updateDoc(doc(db, "dooz_chats", id), { ["delivered." + me]: serverTimestamp() }).catch(() => {});
+      });
+      paint();
+    });
+  });
+</script>
 
 </body>
 </html>
