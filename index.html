@@ -7994,6 +7994,64 @@ async function loadVandoozVitrine(forceRemote = false) {
   });
 })();
 </script>
+<!-- DOOZ APPELS SON + COMPTEUR : coller juste avant </body>, SOUS tous les autres blocs -->
+<script>
+(() => {
+  /* Serveur relais Metered : collez votre mot de passe entre les guillemets */
+  const TURN_USER = "cbd8834ef732f47cf373bd6c";
+  const TURN_PASSWORD = "r/uEDYwFFxPgy2VP";
+
+  const $ = id => document.getElementById(id);
+  const host = "standard.relay.metered.ca";
+  const relay = TURN_PASSWORD.startsWith("VOTRE") ? [] : [
+    { urls: "stun:stun.relay.metered.ca:80" },
+    {
+      urls: [`turn:${host}:80`, `turn:${host}:80?transport=tcp`, `turn:${host}:443`, `turns:${host}:443?transport=tcp`],
+      username: TURN_USER, credential: TURN_PASSWORD
+    }
+  ];
+
+  /* Ajouter le relais à chaque connexion, et suivre celle de l'appel */
+  let call = null, since = 0, waiting = 0, warned = false;
+  const Peer = window.RTCPeerConnection;
+  window.RTCPeerConnection = class extends Peer {
+    constructor(config = {}, ...rest) {
+      super({ ...config, iceServers: [...(config.iceServers || []), ...relay] }, ...rest);
+      if ($("callModal").classList.contains("open")) { call = this; since = waiting = 0; warned = false; }
+    }
+  };
+
+  const two = n => String(n).padStart(2, "0");
+  function label(text) {
+    const zone = $("callRoomLabel");
+    if (zone.textContent !== text) zone.textContent = text;
+  }
+  function tick() {
+    if (!call) return;
+    if (call.connectionState === "closed") { call = null; return; }
+    /* tant que personne n'a décroché, on garde « Sonnerie en cours… » */
+    if (!call.remoteDescription || !call.localDescription) return;
+    if (call.connectionState === "connected") {
+      since ||= Date.now();
+      const s = Math.floor((Date.now() - since) / 1000);
+      label((s >= 3600 ? Math.floor(s / 3600) + ":" : "") + two(Math.floor(s / 60) % 60) + ":" + two(s % 60));
+      if (!warned && !call.getSenders().some(x => x.track?.kind === "audio")) {
+        warned = true;
+        alert("Votre micro n'est pas activé : autorisez le micro pour Dooz.");
+      }
+      $("remoteAudio").play().catch(() => {});
+      return;
+    }
+    waiting ||= Date.now();
+    const failed = call.connectionState === "failed" || Date.now() - waiting > 15000;
+    label(failed ? "Pas de son : connexion bloquée par le réseau" : "Connexion…");
+  }
+  setInterval(tick, 500);
+  new MutationObserver(tick).observe($("callRoomLabel"), { childList: true });
+  /* un toucher relance le son si le téléphone l'avait bloqué */
+  $("callModal").addEventListener("click", () => $("remoteAudio").srcObject && $("remoteAudio").play().catch(() => {}));
+})();
+</script>
 
 </body>
 </html>
