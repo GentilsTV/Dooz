@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration Dooz</title>
+<style>
+  :root { --bg:#f4f6f5; --card:#fff; --text:#101c18; --muted:#5f6f69; --line:#dde5e2; --green:#10b981; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#0b0f11; --card:#14191c; --text:#eef3f1; --muted:#8d9b96; --line:#232b2f; } }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:15px system-ui,sans-serif; padding:16px; }
+  main { max-width:920px; margin:0 auto; }
+  [hidden] { display:none !important; }
+  h1 { font-size:22px; } h2 { font-size:15px; margin:26px 0 10px; color:var(--muted); }
+  form { max-width:360px; margin:12vh auto 0; display:grid; gap:12px; }
+  input, button, .link { font:inherit; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  button { font-weight:700; cursor:pointer; }
+  .main { background:var(--green); border-color:var(--green); color:#04231a; }
+  #error { color:#e5484d; min-height:20px; text-align:center; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .card b { display:block; font-size:30px; font-variant-numeric:tabular-nums; }
+  .card span { color:var(--muted); font-size:13px; }
+  .rows div { display:flex; justify-content:space-between; gap:10px; padding:11px 14px; background:var(--card); border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .rows span { color:var(--muted); text-align:right; }
+  .link { display:inline-block; margin:0 8px 8px 0; text-decoration:none; font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <form id="login">
+    <h1>Administration Dooz</h1>
+    <input id="phone" type="tel" placeholder="Numéro (ex : 0700000000)" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Mot de passe Dooz" autocomplete="current-password" required>
+    <button class="main">Se connecter</button>
+    <p id="error"></p>
+  </form>
+
+  <section id="dash" hidden>
+    <header><h1>Tableau de bord</h1><button id="logout" type="button">Quitter</button></header>
+    <h2>DOOZ</h2><div class="grid" id="dooz"></div>
+    <h2>VANDOOZ</h2><div class="grid" id="vandooz"></div>
+    <h2>DERNIERS INSCRITS</h2><div class="rows" id="latest"></div>
+    <h2>DEMANDES EN ATTENTE</h2><div class="rows" id="requests"></div>
+    <h2>APPLICATIONS</h2>
+    <a class="link" href="https://www.vdooz.site" target="_blank" rel="noopener">Dooz</a>
+    <a class="link" href="https://www.vandooz.online" target="_blank" rel="noopener">Vandooz</a>
+    <a class="link" href="https://woyopay.onrender.com/" target="_blank" rel="noopener">WôyôPay</a>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, query, where, limit, getDocs, getCountFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  /* Application séparée : se déconnecter ici ne déconnecte pas Dooz */
+  const app = initializeApp({ apiKey: "AIzaSyDYQ5djtamYRXkzL_tYKYO8-LVnz3QerFw", authDomain: "dooz-59d92.firebaseapp.com", projectId: "dooz-59d92", appId: "1:534453601884:web:21f21faca4fa0e475c4899" }, "admin");
+  const vandooz = initializeApp({ apiKey: "AIzaSyA07oCQ-NkLzrxP1ISXHI6WyMLw8SxvNVI", authDomain: "vandooz-v8.firebaseapp.com", projectId: "vandooz-v8", appId: "1:860110097705:web:82d27121a6eb20b7fdfb38" }, "vandooz");
+  const auth = getAuth(app), db = getFirestore(app), vdb = getFirestore(vandooz), $ = id => document.getElementById(id);
+  let users = [], offs = [], timer = null;
+
+  const ms = t => t?.toMillis?.() || Number(t) || 0;
+  const online = u => Boolean(u.online) && Date.now() - Math.max(u.beat || 0, ms(u.lastSeen)) < 60000;
+  const day = t => t ? new Date(t).toLocaleDateString("fr-FR") : "";
+  function cards(id, list) {
+    $(id).replaceChildren(...list.map(([label, value]) => {
+      const c = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+      c.className = "card"; b.textContent = value; s.textContent = label; c.append(b, s); return c;
+    }));
+  }
+  function rows(id, list, empty) {
+    $(id).replaceChildren(...(list.length ? list : [[empty, ""]]).map(([a, z]) => {
+      const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = a; s.textContent = z; d.append(b, s); return d;
+    }));
+  }
+
+  let posts = "…", videos = "…";
+  function paint() {
+    const now = Date.now(), since = days => users.filter(u => ms(u.createdAt) > now - days * 86400000).length;
+    cards("dooz", [
+      ["Inscrits", users.length],
+      ["Connectés maintenant", users.filter(online).length],
+      ["Abonnés Dooz Pro", users.filter(u => ms(u.verifiedUntil) > now).length],
+      ["Nouveaux (24 h)", since(1)],
+      ["Nouveaux (7 jours)", since(7)],
+      ["Publications Salon", posts],
+      ["Vidéos", videos]
+    ]);
+    rows("latest", [...users].sort((a, b) => ms(b.createdAt) - ms(a.createdAt)).slice(0, 10)
+      .map(u => [u.displayName || "Membre", "+" + u.phoneKey + " • " + day(ms(u.createdAt))]), "Aucun inscrit");
+  }
+
+  async function loadVandooz() {
+    for (const name of ["products", "articles", "produits", "vitrine", "items", "catalog", "listings"]) {
+      try {
+        const snap = await getDocs(query(collection(vdb, name), limit(1000)));
+        if (snap.empty) continue;
+        const shops = new Set(snap.docs.map(d => d.data()).map(p => p.shopId || p.boutiqueId || p.boutique || p.shopName || p.nomBoutique || p.sellerId || p.vendeur).filter(Boolean));
+        return cards("vandooz", [["Articles", snap.size], ["Boutiques avec articles", shops.size]]);
+      } catch (_) {}
+    }
+    cards("vandooz", [["Catalogue inaccessible", "—"]]);
+  }
+
+  function start() {
+    offs.push(onSnapshot(collection(db, "users"), s => { users = s.docs.map(d => d.data()); paint(); }));
+    offs.push(onSnapshot(query(collection(db, "dooz_requests"), where("status", "==", "pending")), s => {
+      rows("requests", s.docs.map(d => d.data()).map(r => [r.phone ? "+" + r.phone : "Membre", [r.type, r.plan, r.offer, r.amount, day(ms(r.createdAt))].filter(Boolean).join(" • ")]), "Aucune demande");
+    }));
+    getCountFromServer(collection(db, "dooz_salon_posts")).then(r => { posts = r.data().count; paint(); }).catch(() => { posts = "—"; paint(); });
+    getCountFromServer(collection(db, "dooz_videos")).then(r => { videos = r.data().count; paint(); }).catch(() => { videos = "—"; paint(); });
+    timer = setInterval(paint, 15000);
+    loadVandooz();
+  }
+
+  $("login").onsubmit = async e => {
+    e.preventDefault();
+    $("error").textContent = "";
+    let n = $("phone").value.replace(/\D/g, "").replace(/^00/, "");
+    if (!(n.startsWith("225") && n.length >= 11)) n = "225" + n;
+    try { await signInWithEmailAndPassword(auth, n + "@dooz.app", $("password").value); }
+    catch (_) { $("error").textContent = "Numéro ou mot de passe incorrect."; }
+  };
+  $("logout").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async user => {
+    offs.forEach(o => o()); offs = []; clearInterval(timer);
+    $("dash").hidden = true; $("login").hidden = false;
+    if (!user) return;
+    /* seul l'administrateur désigné dans les règles Firebase peut lire les demandes */
+    try { await getDocs(query(collection(db, "dooz_requests"), limit(1))); }
+    catch (_) { $("error").textContent = "Accès refusé : ce compte n'est pas administrateur."; return signOut(auth); }
+    $("login").reset(); $("login").hidden = true; $("dash").hidden = false;
+    start();
+  });
+</script>
+</body>
+</html>
