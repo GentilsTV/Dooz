@@ -7161,6 +7161,839 @@ async function loadVandoozVitrine(forceRemote = false) {
   };
 })();
 </script>
+<!-- DOOZ STORIES : LECTEUR PLEIN ÉCRAN (DIAPORAMA TOUS STATUTS) -->
+<style>
+  #doozFullStories {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 2147483640;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #05070a;
+    color: #ffffff;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  #doozFullStories.is-open { display: flex; }
+  #doozFullStories * { box-sizing: border-box; }
+
+  .dfs-top {
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+    background: linear-gradient(to bottom, rgba(5, 7, 10, 0.96), rgba(5, 7, 10, 0.65), transparent);
+    z-index: 10;
+  }
+  .dfs-bars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .dfs-bar {
+    flex: 1;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+  }
+  .dfs-bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #ffffff;
+  }
+  .dfs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dfs-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .dfs-back {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 22px;
+    padding: 4px 8px 4px 0;
+    cursor: pointer;
+  }
+  .dfs-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: #0f9d58;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .dfs-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .dfs-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dfs-sub { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
+  .dfs-top-actions { display: flex; align-items: center; gap: 6px; }
+  .dfs-icon-btn {
+    border: 0;
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .dfs-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+  .dfs-media {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dfs-media img,
+  .dfs-media video {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 14px;
+    object-fit: contain;
+  }
+  .dfs-text-card {
+    padding: 24px;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .dfs-tap-prev,
+  .dfs-tap-next {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28%;
+    z-index: 4;
+  }
+  .dfs-tap-prev { left: 0; }
+  .dfs-tap-next { right: 0; }
+  .dfs-caption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #f3f4f6;
+    text-align: center;
+    max-width: 95%;
+    z-index: 6;
+  }
+
+  .dfs-bottom {
+    padding: 10px 12px max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, #05070a 80%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+  .dfs-owner-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dfs-owner-bar.is-visible { display: flex; }
+  .dfs-pill {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 14px;
+    background: #1f2937;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dfs-reply-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dfs-reply-form {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: #181c22;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 4px 12px;
+    gap: 6px;
+  }
+  .dfs-reply-form input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    padding: 6px 2px;
+    outline: none;
+  }
+  .dfs-react-btn,
+  .dfs-like-btn {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    color: #fff;
+    padding: 2px;
+  }
+  .dfs-like-btn.liked { color: #ef4444; }
+  .dfs-comments-drawer {
+    display: none;
+    max-height: 120px;
+    overflow-y: auto;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .dfs-comment {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+</style>
+
+<div id="doozFullStories" role="dialog" aria-modal="true" aria-label="Stories Dooz">
+  <div class="dfs-top">
+    <div class="dfs-bars" id="dfsBars"></div>
+    <div class="dfs-header">
+      <div class="dfs-user">
+        <button type="button" class="dfs-back" id="dfsBackBtn" aria-label="Retour">←</button>
+        <div class="dfs-avatar" id="dfsAvatar">D</div>
+        <div style="min-width:0;">
+          <div class="dfs-name" id="dfsName">Story Dooz</div>
+          <div class="dfs-sub" id="dfsMeta">Aujourd'hui</div>
+        </div>
+      </div>
+      <div class="dfs-top-actions">
+        <button type="button" class="dfs-icon-btn" id="dfsToggleCommentsBtn" title="Commentaires">💬</button>
+        <button type="button" class="dfs-icon-btn" id="dfsPauseBtn" title="Pause/Lecture">❚❚</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dfs-body">
+    <div class="dfs-tap-prev" id="dfsPrev"></div>
+    <div class="dfs-tap-next" id="dfsNext"></div>
+    <div class="dfs-media" id="dfsMedia"></div>
+    <div class="dfs-caption" id="dfsCaption"></div>
+  </div>
+
+  <div class="dfs-bottom">
+    <div class="dfs-comments-drawer" id="dfsComments"></div>
+
+    <div class="dfs-owner-bar" id="dfsOwnerBar">
+      <button type="button" class="dfs-pill" id="dfsViewsPill">👁 0 vue</button>
+      <button type="button" class="dfs-pill" id="dfsBoostBtn">📢 Booster</button>
+      <button type="button" class="dfs-pill" id="dfsShareBtn">↗ Partager</button>
+    </div>
+
+    <div class="dfs-reply-row" id="dfsVisitorBar">
+      <form class="dfs-reply-form" id="dfsForm">
+        <input type="text" id="dfsInput" placeholder="Répondre ou commenter..." maxlength="240" />
+        <button type="button" class="dfs-react-btn" data-dfs-react="😍">😍</button>
+        <button type="button" class="dfs-react-btn" data-dfs-react="😂">😂</button>
+      </form>
+      <button type="button" class="dfs-like-btn" id="dfsLikeBtn" aria-label="J'aime">♡</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('doozFullStories');
+  const barsEl = document.getElementById('dfsBars');
+  const avatarEl = document.getElementById('dfsAvatar');
+  const nameEl = document.getElementById('dfsName');
+  const metaEl = document.getElementById('dfsMeta');
+  const mediaEl = document.getElementById('dfsMedia');
+  const captionEl = document.getElementById('dfsCaption');
+  const commentsEl = document.getElementById('dfsComments');
+  const ownerBar = document.getElementById('dfsOwnerBar');
+  const visitorBar = document.getElementById('dfsVisitorBar');
+  const viewsPill = document.getElementById('dfsViewsPill');
+  const likeBtn = document.getElementById('dfsLikeBtn');
+  const pauseBtn = document.getElementById('dfsPauseBtn');
+  const formEl = document.getElementById('dfsForm');
+  const inputEl = document.getElementById('dfsInput');
+
+  let db = null;
+  let me = { id: 'guest', name: 'Membre Dooz' };
+  let stories = [];
+  let idx = 0;
+  let elapsed = 0;
+  let paused = false;
+  let loopId = null;
+  let unsubDoc = null;
+  let unsubComments = null;
+  const DURATION = 6000;
+
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+  function stopLoop() {
+    if (loopId) { clearInterval(loopId); loopId = null; }
+  }
+
+  function clearSubs() {
+    if (typeof unsubDoc === 'function') unsubDoc();
+    if (typeof unsubComments === 'function') unsubComments();
+    unsubDoc = null;
+    unsubComments = null;
+  }
+
+  function renderBars() {
+    barsEl.innerHTML = stories.map((_, i) => `<div class="dfs-bar"><i id="dfsFill_${i}"></i></div>`).join('');
+  }
+
+  function isOwner(story) {
+    return Boolean(story && me.id && (story.owner === me.id || story.authorId === me.id || story.authorPhone === me.id));
+  }
+
+  function applyStats(story, data = {}) {
+    const viewers = Array.isArray(data.viewers) ? data.viewers : [];
+    const likes = Array.isArray(data.likesBy) ? data.likesBy : [];
+    const viewsCount = Math.max(Number(data.viewsCount || 0), viewers.length);
+    const liked = likes.includes(me.id);
+
+    likeBtn.textContent = liked ? '♥' : '♡';
+    likeBtn.classList.toggle('liked', liked);
+    viewsPill.textContent = `👁 ${viewsCount} vue${viewsCount > 1 ? 's' : ''}`;
+
+    const owner = isOwner(story);
+    ownerBar.classList.toggle('is-visible', owner);
+    visitorBar.style.display = owner ? 'none' : 'flex';
+    metaEl.textContent = `${story.timeLabel || "Aujourd'hui"} · ${viewsCount} vue${viewsCount > 1 ? 's' : ''} · ${likes.length} ❤`;
+  }
+
+  async function trackView(story) {
+    if (!db || !story?.id) return;
+    const ref = db.collection('dooz_statuses').doc(story.id);
+    try {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) return;
+        const d = snap.data() || {};
+        const viewers = Array.isArray(d.viewers) ? d.viewers : [];
+        if (!viewers.includes(me.id)) {
+          tx.update(ref, {
+            viewers: [...viewers, me.id],
+            viewsCount: (Number(d.viewsCount) || viewers.length) + 1
+          });
+        }
+      });
+    } catch (_) {}
+  }
+
+  function startLoop() {
+    stopLoop();
+    loopId = setInterval(() => {
+      if (paused) return;
+      elapsed += 100;
+      const fill = document.getElementById(`dfsFill_${idx}`);
+      if (fill) fill.style.width = `${Math.min(100, (elapsed / DURATION) * 100)}%`;
+      if (elapsed >= DURATION) {
+        if (idx + 1 < stories.length) show(idx + 1);
+        else close();
+      }
+    }, 100);
+  }
+
+  function show(nextIndex) {
+    if (!stories.length) return;
+    idx = (nextIndex + stories.length) % stories.length;
+    elapsed = 0;
+    const s = stories[idx];
+
+    clearSubs();
+    renderBars();
+    for (let k = 0; k < idx; k++) {
+      const f = document.getElementById(`dfsFill_${k}`);
+      if (f) f.style.width = '100%';
+    }
+
+    const author = s.authorName || s.authorPhone || 'Story Dooz';
+    nameEl.textContent = author;
+    avatarEl.innerHTML = s.avatarUrl ? `<img src="${esc(s.avatarUrl)}" alt="">` : esc(author.slice(0, 2).toUpperCase());
+    captionEl.textContent = s.caption || s.text || '';
+
+    if (s.mediaType === 'video' && s.mediaUrl) {
+      mediaEl.innerHTML = `<video src="${esc(s.mediaUrl)}" autoplay playsinline controls></video>`;
+    } else if (s.mediaUrl) {
+      mediaEl.innerHTML = `<img src="${esc(s.mediaUrl)}" alt="Story">`;
+    } else {
+      mediaEl.innerHTML = `<div class="dfs-text-card">${esc(s.text || '')}</div>`;
+    }
+
+    applyStats(s, s);
+    trackView(s);
+
+    if (db && s.id) {
+      const ref = db.collection('dooz_statuses').doc(s.id);
+      unsubDoc = ref.onSnapshot((snap) => {
+        if (snap.exists) applyStats(s, snap.data());
+      });
+      unsubComments = ref.collection('comments').orderBy('createdAt', 'asc').limit(50).onSnapshot((snap) => {
+        const list = snap.docs.map(d => d.data());
+        commentsEl.innerHTML = list.length
+          ? list.map(c => `<div class="dfs-comment"><b>${esc(c.authorName || 'Membre')} :</b> ${esc(c.text || '')}</div>`).join('')
+          : '<div class="dfs-comment">Aucun commentaire.</div>';
+      });
+    }
+
+    paused = false;
+    pauseBtn.textContent = '❚❚';
+    startLoop();
+  }
+
+  async function open(list = [], startIndex = 0) {
+    let arr = Array.isArray(list) ? list : [];
+    if (!arr.length && db) {
+      const snap = await db.collection('dooz_statuses').orderBy('createdAt', 'desc').limit(80).get();
+      arr = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    if (!arr.length) return;
+    stories = arr;
+    modal.classList.add('is-open');
+    show(startIndex);
+  }
+
+  function close() {
+    stopLoop();
+    clearSubs();
+    paused = false;
+    commentsEl.style.display = 'none';
+    modal.classList.remove('is-open');
+  }
+
+  likeBtn.addEventListener('click', async () => {
+    const s = stories[idx];
+    if (!db || !s?.id) return;
+    const ref = db.collection('dooz_statuses').doc(s.id);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      const set = new Set(Array.isArray(d.likesBy) ? d.likesBy : []);
+      set.has(me.id) ? set.delete(me.id) : set.add(me.id);
+      tx.update(ref, { likesBy: Array.from(set) });
+    });
+  });
+
+  async function sendComment(text) {
+    const s = stories[idx];
+    if (!text || !db || !s?.id) return;
+    await db.collection('dooz_statuses').doc(s.id).collection('comments').add({
+      authorId: me.id,
+      authorName: me.name,
+      text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    commentsEl.style.display = 'flex';
+  }
+
+  formEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const t = inputEl.value.trim();
+    if (!t) return;
+    inputEl.value = '';
+    await sendComment(t);
+  });
+
+  document.querySelectorAll('[data-dfs-react]').forEach((btn) => {
+    btn.addEventListener('click', () => sendComment(btn.dataset.dfsReact));
+  });
+
+  document.getElementById('dfsToggleCommentsBtn').addEventListener('click', () => {
+    commentsEl.style.display = commentsEl.style.display === 'none' ? 'flex' : 'none';
+  });
+  document.getElementById('dfsBackBtn').addEventListener('click', close);
+  document.getElementById('dfsPrev').addEventListener('click', () => show(idx - 1));
+  document.getElementById('dfsNext').addEventListener('click', () => show(idx + 1));
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? '▶' : '❚❚';
+  });
+  inputEl.addEventListener('focus', () => { paused = true; pauseBtn.textContent = '▶'; });
+  inputEl.addEventListener('blur', () => { paused = false; pauseBtn.textContent = '❚❚'; });
+
+  document.getElementById('dfsShareBtn').addEventListener('click', async () => {
+    const s = stories[idx];
+    const url = s?.mediaUrl || window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Story Dooz', text: s?.caption || '', url }); } catch (_) {}
+    }
+  });
+
+  document.getElementById('dfsBoostBtn').addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('dooz:story:boost', { detail: { story: stories[idx] } }));
+  });
+
+  window.DoozFullStories = {
+    init({ firestore, userId, userName }) {
+      db = firestore;
+      me = { id: String(userId || 'guest'), name: userName || 'Membre Dooz' };
+    },
+    open,
+    close
+  };
+})();
+</script>
+<!-- DOOZ STORIES + SONNERIE : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  /* Story plein écran, lisible aussi en thème clair */
+  #statusViewer { padding:0; color:#fff; --text:#fff; --muted:#ddd; }
+  #statusViewer > div:first-child { position:relative; z-index:3; padding:calc(var(--safe-t) + 8px) 8px 24px; background:linear-gradient(#000b,transparent); }
+  #statusViewer .sv-top { justify-content:flex-start; }
+  #statusViewer .sv-top > div:last-child { display:contents !important; }
+  #statusViewer #svCloseBtn { order:-1; background:none; font-size:26px; }
+  #statusViewer #svDeleteBtn { margin-left:auto; }
+  #statusViewer #svName { color:#fff; }
+  #statusViewer .sv-body { position:absolute; inset:0; padding:0; z-index:1; }
+  #statusViewer .sv-body > div:not(.sv-text-box) { width:100%; }
+  #statusViewer :is(.sv-img,.sv-video) { display:block; width:100%; max-height:100dvh; border-radius:0; object-fit:contain; }
+  #statusViewer .sv-text-box { max-width:none; height:100%; display:grid; place-items:center; border-radius:0; color:#fff; }
+  #statusViewer .sv-nav { display:none; }
+  /* La story s'ouvre seule : jamais de zoom par-dessus */
+  #statusViewer .sv-img { pointer-events:none; }
+  body:has(#statusViewer.open) #imageLightbox { display:none !important; }
+  #statusViewer #svCaption { position:absolute; z-index:2; left:0; right:0; bottom:calc(var(--safe-b) + 80px); padding:10px 18px; background:#0008; color:#fff !important; max-height:28dvh; overflow-y:auto; }
+  #statusViewer #svCaption:empty { display:none; }
+  .st-bar { position:absolute; z-index:3; left:10px; right:10px; bottom:calc(var(--safe-b) + 14px); display:flex; justify-content:center; gap:8px; }
+  .st-bar button { height:50px; min-width:50px; border:0; border-radius:25px; background:#202c33; color:#fff; font-size:22px; padding:0 12px; }
+  .st-bar button.wide { flex:1; text-align:left; font-size:15px; color:#cfd6da; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), $ = id => document.getElementById(id);
+  const viewer = $("statusViewer"), bar = document.createElement("div");
+  bar.className = "st-bar"; viewer.append(bar);
+  $("svCloseBtn").textContent = "←";
+  const me = () => auth.currentUser?.email.split("@")[0] || "";
+  const button = (text, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.className = cls || ""; b.onclick = fn; return b; };
+
+  /* ---------- RÉPONDRE ET VUES ---------- */
+  async function send(author, text) {
+    const chat = doc(db, "dooz_chats", [me(), author].sort().join("_")), time = new Date().toTimeString().slice(0, 5);
+    try {
+      await setDoc(chat, { participants: [me(), author].sort(), lastMessage: text, lastSender: me(), lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      await addDoc(collection(chat, "messages"), { sender: me(), type: "text", text, reactions: {}, replyTo: { author: "Story", text: "Réponse à votre story" }, time, createdAt: serverTimestamp() });
+      alert("Réponse envoyée.");
+    } catch (_) { alert("Réponse non envoyée."); }
+  }
+  function reply(author) {
+    $("svCloseBtn").click();
+    const back = document.createElement("div"), box = document.createElement("div"), field = document.createElement("input");
+    back.className = "ds"; back.onclick = e => { if (e.target === back) back.remove(); };
+    field.placeholder = "Répondre à la story…"; field.maxLength = 500;
+    box.append(field, button("Envoyer", () => { const t = field.value.trim(); if (t) { back.remove(); send(author, t); } }, "vp-wide"));
+    back.append(box); document.body.append(back); field.focus();
+  }
+  async function viewers(list) {
+    $("svCloseBtn").click();
+    const users = await getDocs(collection(db, "users")), names = {};
+    users.forEach(u => names[u.data().phoneKey] = u.data().displayName);
+    alert(list.length ? "Vu par : " + list.map(p => names[p] || "Utilisateur Dooz").join(", ") : "Personne n'a encore vu cette story.");
+  }
+  /* File d'attente : toutes les stories de la bande, à partir de celle touchée */
+  let queue = [], current = "", closedByUser = false;
+  const rowIds = () => [...document.querySelectorAll("#salonStoriesRow .story-card")]
+    .map(c => c.getAttribute("onclick")?.match(/openStatusViewer\('(.+)'\)/)?.[1]).filter(Boolean);
+  const go = step => {
+    const id = queue[queue.indexOf(current) + step];
+    if (id) window.openStatusViewer(id, true);
+    return Boolean(id);
+  };
+  addEventListener("click", e => { if (e.target.closest("#svCloseBtn, #svDeleteBtn")) closedByUser = true; }, true);
+  /* fin d'une story (temps écoulé) : passer à la suivante */
+  new MutationObserver(() => {
+    if (!viewer.classList.contains("open") && !closedByUser && current && !go(1)) current = "";
+  }).observe(viewer, { attributes: true, attributeFilter: ["class"] });
+
+  const open = window.openStatusViewer;
+  window.openStatusViewer = async (id, chained) => {
+    if (!chained) {
+      const ids = rowIds(), at = ids.indexOf(id);
+      queue = at < 0 ? [id] : [...ids.slice(at), ...ids.slice(0, at)];
+    }
+    current = id; closedByUser = false;
+    bar.replaceChildren();
+    $("imageLightbox").classList.remove("open");
+    open(id);
+    const ref = doc(db, "dooz_statuses", id), story = (await getDoc(ref)).data();
+    if (!story || id !== current) return;
+    const author = story.authorPhone;
+    if (author === me()) {
+      const list = (story.views || []).filter(p => p !== me());
+      bar.replaceChildren(button("👁 " + list.length, () => viewers(list)));
+    } else {
+      updateDoc(ref, { views: arrayUnion(me()) }).catch(() => {});
+      bar.replaceChildren(button("Répondre", () => reply(author), "wide"),
+        ...["😍", "😂", "❤️"].map(e => button(e, () => send(author, e))));
+    }
+  };
+
+  /* Toucher à gauche : précédent. Toucher à droite : suivant */
+  $("svBody").addEventListener("click", e => {
+    const [i, n] = ($("svBody").querySelector(".sv-nav span")?.textContent || "1 / 1").split("/").map(Number);
+    if (e.clientX < innerWidth / 3) { if (i > 1) window.stepStatusSlide(-1); else go(-1); }
+    else if (i < n) window.stepStatusSlide(1);
+    else if (!go(1)) $("svCloseBtn").click();
+  });
+  new MutationObserver(() => $("svBody").querySelector("video")?.removeAttribute("controls"))
+    .observe($("svBody"), { childList: true });
+
+  /* ---------- SONNERIE PENDANT VOTRE APPEL ---------- */
+  let ctx = null, timer = null;
+  addEventListener("pointerdown", () => {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume().catch(() => {});
+  }, true);
+  let tone = null;
+  function beep() {
+    if (!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = 425; gain.gain.value = .15;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 1.5);
+    tone = osc;
+  }
+  setInterval(() => {
+    const ringing = $("callModal").classList.contains("open") && $("callRoomLabel").textContent.startsWith("Sonnerie");
+    if (ringing && !timer) { beep(); timer = setInterval(beep, 4500); }
+    if (!ringing && timer) { clearInterval(timer); timer = null; try { tone?.stop(); } catch (_) {} }
+  }, 300);
+</script>
+<!-- DOOZ ÉPINGLE + TRI + VERROU : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  #chatList { display:flex; flex-direction:column; }
+  #chatList > * { flex-shrink:0; }
+  #chatList [data-chat-id] { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #chatList [data-pinned] .chat-time::before { content:"📌 "; }
+  #chatList .lk-hide { display:none !important; }
+  .lk-row { display:flex; align-items:center; gap:14px; width:100%; padding:16px 22px; border:0; border-bottom:1px solid var(--border); background:none; color:var(--text); font-size:16px; font-weight:700; text-align:left; }
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp()), list = document.getElementById("chatList");
+  let me = "", times = {}, off = null;
+  const key = () => "dooz_pinned_" + me;
+  const pins = () => { try { return JSON.parse(localStorage.getItem(key()) || "[]"); } catch (_) { return []; } };
+
+  /* ---------- VERROU ---------- */
+  let showing = false;
+  const stored = name => { try { return localStorage.getItem(name + me); } catch (_) { return null; } };
+  const locked = () => { try { return JSON.parse(stored("dooz_locked_") || "[]"); } catch (_) { return []; } };
+  const setLocked = ids => { localStorage.setItem("dooz_locked_" + me, JSON.stringify(ids)); sort(); };
+  const hash = async code => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(me + ":" + code)))].join(".");
+  const gate = document.createElement("button");
+  gate.type = "button"; gate.className = "lk-row"; gate.style.order = -2200000000;
+  gate.onclick = async () => {
+    if (showing) showing = false;
+    else if (await unlock()) showing = true;
+    sort();
+  };
+
+  function ask(title, forgot) {
+    return new Promise(done => {
+      const back = document.createElement("div"), box = document.createElement("div"), head = document.createElement("h3"), field = document.createElement("input");
+      const end = value => { back.remove(); done(value); };
+      back.className = "ds"; head.textContent = title;
+      field.type = "password"; field.maxLength = 64;
+      if (!/passe/.test(title)) { field.inputMode = "numeric"; field.maxLength = 6; }
+      box.append(head, field);
+      const add = (label, fn) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "vp-wide"; b.textContent = label; b.onclick = fn; box.append(b);
+      };
+      add("Valider", () => end(field.value));
+      if (forgot) add("Code oublié", () => { end(null); forgot(); });
+      add("Annuler", () => end(null));
+      back.append(box); document.body.append(back); field.focus();
+    });
+  }
+  async function createCode() {
+    const first = await ask("Créez un code (4 à 6 chiffres)");
+    if (first === null) return false;
+    if (!/^\d{4,6}$/.test(first)) { alert("Le code doit contenir 4 à 6 chiffres."); return false; }
+    if (await ask("Confirmez le code") !== first) { alert("Les codes sont différents."); return false; }
+    localStorage.setItem("dooz_lockpin_" + me, await hash(first));
+    return true;
+  }
+  /* Code oublié : le mot de passe Dooz permet d'en créer un nouveau */
+  async function forgot() {
+    const password = await ask("Votre mot de passe Dooz");
+    if (!password) return;
+    try { await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, password)); }
+    catch (_) { return alert("Mot de passe incorrect."); }
+    await createCode();
+  }
+  async function unlock() {
+    if (!stored("dooz_lockpin_")) return createCode();
+    const code = await ask("Entrez votre code", forgot);
+    if (code === null) return false;
+    if (await hash(code) === stored("dooz_lockpin_")) return true;
+    alert("Code incorrect.");
+    return false;
+  }
+  function relock() { if (showing) { showing = false; sort(); } }
+  document.addEventListener("visibilitychange", () => document.hidden && relock());
+  document.querySelectorAll(".nav-btn").forEach(b => b.dataset.tab !== "chats" && b.addEventListener("click", relock));
+  /* Depuis un profil ou les contacts : le code est aussi demandé */
+  const start = window.startChatWith;
+  window.startChatWith = async raw => {
+    let p = String(raw).replace(/\D/g, "").replace(/^00/, "");
+    if (p.length <= 10 && !(p.startsWith("225") && p.length >= 11)) p = "225" + p;
+    if (!showing && locked().includes([me, p].sort().join("_")) && !await unlock()) return;
+    return start(raw);
+  };
+
+  /* Épinglées d'abord, puis du message le plus récent au plus ancien */
+  function sort() {
+    const pinned = pins();
+    list.querySelectorAll("[data-chat-id]").forEach(row => {
+      const id = row.dataset.chatId, pin = pinned.indexOf(id);
+      row.style.order = pin >= 0 ? -2100000000 + pin : -(times[id] || 0);
+      row.toggleAttribute("data-pinned", pin >= 0);
+      row.classList.toggle("lk-hide", locked().includes(id) !== showing);
+    });
+    const count = locked().length;
+    if (!count) { showing = false; gate.remove(); return; }
+    gate.textContent = showing ? "← Retour aux discussions" : `🔒 Discussions verrouillées (${count})`;
+    if (gate.parentElement !== list) list.prepend(gate);
+  }
+  new MutationObserver(sort).observe(list, { childList: true });
+
+  function menu(id) {
+    const pinned = pins().includes(id), back = document.createElement("div"), box = document.createElement("div");
+    back.className = "ds";
+    back.onclick = e => { if (e.target === back) back.remove(); };
+    const add = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "vp-wide"; b.textContent = label;
+      b.onclick = () => { back.remove(); fn?.(); };
+      box.append(b);
+    };
+    add(pinned ? "📌 Désépingler" : "📌 Épingler la discussion", () => {
+      const next = pins().filter(x => x !== id);
+      if (!pinned) next.unshift(id);
+      localStorage.setItem(key(), JSON.stringify(next));
+      sort();
+    });
+    const isLocked = locked().includes(id);
+    add(isLocked ? "🔓 Déverrouiller la discussion" : "🔒 Verrouiller la discussion", async () => {
+      if (!isLocked && !stored("dooz_lockpin_") && !await createCode()) return;
+      setLocked(isLocked ? locked().filter(x => x !== id) : [...locked(), id]);
+    });
+    add("Annuler");
+    back.append(box); document.body.append(back);
+  }
+
+  /* Appui long sur une discussion */
+  let timer = null, held = false, x = 0, y = 0;
+  const cancel = () => clearTimeout(timer);
+  list.addEventListener("pointerdown", e => {
+    const row = e.target.closest("[data-chat-id]");
+    held = false; cancel();
+    if (!row) return;
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => { held = true; navigator.vibrate?.(25); menu(row.dataset.chatId); }, 500);
+  });
+  list.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+  ["pointerup", "pointercancel"].forEach(n => list.addEventListener(n, cancel));
+  list.addEventListener("contextmenu", e => e.preventDefault());
+  /* l'appui long n'ouvre pas la discussion */
+  list.addEventListener("click", e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+  onAuthStateChanged(auth, user => {
+    off?.(); times = {}; showing = false; gate.remove();
+    me = user ? user.email.split("@")[0] : "";
+    if (user) off = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => {
+      s.forEach(d => times[d.id] = d.data({ serverTimestamps: "estimate" }).updatedAt?.seconds || 0);
+      sort();
+    });
+  });
+</script>
+<!-- DOOZ CONNEXION : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  #authScreen { justify-content:flex-start; }
+  #authScreen .auth-card { margin:auto; }
+  .au-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:22px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
+  .au-tabs button { border:0; border-radius:12px; padding:12px 6px; background:none; color:var(--muted); font-weight:700; font-size:14px; }
+  .au-tabs button.on { background:var(--green); color:var(--on-accent); }
+  /* un seul bouton d'action à la fois */
+  #authScreen:not(.signup) #signupBtn, #authScreen.signup #loginBtn { display:none !important; }
+  #authScreen :is(#loginBtn,#signupBtn) { width:100%; height:52px; margin-top:8px; border:0; border-radius:16px; background:var(--green); color:var(--on-accent); font-weight:700; font-size:16px; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const screen = $("authScreen"), field = $("signupNameField"), tabs = document.createElement("div");
+  const signup = () => !field.classList.contains("hidden-field");
+  tabs.className = "au-tabs";
+
+  const tab = (label, wanted) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label;
+    b.onclick = () => {
+      const error = $("authError");
+      error.textContent = "";
+      if (wanted === signup()) return;
+      if (wanted) return $("signupBtn").onclick?.();
+      /* retour à la connexion sans lancer de tentative */
+      const phone = $("phoneInput").value;
+      $("phoneInput").value = "";
+      $("loginBtn").onclick?.();
+      $("phoneInput").value = phone;
+      error.textContent = "";
+    };
+    tabs.append(b);
+    return b;
+  };
+  const login = tab("Se connecter", false), create = tab("Créer un compte", true);
+  $("authSubtitle").after(tabs);
+
+  function paint() {
+    screen.classList.toggle("signup", signup());
+    login.classList.toggle("on", !signup());
+    create.classList.toggle("on", signup());
+    $("passwordInput").autocomplete = signup() ? "new-password" : "current-password";
+  }
+  new MutationObserver(paint).observe(field, { attributes:true, attributeFilter:["class"] });
+  paint();
+
+  /* Touche Entrée : valide le formulaire affiché */
+  screen.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches("input")) $(signup() ? "signupBtn" : "loginBtn").click();
+  });
+})();
+</script>
 
 </body>
 </html>
