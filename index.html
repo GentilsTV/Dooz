@@ -1534,16 +1534,75 @@
       if (sellerPhone) return `${VANDOOR_URL}/?vendeur=${encodeURIComponent(sellerPhone)}`;
       return p.url || p.link || VANDOOR_URL;
     }
-    function renderVitrineItems(items, sourceLabel = "") {
-      const grid = document.getElementById("vitrineGrid"), status = document.getElementById("vitrineStatus"), list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
-      status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`;
-      grid.innerHTML = list.map(p => {
-        const title = p.title || p.nom || p.name || "Article Vandooz", price = formatPrice(p.price ?? p.prix, p.currency || "FCFA"), sellerName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "Boutique Vandooz", sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "2250173110743"), shopUrl = getShopUrlFromItem(p), imgSrc = p.imageUrl || p.image || p.photo || p.thumbnail || "";
-        return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(title)}" style="width:100%;height:100%;object-fit:cover;" />` : `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏪 ${escapeHtml(sellerName)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
-      }).join("");
+    function extractProductImage(p) {
+  if (!p || typeof p !== "object") return "";
+  const toUrl = (v) => {
+    if (!v) return "";
+    if (typeof v === "string") {
+      const s = v.trim();
+      return /^(https?:\/\/|data:image\/|\/)/i.test(s) ? s : "";
     }
-    async function loadVandoozVitrine(forceRemote = false) { const cached = loadVitrineCache(); if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache"); for (const colName of PRODUCT_COLLECTIONS) { try { const snap = await getDocs(query(collection(vandoozDb, colName), limit(200))); if (!snap.empty) { const items = snap.docs.map(d => ({ id: d.id, ...d.data() })); saveVitrineCache(items); renderVitrineItems(items, "synchronisé(s)"); updateActiveChatHeader(); return; } } catch (_) {} } if (cached.length) renderVitrineItems(cached, "en cache"); else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz"); }
-    window.reloadVitrine = () => loadVandoozVitrine(true);
+    if (Array.isArray(v) && v.length) return toUrl(v[0]);
+    if (typeof v === "object") return toUrl(v.secure_url || v.url || v.src || v.downloadURL || v.image);
+    return "";
+  };
+  return (
+    toUrl(p.imageUrl) ||
+    toUrl(p.imageURL) ||
+    toUrl(p.img) ||
+    toUrl(p.image) ||
+    toUrl(p.photoUrl) ||
+    toUrl(p.photoURL) ||
+    toUrl(p.photo) ||
+    toUrl(p.thumbnail) ||
+    toUrl(p.images) ||
+    toUrl(p.photos) ||
+    toUrl(p.galerie) ||
+    toUrl(p.gallery) ||
+    toUrl(p.media) ||
+    toUrl(p.cover) ||
+    toUrl(p.picture) ||
+    toUrl(p.lienImage) ||
+    toUrl(p.urlImage) ||
+    ""
+  );
+}
+
+function renderVitrineItems(items, sourceLabel = "") {
+  const grid = document.getElementById("vitrineGrid");
+  const status = document.getElementById("vitrineStatus");
+  const list = Array.isArray(items) && items.length ? items : FALLBACK_VANDOOR_ITEMS;
+  status.innerHTML = `${list.length} article(s) ${escapeHtml(sourceLabel || "disponible(s)")} • <button type="button" class="profile-link-action" onclick="window.reloadVitrine()">Actualiser</button>`;
+  const vFallback = `<svg width="42" height="42" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="24" fill="url(#vandoozBg)" /><path d="M26 28 L49 74" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M74 28 L49 74" stroke="#a7f3d0" stroke-width="13" stroke-linecap="round" /></svg>`;
+  grid.innerHTML = list.map(p => {
+    const title = p.title || p.nom || p.name || "Article Vandooz";
+    const price = formatPrice(p.price ?? p.prix, p.currency || "FCFA");
+    const sellerName = p.boutique || p.shopName || p.nomBoutique || p.vendeur || p.sellerName || "Boutique Vandooz";
+    const sellerPhone = canonicalPhone(p.doozPhone || p.sellerPhone || p.telephone || p.phone || "2250173110743");
+    const shopUrl = getShopUrlFromItem(p);
+    const imgSrc = extractProductImage(p);
+    return `<div class="product-card"><div class="product-img">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='${vFallback.replace(/'/g, "\\'")}'" />` : vFallback}</div><div class="product-body"><div class="product-title">${escapeHtml(title)}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏪 ${escapeHtml(sellerName)}</div><div class="product-price">${escapeHtml(price)}</div><div style="display:flex;gap:6px;"><button class="btn-small" onclick="window.startChatWith('${escapeHtml(sellerPhone)}')">Discuter</button><a class="btn-small" href="${escapeHtml(shopUrl)}" target="_blank" rel="noopener">Voir</a></div></div></div>`;
+  }).join("");
+}
+
+async function loadVandoozVitrine(forceRemote = false) {
+  const cached = loadVitrineCache();
+  if (!forceRemote && cached.length) renderVitrineItems(cached, "en cache");
+  for (const colName of PRODUCT_COLLECTIONS) {
+    try {
+      const snap = await getDocs(query(collection(vandoozDb, colName), limit(200)));
+      if (!snap.empty) {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveVitrineCache(items);
+        renderVitrineItems(items, "synchronisé(s)");
+        updateActiveChatHeader();
+        return;
+      }
+    } catch (_) {}
+  }
+  if (cached.length) renderVitrineItems(cached, "en cache");
+  else renderVitrineItems(FALLBACK_VANDOOR_ITEMS, "aperçu Vandooz");
+}
 
     /* ---------- AUTH ---------- */
     const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
@@ -1974,6 +2033,7 @@
   </script>
 <!-- DOOZ TROMBONE : coller juste avant </body> (remplace l'ancien) -->
 <style>
+  
   .at-back { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; }
   .at-sheet { width:100%; max-height:80dvh; overflow-y:auto; background:#111b21; color:#e9edef; border-radius:26px 26px 0 0; padding:10px 0 var(--safe-b); }
   .at-handle { width:44px; height:5px; border-radius:9px; background:#8696a0; margin:0 auto 16px; }
@@ -6006,6 +6066,1100 @@
       paint();
     });
   });
+</script>
+<!-- DOOZ LIVE + APPELS (Module autonome) -->
+<style>
+  #doozCallModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 15, 28, 0.78);
+    backdrop-filter: blur(6px);
+    padding: 16px;
+  }
+  #doozCallModal.is-open { display: flex; }
+
+  #doozCallModal .dooz-call-card {
+    width: 100%;
+    max-width: 440px;
+    background: #111827;
+    color: #f9fafb;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #doozCallModal .dooz-call-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #1f2937;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  #doozCallModal #callPlaceholder,
+  #doozCallModal #callInviteRow {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #doozCallModal .dooz-video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+  #doozCallModal video {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    background: #030712;
+    border-radius: 12px;
+  }
+  #doozCallModal .dooz-call-actions {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #doozCallModal button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .dooz-btn-accept { background: #16a34a; color: #fff; }
+  .dooz-btn-mute   { background: #374151; color: #fff; }
+  .dooz-btn-hangup { background: #dc2626; color: #fff; }
+</style>
+
+<div id="doozCallModal" role="dialog" aria-modal="true" aria-label="Appel Dooz">
+  <div class="dooz-call-card">
+    <div class="dooz-call-header">
+      <span id="doozCallPeerName">Appel Dooz</span>
+      <span id="doozCallStatus">En attente…</span>
+    </div>
+
+    <div id="callPlaceholder">
+      <small style="color:#9ca3af;">Caméra et micro prêts pour l’appel direct.</small>
+    </div>
+
+    <div id="callInviteRow">
+      <input id="doozCallTargetInput" type="text" placeholder="ID ou téléphone Dooz du contact"
+             style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #374151;background:#030712;color:#fff;" />
+    </div>
+
+    <div class="dooz-video-grid">
+      <video id="doozLocalVideo" autoplay muted playsinline></video>
+      <video id="doozRemoteVideo" autoplay playsinline></video>
+    </div>
+
+    <div class="dooz-call-actions">
+      <button type="button" class="dooz-btn-accept" id="doozStartCallBtn">Appeler</button>
+      <button type="button" class="dooz-btn-mute" id="doozToggleMuteBtn">Micro</button>
+      <button type="button" class="dooz-btn-hangup" id="doozHangupBtn">Raccrocher</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('doozCallModal');
+  const statusEl = document.getElementById('doozCallStatus');
+  const peerNameEl = document.getElementById('doozCallPeerName');
+  const targetInput = document.getElementById('doozCallTargetInput');
+  const localVideo = document.getElementById('doozLocalVideo');
+  const remoteVideo = document.getElementById('doozRemoteVideo');
+  const startBtn = document.getElementById('doozStartCallBtn');
+  const muteBtn = document.getElementById('doozToggleMuteBtn');
+  const hangupBtn = document.getElementById('doozHangupBtn');
+
+  let localStream = null;
+  let isMuted = false;
+
+  async function openDoozCall({ peerName = 'Contact Dooz', peerId = '', video = true } = {}) {
+    peerNameEl.textContent = peerName;
+    if (peerId) targetInput.value = peerId;
+    statusEl.textContent = 'Connexion…';
+    modal.classList.add('is-open');
+
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+      localVideo.srcObject = localStream;
+      statusEl.textContent = 'Prêt';
+    } catch (err) {
+      statusEl.textContent = 'Accès média refusé';
+      console.warn('DoozCall media error:', err);
+    }
+  }
+
+  function toggleMute() {
+    if (!localStream) return;
+    isMuted = !isMuted;
+    localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+    muteBtn.textContent = isMuted ? 'Réactiver micro' : 'Micro';
+  }
+
+  function hangupCall() {
+    if (localStream) {
+      localStream.getTracks().forEach(t => t.stop());
+      localStream = null;
+    }
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+    isMuted = false;
+    muteBtn.textContent = 'Micro';
+    statusEl.textContent = 'Terminé';
+    modal.classList.remove('is-open');
+  }
+
+  startBtn?.addEventListener('click', () => {
+    const target = targetInput.value.trim();
+    statusEl.textContent = target ? `Appel vers ${target}…` : 'Appel en cours…';
+    window.dispatchEvent(new CustomEvent('dooz:call:start', { detail: { target } }));
+  });
+
+  muteBtn?.addEventListener('click', toggleMute);
+  hangupBtn?.addEventListener('click', hangupCall);
+
+  window.DoozLiveCall = { open: openDoozCall, hangup: hangupCall };
+})();
+</script>
+<!-- DOOZ LIVE + APPELS (WebRTC + Signalisation Firestore) -->
+<style>
+  #doozCallModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 15, 28, 0.8);
+    backdrop-filter: blur(6px);
+    padding: 16px;
+  }
+  #doozCallModal.is-open { display: flex; }
+
+  #doozCallModal .dooz-call-card {
+    width: 100%;
+    max-width: 450px;
+    background: #111827;
+    color: #f9fafb;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #doozCallModal .dooz-call-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: #1f2937;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  #doozCallModal #callPlaceholder,
+  #doozCallModal #callInviteRow {
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #doozCallModal .dooz-video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  #doozCallModal video {
+    width: 100%;
+    height: 155px;
+    object-fit: cover;
+    background: #030712;
+    border-radius: 12px;
+  }
+  #doozCallModal .dooz-call-actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #doozCallModal button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .dooz-btn-accept { background: #16a34a; color: #fff; }
+  .dooz-btn-mute   { background: #374151; color: #fff; }
+  .dooz-btn-cam    { background: #2563eb; color: #fff; }
+  .dooz-btn-hangup { background: #dc2626; color: #fff; }
+</style>
+
+<div id="doozCallModal" role="dialog" aria-modal="true" aria-label="Appel Dooz">
+  <div class="dooz-call-card">
+    <div class="dooz-call-header">
+      <span id="doozCallPeerName">Appel Dooz</span>
+      <span id="doozCallStatus">En attente…</span>
+    </div>
+
+    <div id="callPlaceholder">
+      <small style="color:#9ca3af;">Signalisation Firestore + WebRTC prête.</small>
+    </div>
+
+    <div id="callInviteRow">
+      <input id="doozCallTargetInput" type="text" placeholder="ID ou téléphone Dooz du contact"
+             style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #374151;background:#030712;color:#fff;" />
+    </div>
+
+    <div class="dooz-video-grid">
+      <video id="doozLocalVideo" autoplay muted playsinline></video>
+      <video id="doozRemoteVideo" autoplay playsinline></video>
+    </div>
+
+    <div class="dooz-call-actions">
+      <button type="button" class="dooz-btn-accept" id="doozStartCallBtn">Appeler</button>
+      <button type="button" class="dooz-btn-accept" id="doozAcceptCallBtn" style="display:none;">Répondre</button>
+      <button type="button" class="dooz-btn-mute" id="doozToggleMuteBtn">Micro</button>
+      <button type="button" class="dooz-btn-cam" id="doozToggleCamBtn">Caméra</button>
+      <button type="button" class="dooz-btn-hangup" id="doozHangupBtn">Raccrocher</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('doozCallModal');
+  const statusEl = document.getElementById('doozCallStatus');
+  const peerNameEl = document.getElementById('doozCallPeerName');
+  const targetInput = document.getElementById('doozCallTargetInput');
+  const localVideo = document.getElementById('doozLocalVideo');
+  const remoteVideo = document.getElementById('doozRemoteVideo');
+  const startBtn = document.getElementById('doozStartCallBtn');
+  const acceptBtn = document.getElementById('doozAcceptCallBtn');
+  const muteBtn = document.getElementById('doozToggleMuteBtn');
+  const camBtn = document.getElementById('doozToggleCamBtn');
+  const hangupBtn = document.getElementById('doozHangupBtn');
+
+  const RTC_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  };
+
+  let db = null;
+  let currentUserId = null;
+  let currentUserName = 'Utilisateur Dooz';
+  let localStream = null;
+  let pc = null;
+  let activeCallId = null;
+  let incomingCallData = null;
+  let unsubCallDoc = null;
+  let unsubCallerCandidates = null;
+  let unsubCalleeCandidates = null;
+  let unsubIncoming = null;
+  let isMuted = false;
+  let isCamOff = false;
+
+  function setStatus(text) {
+    statusEl.textContent = text;
+  }
+
+  async function ensureLocalMedia(video = true) {
+    if (localStream) return localStream;
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+    localVideo.srcObject = localStream;
+    return localStream;
+  }
+
+  function createPeerConnection(callDocRef, isCaller) {
+    const peer = new RTCPeerConnection(RTC_CONFIG);
+
+    if (localStream) {
+      localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+    }
+
+    peer.ontrack = (event) => {
+      const [remoteStream] = event.streams;
+      if (remoteStream) remoteVideo.srcObject = remoteStream;
+    };
+
+    peer.onicecandidate = async (event) => {
+      if (!event.candidate || !callDocRef) return;
+      const colName = isCaller ? 'callerCandidates' : 'calleeCandidates';
+      await callDocRef.collection(colName).add(event.candidate.toJSON());
+    };
+
+    peer.onconnectionstatechange = () => {
+      if (peer.connectionState === 'connected') setStatus('En appel');
+      if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) {
+        setStatus('Déconnecté');
+      }
+    };
+
+    return peer;
+  }
+
+  function cleanupListeners() {
+    [unsubCallDoc, unsubCallerCandidates, unsubCalleeCandidates].forEach(fn => {
+      if (typeof fn === 'function') fn();
+    });
+    unsubCallDoc = null;
+    unsubCallerCandidates = null;
+    unsubCalleeCandidates = null;
+  }
+
+  async function openDoozCall({ peerName = 'Contact Dooz', peerId = '', video = true } = {}) {
+    peerNameEl.textContent = peerName;
+    if (peerId) targetInput.value = peerId;
+    acceptBtn.style.display = 'none';
+    startBtn.style.display = 'inline-block';
+    setStatus('Connexion média…');
+    modal.classList.add('is-open');
+
+    try {
+      await ensureLocalMedia(video);
+      setStatus('Prêt');
+    } catch (err) {
+      setStatus('Accès média refusé');
+      console.warn('DoozCall media error:', err);
+    }
+  }
+
+  async function startOutgoingCall() {
+    const calleeId = targetInput.value.trim();
+    if (!calleeId) {
+      setStatus('ID requis');
+      return;
+    }
+    if (!db || !currentUserId) {
+      setStatus('Firestore non initialisé');
+      return;
+    }
+
+    try {
+      await ensureLocalMedia(true);
+      cleanupListeners();
+
+      const callRef = db.collection('dooz_calls').doc();
+      activeCallId = callRef.id;
+      pc = createPeerConnection(callRef, true);
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      await callRef.set({
+        callerId: currentUserId,
+        callerName: currentUserName,
+        calleeId,
+        status: 'ringing',
+        offer: { type: offer.type, sdp: offer.sdp },
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      setStatus('Appel en cours…');
+
+      unsubCallDoc = callRef.onSnapshot(async (snap) => {
+        const data = snap.data();
+        if (!data) return;
+        if (data.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          setStatus('Connexion…');
+        }
+        if (data.status === 'ended') {
+          await hangupCall(false);
+        }
+      });
+
+      unsubCalleeCandidates = callRef.collection('calleeCandidates').onSnapshot((snap) => {
+        snap.docChanges().forEach(async (change) => {
+          if (change.type === 'added' && pc) {
+            await pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+          }
+        });
+      });
+    } catch (err) {
+      setStatus('Erreur appel');
+      console.error('DoozCall start error:', err);
+    }
+  }
+
+  async function acceptIncomingCall() {
+    if (!incomingCallData || !db) return;
+    const { id, data } = incomingCallData;
+
+    try {
+      await ensureLocalMedia(true);
+      cleanupListeners();
+
+      const callRef = db.collection('dooz_calls').doc(id);
+      activeCallId = id;
+      pc = createPeerConnection(callRef, false);
+
+      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      await callRef.update({
+        answer: { type: answer.type, sdp: answer.sdp },
+        status: 'connected'
+      });
+
+      acceptBtn.style.display = 'none';
+      startBtn.style.display = 'none';
+      setStatus('Connexion…');
+
+      unsubCallDoc = callRef.onSnapshot((snap) => {
+        const latest = snap.data();
+        if (latest && latest.status === 'ended') hangupCall(false);
+      });
+
+      unsubCallerCandidates = callRef.collection('callerCandidates').onSnapshot((snap) => {
+        snap.docChanges().forEach(async (change) => {
+          if (change.type === 'added' && pc) {
+            await pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+          }
+        });
+      });
+    } catch (err) {
+      setStatus('Erreur réponse');
+      console.error('DoozCall accept error:', err);
+    }
+  }
+
+  function toggleMute() {
+    if (!localStream) return;
+    isMuted = !isMuted;
+    localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+    muteBtn.textContent = isMuted ? 'Réactiver micro' : 'Micro';
+  }
+
+  function toggleCam() {
+    if (!localStream) return;
+    isCamOff = !isCamOff;
+    localStream.getVideoTracks().forEach(t => { t.enabled = !isCamOff; });
+    camBtn.textContent = isCamOff ? 'Caméra ON' : 'Caméra';
+  }
+
+  async function hangupCall(notifyRemote = true) {
+    cleanupListeners();
+
+    if (notifyRemote && db && activeCallId) {
+      try {
+        await db.collection('dooz_calls').doc(activeCallId).update({ status: 'ended' });
+      } catch (_) {}
+    }
+
+    if (pc) {
+      pc.close();
+      pc = null;
+    }
+    if (localStream) {
+      localStream.getTracks().forEach(t => t.stop());
+      localStream = null;
+    }
+
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+    activeCallId = null;
+    incomingCallData = null;
+    isMuted = false;
+    isCamOff = false;
+    muteBtn.textContent = 'Micro';
+    camBtn.textContent = 'Caméra';
+    acceptBtn.style.display = 'none';
+    startBtn.style.display = 'inline-block';
+    setStatus('Terminé');
+    modal.classList.remove('is-open');
+  }
+
+  function initFirestoreSignaling({ firestore, userId, userName = 'Utilisateur Dooz' }) {
+    db = firestore;
+    currentUserId = String(userId);
+    currentUserName = userName;
+
+    if (typeof unsubIncoming === 'function') unsubIncoming();
+
+    unsubIncoming = db.collection('dooz_calls')
+      .where('calleeId', '==', currentUserId)
+      .where('status', '==', 'ringing')
+      .onSnapshot((snap) => {
+        snap.docChanges().forEach((change) => {
+          if (change.type === 'added' && !activeCallId) {
+            const data = change.doc.data();
+            incomingCallData = { id: change.doc.id, data };
+            peerNameEl.textContent = data.callerName || data.callerId || 'Appel entrant';
+            targetInput.value = data.callerId || '';
+            startBtn.style.display = 'none';
+            acceptBtn.style.display = 'inline-block';
+            setStatus('Appel entrant…');
+            modal.classList.add('is-open');
+          }
+        });
+      });
+  }
+
+  startBtn?.addEventListener('click', startOutgoingCall);
+  acceptBtn?.addEventListener('click', acceptIncomingCall);
+  muteBtn?.addEventListener('click', toggleMute);
+  camBtn?.addEventListener('click', toggleCam);
+  hangupBtn?.addEventListener('click', () => hangupCall(true));
+
+  window.DoozLiveCall = {
+    open: openDoozCall,
+    hangup: () => hangupCall(true),
+    initFirestore: initFirestoreSignaling
+  };
+})();
+</script>
+<!-- DOOZ STORY VIEWER (Vues + Likes + Avis + Commentaires) -->
+<style>
+  #doozStoryModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #05070a;
+    color: #fff;
+  }
+  #doozStoryModal.is-open { display: flex; }
+
+  .dsv-top {
+    padding: 12px 14px 8px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
+  }
+  .dsv-bars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .dsv-bar {
+    flex: 1;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.28);
+    overflow: hidden;
+  }
+  .dsv-bar > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    transition: width 0.1s linear;
+  }
+  .dsv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dsv-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dsv-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #0f9d58;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .dsv-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .dsv-meta small { color: rgba(255,255,255,0.72); display: block; font-size: 11px; }
+  .dsv-close {
+    width: 36px; height: 36px; border-radius: 999px;
+    border: 0; background: rgba(255,255,255,0.14); color: #fff;
+    font-size: 18px; cursor: pointer;
+  }
+
+  .dsv-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+  }
+  .dsv-stage img, .dsv-stage video {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+  .dsv-tap-left, .dsv-tap-right {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 32%;
+    z-index: 2;
+  }
+  .dsv-tap-left { left: 0; }
+  .dsv-tap-right { right: 0; }
+
+  .dsv-bottom {
+    padding: 10px 14px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.55), transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 4;
+  }
+  .dsv-caption {
+    font-size: 13px;
+    line-height: 1.35;
+    color: #f3f4f6;
+  }
+  .dsv-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #d1d5db;
+  }
+  .dsv-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dsv-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+  }
+  .dsv-btn.is-active { background: #0f9d58; color: #fff; }
+  .dsv-avis-box {
+    display: none;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dsv-avis-box.is-open { display: flex; }
+
+  .dsv-comments {
+    max-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .dsv-comment-item {
+    background: rgba(255,255,255,0.09);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .dsv-comment-form {
+    display: flex;
+    gap: 8px;
+  }
+  .dsv-comment-form input {
+    flex: 1;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .dsv-comment-form button {
+    border: 0;
+    border-radius: 999px;
+    padding: 0 16px;
+    background: #0f9d58;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  <style>
+  #doozStoryModal,
+  #doozStoryModal * {
+    box-sizing: border-box;
+  }
+  #doozStoryModal.is-open {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #05070a !important;
+    color: #ffffff !important;
+  }
+  #doozStoryModal .dsv-top {
+    position: relative;
+    z-index: 10;
+    flex: 0 0 auto;
+    background: rgba(5, 7, 10, 0.92) !important;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  #doozStoryModal .dsv-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #doozStoryModal .dsv-stage img,
+  #doozStoryModal .dsv-stage video {
+    max-height: 100% !important;
+    width: auto;
+    max-width: 100% !important;
+  }
+  #doozStoryModal .dsv-bottom {
+    position: relative;
+    z-index: 10;
+    flex: 0 0 auto;
+    background: #0b0f17 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  #doozStoryModal .dsv-stats-row,
+  #doozStoryModal .dsv-caption,
+  #doozStoryModal .dsv-meta,
+  #doozStoryModal .dsv-meta small {
+    color: #f9fafb !important;
+    opacity: 1 !important;
+  }
+  #doozStoryModal .dsv-comment-form input {
+    color: #ffffff !important;
+    background: #111827 !important;
+  }
+</style>
+
+</style>
+
+<div id="doozStoryModal" role="dialog" aria-modal="true" aria-label="Lecteur de story Dooz">
+  <div class="dsv-top">
+    <div class="dsv-bars" id="dsvBars"></div>
+    <div class="dsv-header">
+      <div class="dsv-user">
+        <div class="dsv-avatar" id="dsvAvatar">D</div>
+        <div class="dsv-meta">
+          <strong id="dsvAuthor">Story Dooz</strong>
+          <small id="dsvTime">À l'instant</small>
+        </div>
+      </div>
+      <button type="button" class="dsv-close" id="dsvCloseBtn" aria-label="Fermer">✕</button>
+    </div>
+  </div>
+
+  <div class="dsv-stage" id="dsvStage">
+    <div class="dsv-tap-left" id="dsvPrevZone"></div>
+    <div class="dsv-tap-right" id="dsvNextZone"></div>
+    <div id="dsvMediaHost"></div>
+  </div>
+
+  <div class="dsv-bottom">
+    <div class="dsv-caption" id="dsvCaption"></div>
+
+    <div class="dsv-stats-row">
+      <span id="dsvViewsCount">👁 0 vue</span>
+      <span id="dsvLikesCount">❤ 0 like</span>
+      <span id="dsvAvisSummary">Avis : —</span>
+    </div>
+
+    <div class="dsv-actions">
+      <button type="button" class="dsv-btn" id="dsvLikeBtn">❤ J'aime</button>
+      <button type="button" class="dsv-btn" id="dsvAvisToggleBtn">💬 Donner un avis</button>
+      <button type="button" class="dsv-btn" id="dsvCommentsToggleBtn">🗨 Commentaires</button>
+    </div>
+
+    <div class="dsv-avis-box" id="dsvAvisBox">
+      <button type="button" class="dsv-btn" data-avis="Top 🔥">Top 🔥</button>
+      <button type="button" class="dsv-btn" data-avis="Utile 👍">Utile 👍</button>
+      <button type="button" class="dsv-btn" data-avis="Intéressant 💡">Intéressant 💡</button>
+      <button type="button" class="dsv-btn" data-avis="À améliorer 🤔">À améliorer 🤔</button>
+    </div>
+
+    <div class="dsv-comments" id="dsvCommentsList" style="display:none;"></div>
+
+    <form class="dsv-comment-form" id="dsvCommentForm">
+      <input type="text" id="dsvCommentInput" placeholder="Ajouter un commentaire ou un avis..." maxlength="240" />
+      <button type="submit">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('doozStoryModal');
+  const barsEl = document.getElementById('dsvBars');
+  const avatarEl = document.getElementById('dsvAvatar');
+  const authorEl = document.getElementById('dsvAuthor');
+  const timeEl = document.getElementById('dsvTime');
+  const mediaHost = document.getElementById('dsvMediaHost');
+  const captionEl = document.getElementById('dsvCaption');
+  const viewsEl = document.getElementById('dsvViewsCount');
+  const likesEl = document.getElementById('dsvLikesCount');
+  const avisSummaryEl = document.getElementById('dsvAvisSummary');
+  const likeBtn = document.getElementById('dsvLikeBtn');
+  const avisToggleBtn = document.getElementById('dsvAvisToggleBtn');
+  const avisBox = document.getElementById('dsvAvisBox');
+  const commentsToggleBtn = document.getElementById('dsvCommentsToggleBtn');
+  const commentsList = document.getElementById('dsvCommentsList');
+  const commentForm = document.getElementById('dsvCommentForm');
+  const commentInput = document.getElementById('dsvCommentInput');
+
+  let db = null;
+  let me = { id: 'guest', name: 'Membre Dooz' };
+  let stories = [];
+  let index = 0;
+  let timer = null;
+  let paused = false;
+  let unsubDoc = null;
+  let unsubComments = null;
+
+  const DURATION_MS = 6000;
+
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function cleanupStorySubs() {
+    if (typeof unsubDoc === 'function') unsubDoc();
+    if (typeof unsubComments === 'function') unsubComments();
+    unsubDoc = null;
+    unsubComments = null;
+  }
+
+  function renderBars() {
+    barsEl.innerHTML = stories.map((_, i) => `<div class="dsv-bar"><i id="dsvBarFill_${i}"></i></div>`).join('');
+  }
+
+  function setBarProgress(i, pct) {
+    const el = document.getElementById(`dsvBarFill_${i}`);
+    if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+
+  function startProgress() {
+    stopTimer();
+    const start = Date.now();
+    let elapsed = 0;
+    timer = setInterval(() => {
+      if (paused) return;
+      elapsed += 100;
+      const pct = (elapsed / DURATION_MS) * 100;
+      setBarProgress(index, pct);
+      if (Date.now() - start >= DURATION_MS || elapsed >= DURATION_MS) {
+        nextStory();
+      }
+    }, 100);
+  }
+
+  function renderStats(data = {}) {
+    const viewers = Array.isArray(data.viewers) ? data.viewers : [];
+    const likes = Array.isArray(data.likesBy) ? data.likesBy : [];
+    const avisMap = data.avisCounts || {};
+
+    viewsEl.textContent = `👁 ${Math.max(Number(data.viewsCount || 0), viewers.length)} vue(s)`;
+    likesEl.textContent = `❤ ${likes.length} like(s)`;
+
+    const hasLiked = likes.includes(me.id);
+    likeBtn.classList.toggle('is-active', hasLiked);
+
+    const topAvis = Object.entries(avisMap).sort((a, b) => b[1] - a[1])[0];
+    avisSummaryEl.textContent = topAvis ? `Avis : ${topAvis[0]} (${topAvis[1]})` : 'Avis : —';
+  }
+
+  function renderComments(items = []) {
+    if (!items.length) {
+      commentsList.innerHTML = '<div class="dsv-comment-item">Aucun commentaire pour le moment.</div>';
+      return;
+    }
+    commentsList.innerHTML = items.map(c =>
+      `<div class="dsv-comment-item"><strong>${escapeHtml(c.authorName || 'Membre')} :</strong> ${escapeHtml(c.text || '')}</div>`
+    ).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  async function recordViewOnce(story) {
+    if (!db || !story?.id || !me.id) return;
+    const ref = db.collection('dooz_statuses').doc(story.id);
+    try {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) return;
+        const d = snap.data() || {};
+        const viewers = Array.isArray(d.viewers) ? d.viewers : [];
+        if (!viewers.includes(me.id)) {
+          tx.update(ref, {
+            viewers: [...viewers, me.id],
+            viewsCount: (Number(d.viewsCount) || viewers.length) + 1
+          });
+        }
+      });
+    } catch (_) {}
+  }
+
+  function showStory(i) {
+    if (!stories.length) return;
+    index = (i + stories.length) % stories.length;
+    const s = stories[index];
+
+    cleanupStorySubs();
+    renderBars();
+    for (let k = 0; k < index; k++) setBarProgress(k, 100);
+
+    authorEl.textContent = s.authorName || s.authorPhone || 'Story Dooz';
+    timeEl.textContent = s.timeLabel || 'Story 48h';
+    captionEl.textContent = s.caption || s.text || '';
+
+    if (s.avatarUrl) {
+      avatarEl.innerHTML = `<img src="${s.avatarUrl}" alt="">`;
+    } else {
+      avatarEl.textContent = (authorEl.textContent || 'D').slice(0, 2).toUpperCase();
+    }
+
+    if (s.mediaType === 'video' && s.mediaUrl) {
+      mediaHost.innerHTML = `<video src="${s.mediaUrl}" autoplay playsinline controls></video>`;
+    } else if (s.mediaUrl) {
+      mediaHost.innerHTML = `<img src="${s.mediaUrl}" alt="Story">`;
+    } else {
+      mediaHost.innerHTML = `<div style="padding:24px;font-size:20px;text-align:center;">${escapeHtml(s.text || '')}</div>`;
+    }
+
+    renderStats(s);
+    recordViewOnce(s);
+
+    if (db && s.id) {
+      const ref = db.collection('dooz_statuses').doc(s.id);
+      unsubDoc = ref.onSnapshot((snap) => {
+        if (snap.exists) renderStats(snap.data());
+      });
+      unsubComments = ref.collection('comments').orderBy('createdAt', 'asc').limit(50)
+        .onSnapshot((snap) => {
+          renderComments(snap.docs.map(doc => doc.data()));
+        });
+    }
+
+    paused = false;
+    startProgress();
+  }
+
+  function nextStory() {
+    if (index + 1 < stories.length) showStory(index + 1);
+    else closeViewer();
+  }
+
+  function prevStory() {
+    showStory(index - 1);
+  }
+
+  function openViewer(list, startIndex = 0) {
+    stories = Array.isArray(list) ? list : [list];
+    if (!stories.length) return;
+    modal.classList.add('is-open');
+    showStory(startIndex);
+  }
+
+  function closeViewer() {
+    stopTimer();
+    cleanupStorySubs();
+    paused = false;
+    avisBox.classList.remove('is-open');
+    commentsList.style.display = 'none';
+    modal.classList.remove('is-open');
+  }
+
+  async function toggleLike() {
+    const s = stories[index];
+    if (!db || !s?.id) return;
+    const ref = db.collection('dooz_statuses').doc(s.id);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      const likesBy = new Set(Array.isArray(d.likesBy) ? d.likesBy : []);
+      if (likesBy.has(me.id)) likesBy.delete(me.id);
+      else likesBy.add(me.id);
+      tx.update(ref, { likesBy: Array.from(likesBy) });
+    });
+  }
+
+  async function sendAvis(label) {
+    const s = stories[index];
+    if (!db || !s?.id) return;
+    const ref = db.collection('dooz_statuses').doc(s.id);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      const avisCounts = Object.assign({}, d.avisCounts || {});
+      avisCounts[label] = (Number(avisCounts[label]) || 0) + 1;
+      tx.update(ref, { avisCounts });
+    });
+    avisBox.classList.remove('is-open');
+  }
+
+  commentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = commentInput.value.trim();
+    const s = stories[index];
+    if (!text || !db || !s?.id) return;
+    await db.collection('dooz_statuses').doc(s.id).collection('comments').add({
+      authorId: me.id,
+      authorName: me.name,
+      text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    commentInput.value = '';
+    commentsList.style.display = 'flex';
+  });
+
+  commentInput.addEventListener('focus', () => { paused = true; });
+  commentInput.addEventListener('blur', () => { paused = false; });
+
+  document.getElementById('dsvCloseBtn').addEventListener('click', closeViewer);
+  document.getElementById('dsvPrevZone').addEventListener('click', prevStory);
+  document.getElementById('dsvNextZone').addEventListener('click', nextStory);
+  likeBtn.addEventListener('click', toggleLike);
+  avisToggleBtn.addEventListener('click', () => avisBox.classList.toggle('is-open'));
+  commentsToggleBtn.addEventListener('click', () => {
+    commentsList.style.display = commentsList.style.display === 'none' ? 'flex' : 'none';
+  });
+  avisBox.querySelectorAll('[data-avis]').forEach(btn => {
+    btn.addEventListener('click', () => sendAvis(btn.dataset.avis));
+  });
+
+  window.DoozStoryViewer = {
+    init({ firestore, userId, userName }) {
+      db = firestore;
+      me = { id: String(userId || 'guest'), name: userName || 'Membre Dooz' };
+    },
+    open: openViewer,
+    close: closeViewer
+  };
+})();
 </script>
 
 </body>
