@@ -20,7 +20,7 @@ messaging.onBackgroundMessage((payload) => {
     body: payload.notification?.body || data.body || "",
     icon: "./favicon.png",
     badge: "./favicon.png",
-    tag: isCall ? "dooz-call" : "dooz-msg",
+    tag: isCall || data.type === "missed" ? "dooz-call" : "dooz-msg",
     renotify: true,
     requireInteraction: isCall,
     vibrate: isCall ? [800, 250, 800, 250, 800, 250, 800] : [250, 100, 250],
