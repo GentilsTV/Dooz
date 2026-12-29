@@ -3048,9 +3048,15 @@ async function loadVandoozVitrine(forceRemote = false) {
   }
 
   /* 2. Ouvrir la discussion une fois connecté */
+  let attente = null, debut = 0;
   async function ouvrir() {
     const data = JSON.parse(sessionStorage.getItem(KEY) || "null");
-    if (!data || $("app").style.display !== "flex" || !window.startChatWith) return;
+    if (!data || $("app").style.display !== "flex") return;
+    /* Attendre que le compte et les contacts soient chargés, sinon l'invitation part sans expéditeur */
+    debut ||= Date.now();
+    const pret = window.doozPret?.(data.n, Date.now() - debut > 10000);
+    if (!pret) { clearTimeout(attente); attente = setTimeout(ouvrir, 100); return; }
+    debut = 0;
     sessionStorage.removeItem(KEY);
     await window.startChatWith(data.n);
     if (data.text) {
@@ -4413,7 +4419,7 @@ async function loadVandoozVitrine(forceRemote = false) {
     try {
       await setDoc(doc(db, "dooz_invites", me + "_" + p), { from: me, to: p, status: "pending", createdAt: serverTimestamp() });
       alert("Invitation envoyée à " + nameOf(p) + ".");
-    } catch (_) { alert("Invitation refusée : publiez la nouvelle règle Firebase."); }
+    } catch (_) { alert("Invitation non envoyée. Vérifiez votre connexion et réessayez."); }
   }
   async function accept(p) {
     try {
@@ -4421,8 +4427,13 @@ async function loadVandoozVitrine(forceRemote = false) {
       await setDoc(doc(db, "dooz_chats", chatId(p)), { participants: [me, p].sort(), lastMessage: "Invitation acceptée", lastSender: me, lastTime: now(), updatedAt: serverTimestamp() }, { merge: true });
     } catch (_) { alert("Impossible d'accepter."); }
   }
+  /* Numéros joignables directement, sans invitation (service client Vandooz) */
+  const DIRECT = ["2250768485172"];
   const start = window.startChatWith;
-  window.startChatWith = raw => { const p = digits(raw); return p === me || isContact(p) ? start(p) : invite(p); };
+  window.startChatWith = raw => { const p = digits(raw); return p === me || DIRECT.includes(p) || isContact(p) ? start(p) : invite(p); };
+  /* Utilisé par le lien de contact ?n= */
+  let charges = new Set();
+  window.doozPret = (raw, delaiDepasse) => Boolean(me) && document.readyState === "complete" && (DIRECT.includes(digits(raw)) || charges.size === 3 || delaiDepasse);
   const follow = window.toggleFollow;
   window.toggleFollow = raw => {
     const p = digits(raw);
@@ -4559,19 +4570,19 @@ async function loadVandoozVitrine(forceRemote = false) {
   document.addEventListener("visibilitychange", quiet);
 
   onAuthStateChanged(auth, user => {
-    offs.forEach(o => o()); offs = []; users = {}; chats = new Map(); sent = {}; received = {}; posts = {};
+    offs.forEach(o => o()); offs = []; users = {}; chats = new Map(); sent = {}; received = {}; posts = {}; charges = new Set();
     uid = user?.uid || ""; me = user ? user.email.split("@")[0] : "";
     paintInbox();
     if (!user) return;
     const watch = (ref, then) => offs.push(onSnapshot(ref, then, () => {}));
     watch(collection(db, "users"), s => { users = {}; s.forEach(d => users[d.data().phoneKey] = d.data()); paintInbox(); });
-    watch(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => { chats = new Map(s.docs.map(d => [d.id, d.data()])); filterPicker(); });
+    watch(query(collection(db, "dooz_chats"), where("participants", "array-contains", me)), s => { chats = new Map(s.docs.map(d => [d.id, d.data()])); charges.add("chats"); filterPicker(); });
     watch(query(collection(db, "dooz_invites"), where("to", "==", me)), s => {
       const known = Object.keys(received).length;
-      received = {}; s.forEach(d => received[d.data().from] = d.data()); paintInbox();
+      received = {}; s.forEach(d => received[d.data().from] = d.data()); charges.add("recues"); paintInbox();
       if (Object.keys(received).length > known && s.docs.some(d => d.data().status === "pending")) alert("Nouvelle invitation dans Discussions.");
     });
-    watch(query(collection(db, "dooz_invites"), where("from", "==", me)), s => { sent = {}; s.forEach(d => sent[d.data().to] = d.data()); });
+    watch(query(collection(db, "dooz_invites"), where("from", "==", me)), s => { sent = {}; s.forEach(d => sent[d.data().to] = d.data()); charges.add("envoyees"); });
     watch(query(collection(db, "dooz_salon_posts"), orderBy("createdAt", "desc"), limit(30)), s => { s.forEach(d => posts[d.id] = d.data()); gallery(); });
   });
 </script>
