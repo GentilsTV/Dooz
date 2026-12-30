@@ -555,6 +555,14 @@
     .incoming-btn.accept { background: #10b981; }
     .incoming-btn.decline { background: #ef4444; }
   </style>
+<script>
+/* Lien partenaire : ?parrain=… gardé 30 jours, utilisé à la création du compte */
+(() => {
+  const KEY = "vandooz_parrain", p = new URLSearchParams(location.search).get("parrain");
+  try { if (/^[A-Za-z0-9]{20,40}$/.test(p || "")) localStorage.setItem(KEY, JSON.stringify({ p, t: Date.now() })); } catch (_) {}
+  window.vandoozParrain = () => { try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); return x && Date.now() - x.t < 2592000000 ? x.p : ""; } catch (_) { return ""; } };
+})();
+</script>
 </head>
 <body>
 
@@ -1697,7 +1705,7 @@ async function loadVandoozVitrine(forceRemote = false) {
     /* ---------- AUTH ---------- */
     const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
     function setSignupMode(active) { signupMode = active; signupNameField.classList.toggle("hidden-field", !active); authSubtitle.textContent = active ? "Créez votre compte avec votre nom et votre numéro" : "Connectez-vous avec votre numéro de téléphone"; }
-    async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
+    async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", ...(window.vandoozParrain() ? { parrain: window.vandoozParrain() } : {}), updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
     document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
     document.getElementById("signupBtn").onclick = () => handleAuth(true);
     document.getElementById("logoutBtn").onclick = async () => { stopCallRingtone(); await Promise.race([setPresence(false, ""), new Promise(ok => setTimeout(ok, 2000))]); stopPresence();
