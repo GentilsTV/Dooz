@@ -1242,7 +1242,7 @@
       if ("serviceWorker" in navigator) { navigator.serviceWorker.controller?.postMessage({ type: "DOOZ_SET_BADGE", count: total }); navigator.serviceWorker.ready.then(reg => { reg.active?.postMessage({ type: "DOOZ_SET_BADGE", count: total }); }).catch(() => {}); }
     }
     function updateUnreadBadges() {
-      const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap(); let total = 0;
+      const hidden = getSet(HIDDEN_CHATS_KEY), readMap = getReadMap(); let total = window.doozInvites || 0;
       allChats.forEach(c => { if (hidden.has(c.id)) return; const isMe = canonicalPhone(c.lastSender) === currentPhoneKey; if (Boolean(c.lastMessage) && !isMe && c.id !== activeChatId && readMap[c.id] !== (c.lastTime || "")) total += 1; });
       const badge = document.getElementById("chatsNavBadge"); if (badge) { badge.textContent = String(total); badge.classList.toggle("open", total > 0); }
       document.title = total > 0 ? `(${total}) Dooz` : "Dooz";
@@ -1660,7 +1660,7 @@
 
     /* ---------- VITRINE VANDOOR ---------- */
     function formatPrice(val, currency = "FCFA") { if (!val && val !== 0) return "Voir sur Vandooz"; const n = Number(val); return Number.isFinite(n) ? `${n.toLocaleString("fr-FR")} ${currency}` : `${val}`; }
-    function saveVitrineCache(items) { window.doozShops = items; try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
+    function saveVitrineCache(items) { window.doozShops = items; try { localStorage.setItem(VANDOOR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} dispatchEvent(new Event("dooz-vitrine")); }
     function loadVitrineCache() { if (window.doozShops?.length) return window.doozShops; try { const raw = JSON.parse(localStorage.getItem(VANDOOR_CACHE_KEY) || "null"); return Array.isArray(raw?.items) ? raw.items : []; } catch (_) { return []; } }
     function getShopUrlFromItem(p) {
       const directShop = String(p.shopUrl || p.storeUrl || p.boutiqueUrl || "").trim();
@@ -1746,7 +1746,7 @@ async function loadVandoozVitrine(forceRemote = false) {
     /* ---------- AUTH ---------- */
     const signupNameField = document.getElementById("signupNameField"), authSubtitle = document.getElementById("authSubtitle");
     function setSignupMode(active) { signupMode = active; signupNameField.classList.toggle("hidden-field", !active); authSubtitle.textContent = active ? "Créez votre compte avec votre nom et votre numéro" : "Connectez-vous avec votre numéro de téléphone"; }
-    async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", ...(window.vandoozParrain() ? { parrain: window.vandoozParrain() } : {}), updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
+    async function handleAuth(isSignup) { if (isSignup && !signupMode) { setSignupMode(true); document.getElementById("authError").textContent = ""; document.getElementById("nameInput").focus(); return; } const phoneKey = normalizePhone(document.getElementById("countryCode").value, document.getElementById("phoneInput").value), pass = document.getElementById("passwordInput").value, displayName = document.getElementById("nameInput").value.trim(), err = document.getElementById("authError"); err.textContent = ""; if (phoneKey.length < 10) { err.textContent = "Numéro invalide."; return; } if (pass.length < 6) { err.textContent = "6 caractères minimum."; return; } try { if (isSignup) { const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); myProfile.displayName = getProfileName(displayName, phoneKey); myProfile.phoneDisplay = formatPhoneDisplay(phoneKey); await setDoc(doc(db, "users", cred.user.uid), { uid: cred.user.uid, phoneKey, phoneDisplay: myProfile.phoneDisplay, email: "", displayName: myProfile.displayName, photoUrl: "", coverUrl: "", bio: "", following: [], online: true, typingTo: "", ...(window.vandoozParrain() ? { parrain: window.vandoozParrain() } : {}), updatedAt: Date.now(), createdAt: serverTimestamp() }); } else await signInWithEmailAndPassword(auth, phoneToEmail(phoneKey), pass); dispatchEvent(new Event("dooz-login")); requestNotificationPermission(); } catch (e) { err.textContent = "Erreur : " + (e.code === "auth/invalid-credential" ? "Numéro ou mot de passe incorrect." : e.message); } }
     document.getElementById("loginBtn").onclick = () => { setSignupMode(false); handleAuth(false); };
     document.getElementById("signupBtn").onclick = () => handleAuth(true);
     document.getElementById("logoutBtn").onclick = async () => { stopCallRingtone(); await Promise.race([window.doozForgetAccount?.(currentPhoneKey), new Promise(ok => setTimeout(ok, 3000))]).catch(() => {}); await Promise.race([setPresence(false, ""), new Promise(ok => setTimeout(ok, 2000))]); stopPresence();
@@ -8478,6 +8478,120 @@ async function loadVandoozVitrine(forceRemote = false) {
   /* un toucher relance le son si le téléphone l'avait bloqué */
   $("callModal").addEventListener("click", () => $("remoteAudio").srcObject && $("remoteAudio").play().catch(() => {}));
 })();
+</script>
+
+<!-- DOOZ PASTILLES + ACCUEIL VIDÉOS : coller juste avant </body>, SOUS tous les autres blocs -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), db = getFirestore(getApp());
+  const nav = tab => document.querySelector(`.nav-btn[data-tab="${tab}"]`), view = tab => document.getElementById("tab-" + tab);
+  const ms = t => t?.toMillis?.() || (t?.seconds ? t.seconds * 1000 : typeof t === "number" ? t : Date.parse(t) || 0);
+  const digits = raw => String(raw || "").replace(/\D/g, "").replace(/^00/, "");
+  const TABS = ["reels", "salon", "vitrine", "profile"], badges = {};
+  let me = "", offs = [], data = {};
+
+  TABS.forEach(tab => {
+    const b = badges[tab] = document.createElement("span");
+    b.className = "nav-badge";
+    nav(tab)?.querySelector(".nav-icon-wrap").append(b);
+  });
+
+  /* ---------- CE QUE CE COMPTE A DÉJÀ VU (sur ce téléphone) ---------- */
+  const load = () => { try { return JSON.parse(localStorage.getItem("dooz_vu_" + me)) || {}; } catch (_) { return {}; } };
+  const save = seen => { try { localStorage.setItem("dooz_vu_" + me, JSON.stringify(seen)); } catch (_) {} };
+  const isOpen = tab => !document.hidden && view(tab)?.classList.contains("active")
+    && !(tab === "profile" && document.getElementById("visitorBanner").classList.contains("open"));
+
+  /* Abonnés, j'aime et commentaires reçus sur mes vidéos et mes publications */
+  function activity() {
+    if (!data.followers || !data.reels || !data.salon) return null;
+    const keys = data.followers.map(p => "f:" + p);
+    [...data.reels, ...data.salon].filter(d => d.authorPhone === me).forEach(d => {
+      const name = window.doozCore?.info(me)?.name;
+      new Set([...(d.likes || []), ...Object.keys(d.reactions || {})]).forEach(p => p !== me && keys.push(`l:${d.id}:${p}`));
+      (d.comments || []).forEach((c, i) => (c.author ? c.author !== me : c.name !== name) && keys.push(`c:${d.id}:${i}`));
+    });
+    return keys;
+  }
+  function paint(tab, n, full) {
+    const text = n > 99 ? "99+" : n + (full ? "+" : "");
+    badges[tab].textContent = text; badges[tab].classList.toggle("open", n > 0);
+    badges[tab].setAttribute("aria-label", `${text} nouveauté(s)`);
+  }
+  let summary = "";
+  function update() {
+    if (!me) return TABS.forEach(t => paint(t, 0));
+    const seen = load(); let changed = false;
+    [["reels", 20], ["salon", 30], ["vitrine", Infinity]].forEach(([tab, max]) => {
+      const list = data[tab];
+      if (!list) return;
+      const newest = Math.max(1, seen[tab] || 0, ...list.map(d => d.at));
+      /* première ouverture : point de départ, sans compter tout l'ancien contenu */
+      if (seen[tab] === undefined || (isOpen(tab) && seen[tab] !== newest)) { seen[tab] = newest; changed = true; }
+      const n = list.filter(d => d.at > seen[tab] && d.authorPhone !== me).length;
+      paint(tab, n, n >= max);
+    });
+    const keys = activity();
+    if (keys) {
+      const known = new Set(seen.profile || []), fresh = keys.filter(k => !known.has(k));
+      if (!seen.profile || (fresh.length && isOpen("profile"))) {
+        if (seen.profile) {
+          const count = (k, one, many) => { const n = fresh.filter(x => x[0] === k).length; return n ? `${n} ${n > 1 ? many : one}` : ""; };
+          window.doozToast?.("Nouveau sur votre profil", [count("f", "nouvel abonné", "nouveaux abonnés"), count("l", "j'aime", "j'aime"), count("c", "commentaire", "commentaires")].filter(Boolean).join(" · "), "👤");
+        }
+        seen.profile = [...known, ...fresh].slice(-3000); changed = true; fresh.length = 0;
+      }
+      paint("profile", fresh.length);
+    }
+    if (changed) save(seen);
+  }
+
+  /* L'onglet ouvert remet sa pastille à zéro */
+  const tabs = new MutationObserver(update);
+  TABS.forEach(t => view(t) && tabs.observe(view(t), { attributes: true, attributeFilter: ["class"] }));
+  tabs.observe(document.getElementById("visitorBanner"), { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("visibilitychange", () => document.hidden || update());
+
+  function shop() {
+    if (!window.doozShops) return;
+    data.vitrine = window.doozShops.map(p => {
+      const phone = digits(p.doozPhone || p.sellerPhone || p.telephone || p.phone);
+      return { at: ms(p.created_at || p.createdAt), authorPhone: phone.length <= 10 ? "225" + phone : phone };
+    });
+    update();
+  }
+  addEventListener("dooz-vitrine", shop);
+
+  onAuthStateChanged(auth, user => {
+    offs.forEach(off => off()); offs = []; data = {};
+    me = (user?.email || "").split("@")[0];
+    window.doozInvites = 0;
+    update();
+    if (!user) return;
+    const listen = (q, fn) => offs.push(onSnapshot(q, s => { fn(s.docs); update(); }, () => {}));
+    const recent = (col, n) => query(collection(db, col), orderBy("createdAt", "desc"), limit(n));
+    const rows = docs => docs.map(d => { const x = d.data({ serverTimestamps: "estimate" }); return { id: d.id, at: ms(x.createdAt), authorPhone: x.authorPhone, likes: x.likes, reactions: x.reactions, comments: x.comments }; });
+    listen(recent("dooz_videos", 20), docs => data.reels = rows(docs));
+    listen(recent("dooz_salon_posts", 30), docs => data.salon = rows(docs));
+    listen(query(collection(db, "users"), where("following", "array-contains", me)), docs => data.followers = docs.map(d => d.data().phoneKey).filter(p => p && p !== me));
+    /* invitations reçues : elles s'acceptent dans Discussions, donc comptées là */
+    listen(query(collection(db, "dooz_invites"), where("to", "==", me)), docs => {
+      window.doozInvites = docs.filter(d => d.data().status === "pending").length;
+      window.doozCore?.badges();
+    });
+    shop();
+  });
+
+  /* ---------- CONNEXION OU INSCRIPTION : arriver sur Vidéos ----------
+     Sauf si la personne vient d'un lien (contact, direct, appel) : on respecte sa destination. */
+  let fromLink = Boolean(sessionStorage.getItem("dooz_lien")) || /[?&](n|live|v|call)=/.test(location.search);
+  addEventListener("dooz-login", () => {
+    if (!fromLink) nav("reels")?.click();
+    fromLink = false;
+  });
 </script>
 
 </body>
