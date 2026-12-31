@@ -8593,6 +8593,156 @@ async function loadVandoozVitrine(forceRemote = false) {
     fromLink = false;
   });
 </script>
+<!-- DOOZ ÉQUIPE BOUTIQUE : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  .dzt-btn{display:block;width:calc(100% - 32px);margin:10px 16px 0}
+  #dzt{position:fixed;inset:0;z-index:99999;background:#fff;color:#111827;display:none;flex-direction:column;font-size:.95rem}
+  #dzt header{display:flex;gap:12px;align-items:center;padding:14px;background:#0f7a58;color:#fff;font-weight:700}
+  #dzt button{border:0;border-radius:10px;padding:10px 14px;background:#0f7a58;color:#fff;font-weight:700}
+  #dzt header button{background:rgba(255,255,255,.2)}
+  #dzt main{flex:1;overflow:auto;padding:12px}
+  #dzt footer{display:flex;flex-direction:column;gap:8px;padding:10px;border-top:1px solid #e5e7eb}
+  #dzt input,#dzt textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d1d5db;border-radius:10px;font:inherit;background:#fff;color:#111827}
+  .dzt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid #eee}
+  .dzt-msg{max-width:82%;margin:6px 0;padding:8px 12px;border-radius:14px;background:#f1f5f9;white-space:pre-wrap;word-break:break-word}
+  .dzt-msg.out{margin-left:auto;background:#d9fdd3}
+  .dzt-msg img,.dzt-msg audio{display:block;max-width:100%}
+  .dz-agent{display:block;font-size:.72rem;font-weight:800;color:#0f7a58}
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const app = getApp(), db = getFirestore(app), $ = id => document.getElementById(id);
+  let me = "", shops = [], off = null;
+
+  const tel = v => { let n = String(v || "").replace(/\D/g, ""); if (n.length === 10 && n[0] === "0") n = "225" + n; return n; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const user = async p => (await getDocs(query(collection(db, "users"), where("phoneKey", "==", p), limit(1)))).docs[0]?.data();
+  const nameOf = async p => (await user(p))?.displayName || "+" + p;
+  const stop = () => { off?.(); off = null; };
+
+  const panel = el("div"); panel.id = "dzt";
+  panel.innerHTML = '<header><button type="button">←</button><span></span></header><main></main><footer></footer>';
+  document.body.appendChild(panel);
+  const [back, title, main, foot] = ["header button", "header span", "main", "footer"].map(s => panel.querySelector(s));
+  function screen(text, retour) {
+    stop(); main.textContent = ""; foot.textContent = ""; title.textContent = text; panel.style.display = "flex";
+    back.onclick = retour || (() => { stop(); panel.style.display = "none"; });
+  }
+  function row(text, label, action) {
+    const r = el("div", "dzt-row"), b = el("button", "", label);
+    b.type = "button"; b.onclick = action; r.append(el("span", "", text), b); main.append(r);
+  }
+  const fail = e => alert("Action refusée. Vérifiez que les nouvelles règles Firestore sont publiées.\n" + (e.code || e.message));
+
+  /* ----- PROPRIÉTAIRE : gérer son équipe ----- */
+  async function team() {
+    screen("Mon équipe");
+    const ref = doc(db, "dooz_team", me), snap = await getDoc(ref);
+    const members = snap.data()?.members || {};
+    const shopName = snap.data()?.shopName || await nameOf(me);
+    const save = () => setDoc(ref, { shopName, members, phones: Object.keys(members) }).then(team).catch(fail);
+    Object.entries(members).forEach(([p, n]) => row(n + " • +" + p, "Retirer", () => { if (confirm("Retirer " + n + " ?")) { delete members[p]; save(); } }));
+    if (!Object.keys(members).length) main.append(el("p", "", "Aucun collaborateur. Il doit d’abord avoir un compte Dooz."));
+    const nom = el("input"), num = el("input"), add = el("button", "", "Ajouter");
+    nom.placeholder = "Prénom affiché aux clients"; nom.maxLength = 30; num.placeholder = "Son numéro Dooz"; num.type = "tel"; add.type = "button";
+    add.onclick = async () => {
+      const p = tel(num.value), n = nom.value.trim();
+      if (!n || p === me || !(await user(p))) return alert("Indiquez un prénom et le numéro d’un autre compte Dooz existant.");
+      members[p] = n; save();
+    };
+    foot.append(nom, num, add);
+  }
+
+  /* ----- COLLABORATEUR : boîte de la boutique ----- */
+  function inbox() {
+    screen("Messages boutique");
+    shops.forEach(s => row(s.shopName, "Ouvrir", () => clients(s)));
+  }
+  function clients(s) {
+    screen(s.shopName, inbox);
+    off = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", s.id)), async snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => !c.isGroup && c.lastMessage)
+        .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+      const names = await Promise.all(list.map(c => nameOf(c.participants.find(p => p !== s.id))));
+      if (title.textContent !== s.shopName) return;
+      main.textContent = "";
+      list.forEach((c, i) => row(names[i] + " : " + c.lastMessage.slice(0, 45), "Voir", () => conversation(s, c.id, names[i])));
+      if (!list.length) main.append(el("p", "", "Aucun message pour le moment."));
+    }, fail);
+  }
+  function conversation(s, chatId, client) {
+    screen(client, () => clients(s));
+    const chat = doc(db, "dooz_chats", chatId);
+    off = onSnapshot(query(collection(chat, "messages"), orderBy("createdAt", "desc"), limit(80)), snap => {
+      main.textContent = "";
+      snap.docs.map(d => d.data()).reverse().forEach(m => {
+        const b = el("div", "dzt-msg" + (m.sender === s.id ? " out" : ""));
+        if (m.agentName) b.append(el("span", "dz-agent", m.agentName));
+        if (m.text) b.append(el("span", "", m.text));
+        if (m.mediaData) {
+          const type = m.type === "image" ? "img" : String(m.mediaData).startsWith("data:audio") ? "audio" : "";
+          if (type) { const x = el(type); x.src = m.mediaData; x.controls = true; b.append(x); } else b.append(el("em", "", "Pièce jointe"));
+        }
+        main.append(b);
+      });
+      main.scrollTop = main.scrollHeight;
+    }, fail);
+    const champ = el("textarea"), send = el("button", "", "Envoyer");
+    champ.placeholder = "Répondre en tant que " + s.shopName; champ.rows = 2; send.type = "button";
+    send.onclick = async () => {
+      const text = champ.value.trim(); if (!text) return;
+      champ.value = "";
+      const time = new Date().toTimeString().slice(0, 5), batch = writeBatch(db);
+      batch.set(doc(collection(chat, "messages")), { sender: s.id, senderName: s.shopName, shopName: s.shopName, agent: me, agentName: s.members[me], type: "text", text, reactions: {}, time, createdAt: serverTimestamp() });
+      batch.set(chat, { lastMessage: text, lastSender: s.id, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      batch.commit().catch(e => { champ.value = text; fail(e); });
+    };
+    foot.append(champ, send);
+  }
+
+  /* ----- Boutons dans le profil ----- */
+  const bTeam = el("button", "btn-secondary dzt-btn", "👥 Mon équipe boutique"), bInbox = el("button", "btn-secondary dzt-btn", "💬 Messages boutique");
+  bTeam.type = bInbox.type = "button"; bTeam.onclick = () => team().catch(fail); bInbox.onclick = inbox;
+  $("profileOwnerCtas").after(bTeam, bInbox);
+  const banner = $("visitorBanner");
+  const show = () => {
+    const visit = banner?.classList.contains("open");
+    bTeam.style.display = me && !visit ? "" : "none";
+    bInbox.style.display = shops.length && !visit ? "" : "none";
+  };
+  if (banner) new MutationObserver(show).observe(banner, { attributes: true });
+
+  let offShops = null;
+  onAuthStateChanged(getAuth(app), u => {
+    offShops?.(); stop(); panel.style.display = "none"; shops = [];
+    me = u?.email?.split("@")[0] || ""; show();
+    if (me) offShops = onSnapshot(query(collection(db, "dooz_team"), where("phones", "array-contains", me)),
+      s => { shops = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); }, () => {});
+  });
+
+  /* ----- Nom du répondant dans la discussion (client et propriétaire) ----- */
+  const box = $("chatMessages");
+  let current = "", offMsgs = null, agents = new Map();
+  function decorate() {
+    [...box.children].forEach(r => {
+      const label = agents.get(r._doozId), bubble = r.firstElementChild;
+      if (label && bubble && !bubble.querySelector(".dz-agent")) bubble.prepend(el("span", "dz-agent", label));
+    });
+  }
+  new MutationObserver(decorate).observe(box, { childList: true });
+  setInterval(() => {
+    const id = me ? window.doozChatId || "" : "";
+    if (id === current) return;
+    current = id; offMsgs?.(); offMsgs = null; agents = new Map();
+    if (id) offMsgs = onSnapshot(query(collection(db, "dooz_chats", id, "messages"), orderBy("createdAt", "desc"), limit(120)), s => {
+      agents = new Map(s.docs.filter(d => d.data().agentName).map(d => [d.id, d.data().shopName + " · " + d.data().agentName]));
+      decorate();
+    }, () => {});
+  }, 500);
+</script>
 
 </body>
 </html>
