@@ -8743,6 +8743,175 @@ async function loadVandoozVitrine(forceRemote = false) {
     }, () => {});
   }, 500);
 </script>
+<!-- DOOZ ÉQUIPE BOUTIQUE : coller juste avant </body>, SOUS tous les autres blocs -->
+<style>
+  .dze-btn{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:10px 16px 0;padding:14px 4px;border:0;border-bottom:1px solid rgba(128,128,128,.18);background:none;color:inherit;font:600 .95rem inherit;font-family:inherit;text-align:left;cursor:pointer}
+  .dze-btn svg{width:21px;height:21px;fill:none;stroke:#0f7a58;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .dze-btn::after{content:"›";margin-left:auto;font-size:1.3rem;font-weight:400;opacity:.4}
+  /* masque l'ancien bloc s'il est resté dans la page */
+  .dzt-btn,#dzt{display:none!important}
+  #dze{position:fixed;inset:0;z-index:99999;background:#f7f8f9;color:#111827;display:none;flex-direction:column;font-size:.95rem}
+  #dze header{display:flex!important;justify-content:flex-start!important;align-items:center;gap:6px;height:58px;flex:none;margin:0;padding:0 8px;background:#fff!important;color:#111827!important;border-bottom:1px solid #eceef0;font-weight:700;font-size:1.05rem}
+  #dze header button{width:40px;height:40px;border:0;background:none;color:#111827;display:grid;place-items:center;padding:0}
+  #dze header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #dze main{flex:1;overflow:auto;padding:16px}
+  #dze main p{color:#6b7280;text-align:center;margin:40px 12px;font-size:.88rem}
+  #dze footer{display:flex;flex-direction:column;gap:10px;margin:0;padding:16px;background:#fff;border-top:1px solid #eceef0}
+  #dze footer:empty{display:none}
+  #dze footer small{font-size:.75rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.06em}
+  #dze input,#dze textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid transparent;border-radius:12px;background:#f3f4f6;color:#111827;font:inherit;outline:0}
+  #dze input:focus,#dze textarea:focus{background:#fff;border-color:#0f7a58}
+  #dze footer button{border:0;border-radius:12px;padding:13px;background:#111827;color:#fff;font:600 .95rem inherit;font-family:inherit}
+  .dze-row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;background:#fff;border:1px solid #eceef0;border-radius:14px}
+  .dze-av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e7f3ee;color:#0f7a58;font-weight:700}
+  .dze-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .dze-txt small{display:block;font-weight:400;font-size:.8rem;color:#6b7280;overflow:hidden;text-overflow:ellipsis}
+  #dze .dze-row button{flex:none;border:0;background:none;padding:6px 0;font:600 .85rem inherit;font-family:inherit;color:#0f7a58}
+  #dze .dze-row button.dze-del{color:#b91c1c}
+  .dze-msg{max-width:82%;margin:6px 0;padding:8px 12px;border-radius:14px;background:#f1f5f9;white-space:pre-wrap;word-break:break-word}
+  .dze-msg.out{margin-left:auto;background:#d9fdd3}
+  .dze-msg img,.dze-msg audio{display:block;max-width:100%}
+  .dz-agent{display:block;font-size:.72rem;font-weight:800;color:#0f7a58}
+</style>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where, orderBy, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const app = getApp(), db = getFirestore(app), $ = id => document.getElementById(id);
+  let me = "", shops = [], off = null;
+
+  const tel = v => { let n = String(v || "").replace(/\D/g, ""); if (n.length === 10 && n[0] === "0") n = "225" + n; return n; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const user = async p => (await getDocs(query(collection(db, "users"), where("phoneKey", "==", p), limit(1)))).docs[0]?.data();
+  const nameOf = async p => (await user(p))?.displayName || "+" + p;
+  const stop = () => { off?.(); off = null; };
+
+  const panel = el("div"); panel.id = "dze";
+  panel.innerHTML = '<header><button type="button" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><span></span></header><main></main><footer></footer>';
+  document.body.appendChild(panel);
+  const [back, title, main, foot] = ["header button", "header span", "main", "footer"].map(s => panel.querySelector(s));
+  function screen(text, retour) {
+    stop(); main.textContent = ""; foot.textContent = ""; title.textContent = text; panel.style.display = "flex";
+    back.onclick = retour || (() => { stop(); panel.style.display = "none"; });
+  }
+  function row(text, label, action, sous) {
+    const r = el("div", "dze-row"), b = el("button", label === "Retirer" ? "dze-del" : "", label), t = el("span", "dze-txt", text);
+    if (sous) t.append(el("small", "", sous));
+    b.type = "button"; b.onclick = action;
+    r.append(el("span", "dze-av", text.charAt(0).toUpperCase()), t, b); main.append(r);
+  }
+  const fail = e => alert("Action refusée. Vérifiez que les nouvelles règles Firestore sont publiées.\n" + (e.code || e.message));
+
+  /* ----- PROPRIÉTAIRE : gérer son équipe ----- */
+  async function team() {
+    screen("Équipe boutique");
+    const ref = doc(db, "dooz_team", me), snap = await getDoc(ref);
+    const members = snap.data()?.members || {};
+    const shopName = snap.data()?.shopName || await nameOf(me);
+    const save = () => setDoc(ref, { shopName, members, phones: Object.keys(members) }).then(team).catch(fail);
+    Object.entries(members).forEach(([p, n]) => row(n, "Retirer", () => { if (confirm("Retirer " + n + " ?")) { delete members[p]; save(); } }, "Collaborateur"));
+    if (!Object.keys(members).length) main.append(el("p", "", "Aucun collaborateur. Il doit d’abord avoir un compte Dooz."));
+    const nom = el("input"), num = el("input"), add = el("button", "", "Ajouter");
+    nom.placeholder = "Prénom affiché aux clients"; nom.maxLength = 30; num.placeholder = "Son numéro Dooz"; num.type = "tel"; add.type = "button";
+    add.onclick = async () => {
+      const p = tel(num.value), n = nom.value.trim();
+      if (!n || p === me || !(await user(p))) return alert("Indiquez un prénom et le numéro d’un autre compte Dooz existant.");
+      members[p] = n; save();
+    };
+    foot.append(el("small", "", "Ajouter un collaborateur"), nom, num, add);
+  }
+
+  /* ----- COLLABORATEUR : boîte de la boutique ----- */
+  function inbox() {
+    screen("Messages boutique");
+    shops.forEach(s => row(s.shopName, "Ouvrir", () => clients(s)));
+  }
+  function clients(s) {
+    screen(s.shopName, inbox);
+    off = onSnapshot(query(collection(db, "dooz_chats"), where("participants", "array-contains", s.id)), async snap => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => !c.isGroup && c.lastMessage)
+        .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+      const names = await Promise.all(list.map(c => nameOf(c.participants.find(p => p !== s.id))));
+      if (title.textContent !== s.shopName) return;
+      main.textContent = "";
+      list.forEach((c, i) => row(names[i], "Voir", () => conversation(s, c.id, names[i]), c.lastMessage));
+      if (!list.length) main.append(el("p", "", "Aucun message pour le moment."));
+    }, fail);
+  }
+  function conversation(s, chatId, client) {
+    screen(client, () => clients(s));
+    const chat = doc(db, "dooz_chats", chatId);
+    off = onSnapshot(query(collection(chat, "messages"), orderBy("createdAt", "desc"), limit(80)), snap => {
+      main.textContent = "";
+      snap.docs.map(d => d.data()).reverse().forEach(m => {
+        const b = el("div", "dze-msg" + (m.sender === s.id ? " out" : ""));
+        if (m.agentName) b.append(el("span", "dz-agent", m.agentName));
+        if (m.text) b.append(el("span", "", m.text));
+        if (m.mediaData) {
+          const type = m.type === "image" ? "img" : String(m.mediaData).startsWith("data:audio") ? "audio" : "";
+          if (type) { const x = el(type); x.src = m.mediaData; x.controls = true; b.append(x); } else b.append(el("em", "", "Pièce jointe"));
+        }
+        main.append(b);
+      });
+      main.scrollTop = main.scrollHeight;
+    }, fail);
+    const champ = el("textarea"), send = el("button", "", "Envoyer");
+    champ.placeholder = "Répondre en tant que " + s.shopName; champ.rows = 2; send.type = "button";
+    send.onclick = async () => {
+      const text = champ.value.trim(); if (!text) return;
+      champ.value = "";
+      const time = new Date().toTimeString().slice(0, 5), batch = writeBatch(db);
+      batch.set(doc(collection(chat, "messages")), { sender: s.id, senderName: s.shopName, shopName: s.shopName, agent: me, agentName: s.members[me], type: "text", text, reactions: {}, time, createdAt: serverTimestamp() });
+      batch.set(chat, { lastMessage: text, lastSender: s.id, lastTime: time, updatedAt: serverTimestamp() }, { merge: true });
+      batch.commit().catch(e => { champ.value = text; fail(e); });
+    };
+    foot.append(champ, send);
+  }
+
+  /* ----- Boutons dans le profil ----- */
+  const bTeam = el("button", "dze-btn"), bInbox = el("button", "dze-btn");
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  bTeam.innerHTML = icon("M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 6v1") + "<span>Équipe boutique</span>";
+  bInbox.innerHTML = icon("M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z") + "<span>Messages boutique</span>";
+  bTeam.type = bInbox.type = "button"; bTeam.onclick = () => team().catch(fail); bInbox.onclick = inbox;
+  $("profileOwnerCtas").after(bTeam, bInbox);
+  const banner = $("visitorBanner");
+  const show = () => {
+    const visit = banner?.classList.contains("open");
+    bTeam.style.display = me && !visit ? "" : "none";
+    bInbox.style.display = shops.length && !visit ? "" : "none";
+  };
+  if (banner) new MutationObserver(show).observe(banner, { attributes: true });
+
+  let offShops = null;
+  onAuthStateChanged(getAuth(app), u => {
+    offShops?.(); stop(); panel.style.display = "none"; shops = [];
+    me = u?.email?.split("@")[0] || ""; show();
+    if (me) offShops = onSnapshot(query(collection(db, "dooz_team"), where("phones", "array-contains", me)),
+      s => { shops = s.docs.map(d => ({ id: d.id, ...d.data() })); show(); }, () => {});
+  });
+
+  /* ----- Nom du répondant dans la discussion (client et propriétaire) ----- */
+  const box = $("chatMessages");
+  let current = "", offMsgs = null, agents = new Map();
+  function decorate() {
+    [...box.children].forEach(r => {
+      const label = agents.get(r._doozId), bubble = r.firstElementChild;
+      if (label && bubble && !bubble.querySelector(".dz-agent")) bubble.prepend(el("span", "dz-agent", label));
+    });
+  }
+  new MutationObserver(decorate).observe(box, { childList: true });
+  setInterval(() => {
+    const id = me ? window.doozChatId || "" : "";
+    if (id === current) return;
+    current = id; offMsgs?.(); offMsgs = null; agents = new Map();
+    if (id) offMsgs = onSnapshot(query(collection(db, "dooz_chats", id, "messages"), orderBy("createdAt", "desc"), limit(120)), s => {
+      agents = new Map(s.docs.filter(d => d.data().agentName).map(d => [d.id, d.data().shopName + " · " + d.data().agentName]));
+      decorate();
+    }, () => {});
+  }, 500);
+</script>
 
 </body>
 </html>
